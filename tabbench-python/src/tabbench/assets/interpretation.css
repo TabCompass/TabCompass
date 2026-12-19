@@ -1,0 +1,38 @@
+#interpretEmpty, #interpretOutput { padding: 24px; min-width: 0; }
+#interpretation p { line-height: 1.65; color: #526868; overflow-wrap: anywhere; margin: 9px 0 14px; }
+#interpretForm { min-width: 0; }
+#interpretForm small { display: block; line-height: 1.55; margin-top: 8px; overflow-wrap: anywhere; }
+#interpretStatus:empty { display: none; }
+#interpretOutput .sub { flex-wrap: wrap; }
+#interpretOutput h2 { overflow-wrap: anywhere; }
+#interpretOutput summary { width: fit-content; padding: 12px 0; color: #176950; cursor: pointer; }
+#interpretDetails label { display: block; margin: 18px 0 6px; }
+#interpretDetails select { max-width: 17rem; }
+#interpretDetails .scroll { max-height: 365px; }
+#interpretPlot { margin: 24px 0 18px; }
+#interpretPlot svg { display: block; width: 100%; }
+#interpretPlot .explain-legend { margin-top: 12px; font-size: 13px; text-align: center; }
+.impact-row { display: grid; grid-template-columns: minmax(50px, 26%) 1fr minmax(5.5rem, auto); gap: 12px; align-items: center;
+              margin: 13px 0; font-size: 13px; overflow-wrap: anywhere; }
+.impact-row > span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.impact-track { background: #f1f5f3; height: 14px; position: relative; }
+.impact-track > span { background: #137965; position: absolute; height: 100%; }
+.impact-track .negative { background: #ad5929; }
+.impact-track::before { content: ""; position: absolute; inset-block: -3px; left: var(--axis); border-left: 1px solid #a9bbb2; }
+@media(max-width: 650px) {
+  #interpretOutput { padding: 16px; }
+  .impact-row { gap: 7px; font-size: 12px; }
+}
+
+#interpretForm .interpret-options { margin-top: 18px; border-top: 1px solid var(--rule); }
+.interpret-options summary { cursor: pointer; color: #176950; font-size: 14px; font-weight: 600; padding: 12px 0; }
+#interpretEstimate { margin: 7px 0 14px; font-variant-numeric: tabular-nums; }
+#interpretPast { display: block; background: #fff7e0; color: #79551c; border-radius: 8px; padding: 9px 12px; margin: 0 0 12px; }
+#interpretIntro, #interpretation #interpretTakeaway { padding: 16px; border-radius: 10px; color: #164f43; background: #f0f7f4; }
+#interpretIntro { margin-top: 18px; }
+#interpretIntro h2 { font-size: 18px; }
+#interpretation #interpretExample { margin-bottom: 0; }
+#interpretation #interpretMeta { font-size: 13px; font-variant-numeric: tabular-nums; }
+#interpretation #interpretTakeaway { font-weight: 600; }
+#interpretDetails details { border-top: 1px solid var(--rule); }
+#interpretation #interpretDetails details p { margin-top: 2px; font-size: 13px; }

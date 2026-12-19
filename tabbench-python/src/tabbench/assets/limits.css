@@ -1,0 +1,25 @@
+.settings label.upload-limit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  margin: 6px 0;
+  color: #4c6261;
+}
+.upload-limit input { width: 73px; min-height: 30px; padding: 4px 6px; }
+.sampling { margin: 8px 0; }
+.sampling .check { font-size: 13px; }
+.sampling .small-button { margin: 8px 0 0; }
+.sampling small:empty { display: none; }
+#modelChoices .check:has(input:disabled) { grid-column: 1 / -1; }
+#modelChoices .check small, .limit-reason {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #865026;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.predict-chip.limit-reason { background-color: #f6f8f5; border-color: #dbe5df; text-align: left; }
+#models .limit-reason { display: block; margin-top: 4px; }
+#models .selection-toggle:disabled[aria-pressed=false]::before { content: ""; }

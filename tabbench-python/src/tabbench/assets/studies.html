@@ -1,0 +1,22 @@
+<section class="screen" id="experiments" hidden>
+  <div class="intro">
+    <button id="backFromHistory" class="link back-link" type="button" data-goto="workbench">← {{t("返回模型评估","Back to evaluation")}}</button>
+    <h1>{{t("历史实验","Experiment history")}}</h1>
+    <p>{{t("查看历史结果、恢复设置或选择两次实验进行比较。R 和 Python 共用本机实验记录。","Reopen a result, restore its settings or select two runs to compare. R and Python share this local history.")}}</p>
+  </div>
+  <div class="panel study-panel">
+    <div class="sub"><h2 id="experimentCount"></h2>
+      <div class="study-actions">
+        <button type="button" class="link" id="refreshHistory">{{t("刷新","Refresh")}}</button>
+        <button type="button" class="link remove" id="clearHistory" {% if bulk_history %}data-bulk{% endif %} disabled>{{t("清空全部历史","Clear all history")}}</button>
+      </div>
+    </div>
+    <p class="meta">{{t("本机记录保存真实目标值、预测值、划分行号和实验设置。原始数据表不会存入实验记录，重启后需重新选择原文件。","Records include observed targets, predictions, split indices and settings. Uploaded tables are excluded. Reselect the original file after restarting.")}}</p>
+    <div id="historyCompare"></div><div id="historyRows"></div>
+    <div id="reconnect" hidden>
+      <label for="reconnectFile" id="reconnectLabel"></label>
+      <input type="file" id="reconnectFile" accept=".csv,.tsv,.txt,.xlsx,.json">
+      <small>{{t("选中文件后核对数据指纹，工作表会自动恢复。","Select the original file to verify its fingerprint and restore the worksheet.")}}</small>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,92 @@
+"""Offline lock, interrupted update and local distribution tests."""
+import importlib.util
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from tabbench import _managed as setup
+from tabbench._session import singleton
+
+LIGHT = Path(__file__).resolve().parents[2] / "TabBench-demo/lightweight"
+
+
+class UpgradeTests(unittest.TestCase):
+    def setUp(self):
+        d = TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.root = Path(d.name).resolve()
+        env = patch.dict(os.environ, TABBENCH_LAUNCH_HOME=str(self.root))
+        env.start()
+        self.addCleanup(env.stop)
+
+    def test_no_writes_when_edition_owns_lock(self):
+        for edition in ("R", "Python"):
+            with singleton(edition), self.assertRaisesRegex(ValueError, "busy"), setup.protect():
+                self.fail("active workbench not protected")
+
+    def test_same_version_update_needs_matching_files_and_receipt(self):
+        marker = self.root / ".tabbench-wheel"
+        package = self.root / "tabbench"
+        package.mkdir()
+        payload = package / "entry.py"
+        payload.write_bytes(b"original")
+        digest = sha256(b"tabbench/entry.py\0" + sha256(b"original").digest()).hexdigest()
+        with patch.dict(setup._INTERNAL_10_RECEIPTS, {"known": digest, "other": "0" * 64}):
+            for value in ("other", "unknown"):
+                marker.write_text(value)
+                self.assertFalse(setup._prior_internal_10(self.root, marker))
+            marker.write_text("known")
+            self.assertTrue(setup._prior_internal_10(self.root, marker))
+            payload.write_bytes(b"edited locally")
+            self.assertFalse(setup._prior_internal_10(self.root, marker))
+
+    def test_command_line_model_job_blocks_update(self):
+        from tabbench._model_lock import model_access
+        with patch.dict(os.environ, TABBENCHR_CACHE_DIR=str(self.root / "models")):
+            with model_access(self.root / "models"), self.assertRaisesRegex(ValueError, "busy"), setup.protect():
+                self.fail("updating while a CLI or R job owns the model lock")
+
+    def test_recover_any_partial_switch(self):
+        for count in range(5):
+            folder = self.root / str(count)
+            site = folder / "site"
+            old, new = "tabbench_local-1.0.0.dist-info", "tabbench_local-1.0.1.dist-info"
+            for name in ("tabbench", old):
+                (site/name).mkdir(parents=True)
+                (site/name/"old").touch()
+            pending = folder / ".tabbench-pending"
+            pending.mkdir()
+            setup.write_marker(pending/"state.json", json.dumps(dict(old=old, new=new, marker="before")))
+            for name in ["tabbench",old][:count]:
+                (site/name).replace(pending/name)
+            for name in ["tabbench",new][:max(0,count-2)]:
+                (site/name).mkdir()
+            setup.restore(site, pending)
+            self.assertEqual((folder/".tabbench-wheel").read_text(), "before")
+            self.assertFalse((site/new).exists())
+            self.assertTrue(all((site/n/"old").is_file() for n in ("tabbench",old)))
+
+    @unittest.skipUnless(LIGHT.is_dir(), "release tools in source checkout")
+    def test_release_never_overwrites_an_archive_or_reuses_version(self):
+        with patch.object(sys, "path", [str(LIGHT), *sys.path]):
+            spec = importlib.util.spec_from_file_location("tb_builder", LIGHT / "build_release.py")
+            builder = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(builder)
+        archive = self.root / "archive.zip"
+        archive.write_bytes(b"preview")
+        ledger = self.root / "published.json"
+        ledger.write_text("{}")
+        destination = self.root / "published.zip"
+        builder.record(ledger, "1.0.0", archive, destination)
+        archive.write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            builder.record(ledger, "1.0.0", archive, self.root / "duplicate.zip")
+        with self.assertRaises(FileExistsError):
+            builder.record(ledger, "1.0.1", archive, destination)
+        self.assertEqual(destination.read_bytes(), b"preview")
+        self.assertEqual(list(json.loads(ledger.read_text())), ["1.0.0"])

@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.csv -text whitespace=cr-at-eol
+*.cmd text eol=crlf
+*.sh text eol=lf
+*.command text eol=lf

@@ -1,0 +1,5 @@
+inst/extdata/tree_cover.csv
+inst/python/*.whl
+.Rhistory
+.RData
+.Rproj.user/

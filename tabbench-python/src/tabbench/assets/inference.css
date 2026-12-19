@@ -1,0 +1,231 @@
+#inferenceWorkspace #scenarioTitle { margin-bottom: 8px; }
+#inferenceWorkspace .cuq-method { margin: 12px 0 16px; font-size: 14px; color: #47605b; }
+#inferenceWorkspace #cuqPoint { margin: 10px 0; }
+#inferenceWorkspace #cuqEmpty { color: #47605b; }
+#cuqFeatureSlot { margin: 12px 0; }
+#cuqFeatureSlot details { border: 1px solid #d9e6df; padding: 10px 14px; border-radius: 7px; }
+#cuqCompareRow select { display: inline-block; max-width: 9em; margin-left: 8px; }
+#cuqOutput .sub { flex-wrap: wrap; }
+#cuqSummary { overflow-wrap: anywhere; }
+#cuqTable td { font-variant-numeric: tabular-nums; }
+#cuqTable th { position: sticky; top: 0; background: #f4f9f6; }
+#cuqTargetHelp { display: block; }
+#inferenceSettings .pair { align-items: end; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#cuqIntervalSettings label { text-wrap: balance; }
+#cuqIntervalSettings > div > :is(input,select) { height: 40px; }
+#inferenceSettings > small, #querySetting small {
+  display: block; line-height: 1.5; margin-top: 5px;
+}
+#cuqQueryHelp:empty { display: none; }
+#cuqQueryHelp.issue { color: #983b23; }
+#cuqQueryRows[aria-invalid=true] { border-color: #b55b41; }
+#cuqRowPicker { margin: 16px 0 20px; }
+#cuqRowPicker .sub { flex-wrap: wrap; margin-bottom: 4px; }
+#cuqRowPicker h3 { margin: 0; }
+#cuqRowPreview { max-height: 240px; margin-top: 8px; border: 1px solid #dae6e0; border-radius: 8px; }
+#cuqRowPreview table { min-width: 100%; }
+#cuqRowPreview th { position: sticky; top: 0; background: #f4f9f6; z-index: 1; }
+#cuqRowPreview tr.selected td { background: #e2f3ec; }
+#cuqRowPreview td:first-child, #cuqRowPreview th:first-child {
+  position: sticky; left: 0; min-width: 92px; text-align: left; background-color: #f4f9f6;
+}
+#cuqRowPreview th:first-child { z-index: 2; }
+#cuqRowPreview label { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+#cuqRowPreview input { margin: 0; accent-color: #007a71; }
+@media(max-width: 360px) {
+  #inferenceSettings .pair { grid-template-columns: minmax(0,1fr); gap: 0; }
+}
+#inferenceModel .cuq-state { font-size:11px; color:#86531d; padding-left:1px; }
+#cuqCompare { margin: 18px 0 24px; }
+#cuqCompare .sub { flex-wrap: wrap; }
+#cuqCompare h3 { margin: 0; }
+#cuqCompareHint { color: #47605b; font-size: 13px; }
+#cuqMatrix { max-height: 22rem; overflow: auto; }
+#cuqMatrix table { width: 100%; }
+#cuqMatrix thead th { position: sticky; top: 0; }
+#cuqMatrix th:first-child { width: 6ch; }
+#cuqMatrix th { text-align: center; }
+#cuqMatrix .coverage-table :is(td,th) { text-align: right; padding: 8px 12px; font-variant-numeric: tabular-nums; }
+#cuqMatrix .coverage-table th:first-child { text-align: left; min-width: 12em; background: white; }
+#cuqMatrix .coverage-table thead th:first-child { background: #f2f7f4; }
+.coverage-table .cuq-combination { text-align: left; width: auto; }
+.coverage-table tbody tr:has([aria-pressed="true"]) { background: #edf6ef; }
+#cuqCompareRow:not([hidden]) { display: block; margin: 10px 0; }
+#cuqMatrix td { padding: 4px; }
+#cuqMatrix .cuq-issue { color: #8d461f; max-width: 14rem; min-width: 10rem; white-space: normal; overflow-wrap: anywhere; }
+.cuq-combination { width: 100%; border: 1px solid #dbe5df; background: white; color: #244940; border-radius: 6px; padding: 8px 12px; }
+.cuq-combination:hover { background: #f2f7f4; }
+.cuq-combination[aria-pressed="true"] { color: #0b594a; border-color: #136c5b; background: #edf6ef; }
+.cuq-combination small { display: block; margin-top: 3px; color: #47605b; }
+#inferenceSettings #inferenceModel { border: 0; margin-top: 12px; }
+#inferenceModel .check { overflow-wrap: anywhere; }
+#contextSize[aria-invalid="true"] { border-color: #a5572c; }
+#cuqSizes { display: flex; gap: 4px; margin: 0 0 6px; }
+#cuqSizes button { flex: 1; font-size: 12px; color: #244940; border: 1px solid #dbe5df; border-radius: 5px; background: white; padding: 6px 3px; }
+#cuqSizes button[aria-pressed="true"] { background: #edf6ef; border-color: #136c5b; }
+#inferenceSettings.cuq-ready:not([hidden]) ~ #runHint:not(:empty) { color: #47605b; }
+#cuqSummary { margin: 8px 0; }
+#cuqCompareHint { margin-bottom: 8px; }
+
+#cuqMatrix th:first-child { position: sticky; left: 0; z-index: 1; background: #f2f7f4; }
+#cuqMatrix thead th:first-child { z-index: 2; }
+#cuqStats, #cuqPoint {
+  display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px;
+  border-radius: 10px; background: #edf7f2; color: #164c3d; padding: 16px;
+}
+#cuqStats strong, #cuqPoint strong { display: block; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; margin-top: 6px; }
+#cuqStats strong { font-size: clamp(19px,1.55vw,24px); }
+#cuqStats small, #cuqPoint small { line-height: 1.4; color: #405f58; font-size: 13px; }
+#cuqStats .metric-label { text-align: left; white-space: normal; }
+#cuqProgressNote, #inferenceWorkspace #cuqSummary { color: #536f68; font-size: 13px; }
+#cuqProgressNote { margin: 8px 0 19px; }
+#cuqPoint { grid-template-columns: 1fr 1fr 1.6fr 1.3fr; padding: 12px 15px; background: #f5f9f7; font-size: 14px; }
+#cuqOutput .sub { align-items: baseline; gap: 8px; }
+#cuqOutput h3 { margin: 0; }
+#cuqDemoPlot { margin-top: 14px; }
+.cuq-axis, .interval-axis { display:flex; align-items: baseline; justify-content: space-between; gap: 10px; color: #42645c; font-size: 13px; }
+.cuq-axis { margin: 10px 0 3px; }
+#cuqX { color: #11644e; font-weight: 650; font-variant-numeric: tabular-nums; }
+#cuqTable { position: relative; }
+.real-intervals #cuqTable { max-height: min(58vh,520px); }
+.real-intervals #cuqTable th { z-index: 1; }
+.real-intervals #cuqTable tr > :nth-child(3) { width: 62%; min-width: 145px; }
+.real-intervals #cuqTable td:not(:first-child) { text-align: right; }
+.real-intervals #cuqTable .selected td { background: #e8f5ef; }
+.interval-track { position:relative; background:#ebf0ed; height:3px; margin: 7px; }
+.interval-track span { position:absolute; height: 5px; top:-1px; min-width: 2px; background:#178471; }
+.interval-track span::before,.interval-track span::after { content:""; position:absolute; width:2px; height:13px; top:-4px; background:#096551; }
+.interval-track span::before { left:0; }
+.interval-track span::after { right:0; }
+@media(max-width:1040px) {
+  #cuqPoint { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:560px) {
+  .cuq-workspace { padding: 16px; }
+  #cuqStats { grid-template-columns: 1fr; gap: 7px; }
+  #cuqStats > div { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  #cuqStats strong { margin:0; font-size:17px; }
+  .real-intervals #cuqTable :is(th,td) { padding: 11px 5px; }
+  .real-intervals #cuqTable tr > :nth-child(3) { min-width: 72px; width:auto; }
+  .interval-axis { font-size:11px; }
+}
+
+#cuqRowPicker { border-bottom: 1px solid var(--rule); margin: 14px 0; }
+#cuqRowPicker .sub { align-items: baseline; gap: 6px; }
+#cuqPickedCount { color:#59776f; font-size:13px; font-weight:500; }
+
+/* Prediction intervals share a scale. A tick and an open dot distinguish
+   predictions from measurements even when their positions coincide. */
+#calibrationHelp.issue, .pi-outside { color: #9a411b; }
+#calibrationSize[aria-invalid=true] { border-color: #b55b41; }
+#conformalRealInfo { color: #415c55; line-height: 1.6; }
+#conformalLegend:not([hidden]) {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 17px;
+  margin: 12px 0; font-size: 13px; color: #38584f;
+}
+#conformalLegend > span:not([hidden]) { display: inline-flex; align-items: center; gap: 6px; }
+#cuqOutput.prediction-intervals #cuqTable :is(td,th):nth-child(3) { width: 48%; min-width: 115px; }
+#cuqOutput.prediction-intervals #cuqTable :is(td,th):nth-child(4) { white-space: nowrap; }
+.prediction-intervals .interval-track { height: 2px; margin: 10px; background: #edf2f1; }
+.prediction-intervals .interval-track span, .pi-key { height: 8px; border-radius: 3px; background: #8dcdb9; }
+.pi-key { width: 19px; }
+.prediction-intervals .interval-track span { top: -3px; }
+.prediction-intervals .interval-track span::before,
+.prediction-intervals .interval-track span::after { background: #267862; height: 12px; top: -2px; }
+.pi-estimate, .pi-actual { position: absolute; transform: translate(-50%,-50%); top: 50%; }
+.pi-estimate, .pi-key.prediction { width: 3px; height: 17px; background: #153d36; border-radius: 1px; }
+.pi-actual, .pi-key.observed, .pi-key.miss { width: 10px; height: 10px; background: white; border: 2.5px solid #245785; border-radius: 50%; }
+.pi-actual.miss, .pi-key.miss {
+  border: 1px solid white; background: #ba3823; border-radius: 1px; box-shadow: 0 0 0 1px #ba3823;
+}
+.pi-actual.miss { transform: translate(-50%,-50%) rotate(45deg); }
+.pi-key.miss { transform: rotate(45deg); }
+.pi-outside, #cuqTable td.pi-outside { color: #a4321b; font-weight: 650; }
+#cuqTable .pi-missed-row > td { background: #fff3ee; }
+#cuqTable .pi-missed-row.selected > td { background: #ffe2d5; }
+#cuqTable .pi-missed-row > td:first-child { box-shadow: inset 3px 0 #ba3823; }
+.pi-jump { margin-left: 8px; }
+
+/* On small screens keep every bound and the matching measurement visible.
+   The common scale runs across the full second line of each table row. */
+#cuqOutput.prediction-intervals { container: prediction-intervals / inline-size; }
+@container prediction-intervals (max-width: 610px) {
+  #cuqOutput.prediction-intervals #cuqTable :is(table,thead,tbody) {
+    display: block; width: 100%; min-width: 0;
+  }
+  #cuqOutput.prediction-intervals #cuqTable thead {
+    position: sticky; top: 0; background: #f4f9f6; z-index: 2;
+  }
+  #cuqOutput.prediction-intervals #cuqTable tr {
+    display: grid; grid-template-columns: .8fr 1.2fr 2fr;
+    border-bottom: 1px solid #dfebe6;
+  }
+  #cuqOutput.prediction-intervals #cuqTable tr:has(:nth-child(5)) {
+    grid-template-columns: .65fr 1.15fr 1.95fr 1.25fr;
+  }
+  #cuqOutput.prediction-intervals #cuqTable tr > :is(th,td) {
+    padding: 7px 3px 0; font-size: 12px; min-width: 0; width: auto;
+    white-space: normal; overflow-wrap: anywhere; border: 0; text-align: right;
+  }
+  #cuqOutput.prediction-intervals #cuqTable tr > :first-child { text-align:left; }
+  #cuqOutput.prediction-intervals #cuqTable tr > :nth-child(3) {
+    grid-row: 2; grid-column: 1/-1; min-width: 0; width: auto; padding: 2px 5px 5px;
+  }
+  .prediction-intervals .interval-axis { font-size: 11px; }
+  .prediction-intervals .interval-track { margin: 10px 6px; }
+}
+
+/* Use one scale per query across every selected model and context size. */
+#cuqReusePanel { margin: 12px 0 2px; padding: 10px 12px; background: #f1f7f4; border: 1px solid #d4e6dd; border-radius: 8px; }
+#cuqReusePanel label { margin: 0; color: #115a4c; font-weight: 600; }
+#cuqReuseNote { display: block; margin-top: 6px; line-height: 1.45; color: #42675d; }
+#cuqMatrix.interval-comparison { container-type: inline-size; max-height: min(48vh, 430px); margin-top: 8px; }
+#cuqAddModels { margin: 10px 0 0; }
+.uq-chart-head, .uq-chart-item {
+  display: grid; width: 100%; grid-template-columns: minmax(124px, 23%) minmax(0,1fr) minmax(154px, 22%);
+  align-items: center; gap: 6px 16px; padding: 8px 12px; text-align: left; line-height: 1.35;
+  font-size: 13px; color: #223e3a; font-variant-numeric: tabular-nums;
+}
+.uq-chart-head { position: sticky; top: 0; z-index: 1; background: #f3f7f5; color: #49645e; font-size: 12px; }
+.uq-chart-head > :last-child, .uq-limits { text-align: right; }
+.uq-chart-item { min-height: 48px; background:white; border: 0; border-bottom: 1px solid #e3ebe6; border-radius: 0; }
+button.uq-chart-item:hover { background: #f6faf8; }
+button.uq-chart-item[aria-pressed=true] { background: #eaf6f0; box-shadow: inset 3px 0 #126956; color: #104d40; }
+button.uq-chart-item:focus-visible { outline: 2px solid #116956; outline-offset: -2px; }
+.uq-chart-model { overflow-wrap: anywhere; }
+.uq-chart-model small { display:inline-block; margin-left: 7px; font-size: 12px; color:#546b63; font-weight: 400; }
+.uq-chart-model .uq-used { display: block; margin: 2px 0 0; font-size: 11px; color: #22725e; }
+.uq-chart-failure details { grid-column: 2 / -1; font-size: 12px; color: #91471f; overflow-wrap: anywhere; }
+.uq-chart-failure summary { cursor: pointer; }
+.uq-track, .uq-ticks { position: relative; margin: 0 6px; }
+.uq-ticks { height: 1.4em; }
+.uq-ticks span { position: absolute; top: 0; white-space: nowrap; }
+.uq-ticks span:nth-child(2) { left:25%; transform:translateX(-50%); }
+.uq-ticks span:nth-child(3) { left:50%; transform:translateX(-50%); }
+.uq-ticks span:nth-child(4) { left:75%; transform:translateX(-50%); }
+.uq-ticks span:last-child { right: 0; }
+.uq-track {
+  display: block; height: 26px; box-shadow: 1px 0 #d5e3df;
+  background: linear-gradient(to right,#d5e3df 1px,transparent 1px) 0 0 / 25% 100%;
+}
+.uq-range { position: absolute; top: 50%; transform:translateY(-50%); }
+.uq-range { background: #5ab89e; height: 6px; border-radius: 2px; }
+[aria-pressed=true] .uq-range { background: #12806a; }
+.uq-range::before, .uq-range::after {
+  content: ""; position: absolute; height: 14px; width: 2px; top: -4px;
+  background: #166354; border-radius: 1px;
+}
+.uq-range::before { left: -1px; }
+.uq-range::after { right: -1px; }
+
+@container (max-width: 740px) {
+  .uq-ticks span:nth-child(even) { display: none; }
+}
+@container (max-width: 550px) {
+  .uq-chart-head, .uq-chart-item { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; padding: 7px 9px; }
+  .uq-ticks, .uq-track { grid-column: 1 / -1; grid-row: 2; }
+  .uq-track { height: 21px; }
+  .uq-chart-model .uq-used { display:inline-block; margin:0 0 0 7px; }
+  .uq-chart-failure details { grid-column: 1 / -1; }
+  .uq-limits { font-size: 12px; }
+}

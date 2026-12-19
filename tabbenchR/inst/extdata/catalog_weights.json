@@ -1,0 +1,446 @@
+{
+  "tabpfn_v2": {
+    "classification": {
+      "repo": "Prior-Labs/TabPFN-v2-clf",
+      "revision": "275f19d2add9c2c0de38f9ebaded3856599fa2e7",
+      "files": [
+        {
+          "name": "tabpfn-v2-classifier-v2_default.ckpt",
+          "size": 29009539,
+          "digest": "cf8c519c01eaf1613ee91239006d57b1c806ff5f23ac1aeb1315ba1015210e49"
+        }
+      ]
+    },
+    "regression": {
+      "repo": "Prior-Labs/TabPFN-v2-reg",
+      "revision": "02a44705ff7790b50cded404bc59adb94da456a1",
+      "files": [
+        {
+          "name": "tabpfn-v2-regressor-v2_default.ckpt",
+          "size": 44390977,
+          "digest": "2ab5a07d5c41dfe6db9aa7ae106fc6de898326c2765be66505a07e2868c10736"
+        }
+      ]
+    }
+  },
+  "tabpfn_2_5": {
+    "classification": {
+      "repo": "Prior-Labs/tabpfn_2_5",
+      "revision": "6c45f3a6d0d07c6c5f62572e04a0c2929de91b8b",
+      "files": [
+        {
+          "name": "tabpfn-v2.5-classifier-v2.5_default.ckpt",
+          "size": 42935499,
+          "digest": "5d7170e2d3af01f9c501bb09ec3bd12e9944f8604de18002c647873c6ec04a12"
+        }
+      ]
+    },
+    "regression": {
+      "repo": "Prior-Labs/tabpfn_2_5",
+      "revision": "6c45f3a6d0d07c6c5f62572e04a0c2929de91b8b",
+      "files": [
+        {
+          "name": "tabpfn-v2.5-regressor-v2.5_default.ckpt",
+          "size": 40831995,
+          "digest": "6e0308b7e5f3a8325b798b96d986b2b282c3608b1cda6e2991425a2a261d40b8"
+        }
+      ]
+    }
+  },
+  "tabpfn_2_6": {
+    "classification": {
+      "repo": "Prior-Labs/tabpfn_2_6",
+      "revision": "24148873a9a5992b429833d07363690dcffd02a8",
+      "files": [
+        {
+          "name": "tabpfn-v2.6-classifier-v2.6_default.ckpt",
+          "size": 43044699,
+          "digest": "0578fa56f97e11024e31735aaec2c4e7332584b7730242fbaf6c0bbd0299206a"
+        }
+      ]
+    },
+    "regression": {
+      "repo": "Prior-Labs/tabpfn_2_6",
+      "revision": "24148873a9a5992b429833d07363690dcffd02a8",
+      "files": [
+        {
+          "name": "tabpfn-v2.6-regressor-v2.6_default.ckpt",
+          "size": 51576286,
+          "digest": "c855169116d79d2c957a29107ffc04464555f39aec0eef90c90390f2c2b2008b"
+        }
+      ]
+    }
+  },
+  "tabpfn_3": {
+    "classification": {
+      "repo": "Prior-Labs/tabpfn_3",
+      "revision": "24a16a89d245878b846555110985634aa2e656d7",
+      "files": [
+        {
+          "name": "tabpfn-v3-classifier-v3_default.ckpt",
+          "size": 212804803,
+          "digest": "d0d865d54dfbc524f5703104be90620182dca7e5fb2c16de72e9959ea18f3988"
+        }
+      ]
+    },
+    "regression": {
+      "repo": "Prior-Labs/tabpfn_3",
+      "revision": "24a16a89d245878b846555110985634aa2e656d7",
+      "files": [
+        {
+          "name": "tabpfn-v3-regressor-v3_default.ckpt",
+          "size": 233289807,
+          "digest": "311ce18d97e9533d8585eaadafe040fbdd8070533209ed8696641dadc97a7301"
+        }
+      ]
+    }
+  },
+  "tabpfn_3_5": {
+    "classification": {
+      "repo": "Prior-Labs/tabpfn_3_5",
+      "revision": "06bf2ba35c80a92a3b9abb436b99cf49e7a0365e",
+      "files": [
+        {
+          "name": "tabpfn-v3.5-20260909.safetensors",
+          "size": 876027932,
+          "digest": "ece4d67eadfea42eb0e610df5189bea60cb7f31073d81e9c7a019b76eacf0be3"
+        }
+      ]
+    },
+    "regression": {
+      "repo": "Prior-Labs/tabpfn_3_5",
+      "revision": "06bf2ba35c80a92a3b9abb436b99cf49e7a0365e",
+      "files": [
+        {
+          "name": "tabpfn-v3.5-20260909.safetensors",
+          "size": 876027932,
+          "digest": "ece4d67eadfea42eb0e610df5189bea60cb7f31073d81e9c7a019b76eacf0be3"
+        }
+      ]
+    }
+  },
+  "mitra_v2": {
+    "classification": {
+      "repo": "autogluon/mitra-classifier-2",
+      "revision": "edada0d20759c58ada8c8605c25f22f6e98ea5f0",
+      "files": [
+        {
+          "name": "config.json",
+          "size": 86,
+          "digest": "f76086af294136ca8190057a3731c27b7726a06f"
+        },
+        {
+          "name": "model.safetensors",
+          "size": 302717904,
+          "digest": "5ffab0e2cf52f61c5b7c7eb1e8542996736d1023a0212190cc09abc2119a1e09"
+        }
+      ]
+    },
+    "regression": {
+      "repo": "autogluon/mitra-regressor-2",
+      "revision": "246c7d310fff04296a2388df5f448e3ffe809283",
+      "files": [
+        {
+          "name": "config.json",
+          "size": 84,
+          "digest": "9b773d39d3e37a78ba21b89aaba3d84c4972ec9e"
+        },
+        {
+          "name": "model.safetensors",
+          "size": 306776952,
+          "digest": "8c90b8f281a793f9feb19f8fc3c5529c58ac844dd7ffc690a0fdbb96fae0967c"
+        }
+      ]
+    }
+  },
+  "tabpfnmix_1_0": {
+    "classification": {
+      "repo": "autogluon/tabpfn-mix-1.0-classifier",
+      "revision": "80a938af912a56967e8a62b8d36efba98adc116c",
+      "files": [
+        {
+          "name": "config.json",
+          "size": 145,
+          "digest": "5499228df51ff2f759eb761d91818ece22a04092"
+        },
+        {
+          "name": "model.safetensors",
+          "size": 155824784,
+          "digest": "8c271850e1f988f2c23975999c655c223f017675c876b33a7e95f58ab9676719"
+        }
+      ]
+    },
+    "regression": {
+      "repo": "autogluon/tabpfn-mix-1.0-regressor",
+      "revision": "199e597bacb531081c7c16f3cce4d7987bb9062c",
+      "files": [
+        {
+          "name": "config.json",
+          "size": 169,
+          "digest": "8d1b43ea019a4d20aa3fe089c6122dd30037163c"
+        },
+        {
+          "name": "model.safetensors",
+          "size": 155751020,
+          "digest": "c1ed7fc740f58979ddcce496394758e9c9fcd03789a21328eda2b16423247aa1"
+        }
+      ]
+    }
+  },
+  "sap_rpt_1_oss": {
+    "classification": {
+      "repo": "SAP/sap-rpt-1-oss",
+      "revision": "bc2c99cc541eeac9d1e10ae79da192d38b9fb27b",
+      "files": [
+        {
+          "name": "2025-11-04_sap-rpt-one-oss.pt",
+          "size": 64580423,
+          "digest": "9c587f470e7132d078ce30a68d97f91aa3d5b7bfeb0029e8025bdcf6f1c93286"
+        }
+      ]
+    },
+    "regression": {
+      "repo": "SAP/sap-rpt-1-oss",
+      "revision": "bc2c99cc541eeac9d1e10ae79da192d38b9fb27b",
+      "files": [
+        {
+          "name": "2025-11-04_sap-rpt-one-oss.pt",
+          "size": 64580423,
+          "digest": "9c587f470e7132d078ce30a68d97f91aa3d5b7bfeb0029e8025bdcf6f1c93286"
+        }
+      ]
+    }
+  },
+  "tabstar_v1_1": {
+    "classification": {
+      "repo": "alana89/TabSTAR-v1.1-cls-20261011",
+      "revision": "4480a25fea83029b02b07c10b9f03a376481daaf",
+      "files": [
+        {
+          "name": "config.json",
+          "size": 307,
+          "digest": "a838df2508fffd6d5328d335083d7c644684e025"
+        },
+        {
+          "name": "model.safetensors",
+          "size": 185609732,
+          "digest": "32e2318efdb8e5f6c1664daa33398c6f6b632ffba42840a489689ad8134460d6"
+        }
+      ]
+    },
+    "regression": {
+      "repo": "alana89/TabSTAR-v1.1-reg-20261009",
+      "revision": "076160ddcfe71faa98841df274bc0ebdc5d2c093",
+      "files": [
+        {
+          "name": "config.json",
+          "size": 307,
+          "digest": "a838df2508fffd6d5328d335083d7c644684e025"
+        },
+        {
+          "name": "model.safetensors",
+          "size": 185609732,
+          "digest": "2b2beefb2cf5ea2d07bebea8c2aea503343abd9c10de8c5db1d5f371368bce7f"
+        }
+      ]
+    }
+  },
+  "tabforestpfn": {
+    "classification": {
+      "files": [
+        {
+          "name": "tabforestpfn.pt",
+          "size": 155862106,
+          "digest": "2ee2684b9e193f03c0a4f1579bf7b8cddc3b82ec3a2f8fb1b160d7eff79b33e0"
+        }
+      ]
+    }
+  },
+  "lightpfn_2": {
+    "classification": {
+      "repo": "ueuegio/LightPFN",
+      "revision": "9bada8372358f06ff6db9a4e283f59c6928929ba",
+      "files": [
+        {
+          "name": "classifier/config.json",
+          "size": 1004,
+          "digest": "2125451caf5b9645ca76ad65f1a0eef9eb16f6bd"
+        },
+        {
+          "name": "classifier/model.safetensors",
+          "size": 110062080,
+          "digest": "177ef132be16bc8af16bdd4f7969e1e1598eae7c2daf81d89ba0cbcc2399f00e"
+        }
+      ]
+    },
+    "regression": {
+      "repo": "ueuegio/LightPFN",
+      "revision": "9bada8372358f06ff6db9a4e283f59c6928929ba",
+      "files": [
+        {
+          "name": "regressor/config.json",
+          "size": 999,
+          "digest": "0a764c1a5e8c6b7ed2ec5405150a723034404603"
+        },
+        {
+          "name": "regressor/model.safetensors",
+          "size": 110850428,
+          "digest": "be455e7ced207cee58bf107f11ebe2d07c0247ced0946c77cbaabd78bd344302"
+        }
+      ]
+    }
+  },
+  "tabsil_1_5": {
+    "classification": {
+      "repo": "aiden-jeon/tabsil-1-5",
+      "revision": "dc1cdfafecbb6e0483309c3e7cf05f4b39777778",
+      "files": [
+        {
+          "name": "config.json",
+          "size": 734,
+          "digest": "15272ba0db68e577e594bf8efc30757d18b0a96b"
+        },
+        {
+          "name": "model.safetensors",
+          "size": 886253168,
+          "digest": "6331968e6d5f6bdf41fe557cab9bc58a2de658cac1aed4ba5ab388d970c932e6"
+        }
+      ]
+    },
+    "regression": {
+      "repo": "aiden-jeon/tabsil-1-5",
+      "revision": "dc1cdfafecbb6e0483309c3e7cf05f4b39777778",
+      "files": [
+        {
+          "name": "config.json",
+          "size": 734,
+          "digest": "15272ba0db68e577e594bf8efc30757d18b0a96b"
+        },
+        {
+          "name": "model.safetensors",
+          "size": 886253168,
+          "digest": "6331968e6d5f6bdf41fe557cab9bc58a2de658cac1aed4ba5ab388d970c932e6"
+        }
+      ]
+    }
+  },
+  "causilo_1_5": {
+    "classification": {
+      "repo": "nums-ai/causilo-1.5",
+      "revision": "669e341ffaaa1c0d2373aa952dd514ecce23516f",
+      "files": [
+        {
+          "name": "classifier/config.json",
+          "size": 220,
+          "digest": "c64bdb6c1b5b94b48460bc918880ce41578702fd"
+        },
+        {
+          "name": "classifier/model.safetensors",
+          "size": 1100272392,
+          "digest": "b378d856b0d4cf894426b5d2023db186c44b5e0d1b9261046ccb1f433bc99bf2"
+        }
+      ]
+    },
+    "regression": {
+      "repo": "nums-ai/causilo-1.5",
+      "revision": "669e341ffaaa1c0d2373aa952dd514ecce23516f",
+      "files": [
+        {
+          "name": "regressor/config.json",
+          "size": 215,
+          "digest": "304c2ec27c5470638c8d4c4287448a407ed15e6d"
+        },
+        {
+          "name": "regressor/model.safetensors",
+          "size": 1108332156,
+          "digest": "0f4e40f1ca671dd5d85cbb159e7e638606274f02bc73cdf861265a10fedbf3be"
+        }
+      ]
+    }
+  },
+  "firepfn": {
+    "classification": {
+      "repo": "LUHAI/FirePFN",
+      "revision": "c8316693a5d194eed061b16795769a60e4581ee7",
+      "files": [
+        {
+          "name": "fire-pfn.ckpt",
+          "size": 223007524,
+          "digest": "26bf4c1c167187a974bd1d32e22328b3d400a108912806bc0cd0bf4440727238"
+        }
+      ]
+    }
+  },
+  "kumo_medium": {
+    "classification": {
+      "repo": "nvidia/Kumo-Tabular",
+      "revision": "c5893d418e162b9f841ae179dc767afefff73831",
+      "files": [
+        {
+          "name": "medium/classifier.pt",
+          "size": 246117940,
+          "digest": "70d6aee8fd13416300afead71a5145a40edb790952e2417d87f27b3f7e57793d"
+        }
+      ]
+    },
+    "regression": {
+      "repo": "nvidia/Kumo-Tabular",
+      "revision": "c5893d418e162b9f841ae179dc767afefff73831",
+      "files": [
+        {
+          "name": "medium/regressor.pt",
+          "size": 250144651,
+          "digest": "daa6a17420b5aed231007e5d2f9c712abe093b4f94b3e1189b178947a95fb725"
+        }
+      ]
+    }
+  },
+  "kumo_large": {
+    "classification": {
+      "repo": "nvidia/Kumo-Tabular",
+      "revision": "c5893d418e162b9f841ae179dc767afefff73831",
+      "files": [
+        {
+          "name": "large/classifier.pt",
+          "size": 854850034,
+          "digest": "cc21484316949641cc3d65a7bb6c36cdea854cc569435755ff23b850018ec613"
+        }
+      ]
+    },
+    "regression": {
+      "repo": "nvidia/Kumo-Tabular",
+      "revision": "c5893d418e162b9f841ae179dc767afefff73831",
+      "files": [
+        {
+          "name": "large/regressor.pt",
+          "size": 862909259,
+          "digest": "745e0e5d97e4256d8a24cb61c2eecbd1128da6c83938c196b7589ea6f62e7421"
+        }
+      ]
+    }
+  },
+  "tabpfn_3_5_fast": {
+    "classification": {
+      "repo": "Prior-Labs/tabpfn_3_5",
+      "revision": "06bf2ba35c80a92a3b9abb436b99cf49e7a0365e",
+      "files": [
+        {
+          "name": "tabpfn-v3.5-fast-20260909.safetensors",
+          "size": 334181708,
+          "digest": "14e0b81285bca7a6d1ef121169f27f651f76dff49cad6c0b8779d5c836018550"
+        }
+      ]
+    },
+    "regression": {
+      "repo": "Prior-Labs/tabpfn_3_5",
+      "revision": "06bf2ba35c80a92a3b9abb436b99cf49e7a0365e",
+      "files": [
+        {
+          "name": "tabpfn-v3.5-fast-20260909.safetensors",
+          "size": 334181708,
+          "digest": "14e0b81285bca7a6d1ef121169f27f651f76dff49cad6c0b8779d5c836018550"
+        }
+      ]
+    }
+  }
+}

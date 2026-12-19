@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tabbench-local"
+version = "1.0.0"
+description = "A local workbench for comparing tabular foundation models and baselines"
+readme = "README.md"
+license = "LicenseRef-TabBench-Internal"
+license-files = ["LICENSE"]
+classifiers = ["Private :: Do Not Upload"]
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "flask>=3.1,<4", "numpy>=1.24", "pandas>=2,<4", "scikit-learn>=1.4,<2", "openpyxl>=3.1", "psutil>=5.9",
+    "scipy>=1.10,<2",
+]
+
+[project.scripts]
+tabbench = "tabbench.__main__:main"
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.package-data]
+tabbench = [
+    "data/catalog.csv", "data/model_library.json", "data/catalog_weights.json", "data/*.txt", "data/*.md",
+    "data/iris.csv", "data/wine.csv", "data/digits.csv", "data/uci_144.csv", "data/uci_165.csv",
+    "data/uci_17.csv", "data/uci_291.csv", "data/uci_9.csv", "data/palmer_penguins.csv", "data/uci_560.csv",
+    "assets/*",
+    "checkpoints/*-LICENSE.txt", "checkpoints/SOURCES.md",
+]

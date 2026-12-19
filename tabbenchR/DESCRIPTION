@@ -1,0 +1,16 @@
+Package: tabbenchR
+Type: Package
+Title: Local Evaluation of Tabular Foundation Models and Baselines
+Version: 1.0.0
+Authors@R: person("TabBench", "Contributors", email = "maintainer@example.invalid", role = c("aut", "cre"))
+Description: Evaluate tabular models with reproducible data splits, nested
+    tuning, linear stacking and probabilistic scoring. A local Shiny workbench
+    and shared Python engine support uploaded tables, example datasets,
+    prediction, interpretation, conditional mean inference and split conformal
+    prediction intervals. Optional
+    model dependencies and weights are installed separately.
+License: file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1)
+Imports: datasets, jsonlite, processx, shiny (>= 1.8), tools, utils
+SystemRequirements: Python (>= 3.10, < 3.14) with venv and pip for the shared workbench engine

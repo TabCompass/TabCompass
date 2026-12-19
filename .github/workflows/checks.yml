@@ -1,0 +1,47 @@
+name: Check both packages
+
+"on":
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      TABBENCH_INSTALL_MISSING: "0"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
+        with:
+          r-version: release
+          use-public-rspm: true
+      - name: Verify internal notices and resource manifests
+        run: python TabBench-demo/lightweight/check_release.py
+      - name: Install Python dependencies
+        run: python -m pip install "setuptools>=77.0.3" wheel ./tabbench-python
+      - name: Install R dependencies
+        run: Rscript -e "install.packages(c('jsonlite', 'processx', 'shiny'))"
+      - name: Check launcher discovery
+        run: python -m unittest discover -s tabbench-python/tests -p test_starter_runtimes.py -v
+      - name: Build a local draft
+        run: python TabBench-demo/lightweight/build_release.py --starter-only --draft --out dist
+      - name: Check all six launchers and run both packaged examples
+        run: python tools/check_starter.py dist

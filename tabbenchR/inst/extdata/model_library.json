@@ -1,0 +1,822 @@
+[
+  {
+    "id": "linear",
+    "name": "Logistic / Ridge",
+    "family": "linear",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "逻辑回归用于分类，岭回归用于连续目标。",
+    "description_en": "Logistic classification and ridge regression.",
+    "source": "https://scikit-learn.org/",
+    "files": [],
+    "terms": "https://github.com/scikit-learn/scikit-learn/blob/main/COPYING",
+    "workbench_id": "logistic_ridge",
+    "category": "traditional",
+    "weights_bundled": false,
+    "adapter": "builtin"
+  },
+  {
+    "id": "random_forest",
+    "name": "Random Forest",
+    "family": "tree",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "聚合多棵随机化的决策树。",
+    "description_en": "Averages randomized decision trees.",
+    "source": "https://scikit-learn.org/",
+    "files": [],
+    "terms": "https://github.com/scikit-learn/scikit-learn/blob/main/COPYING",
+    "workbench_id": "random_forest",
+    "category": "traditional",
+    "weights_bundled": false
+  },
+  {
+    "id": "extra_trees",
+    "name": "Extra Trees",
+    "family": "tree",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "随机选择候选分裂阈值，再聚合多棵树的预测。",
+    "description_en": "Ensembles trees with randomized split thresholds.",
+    "source": "https://scikit-learn.org/",
+    "files": [],
+    "terms": "https://github.com/scikit-learn/scikit-learn/blob/main/COPYING",
+    "workbench_id": "extra_trees",
+    "category": "traditional",
+    "weights_bundled": false
+  },
+  {
+    "id": "hist_gradient_boosting",
+    "name": "HistGradientBoosting",
+    "family": "tree",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "将特征分箱后迭代训练提升树。",
+    "description_en": "Fits gradient-boosted trees on binned features.",
+    "source": "https://scikit-learn.org/",
+    "files": [],
+    "terms": "https://github.com/scikit-learn/scikit-learn/blob/main/COPYING",
+    "workbench_id": "boosting",
+    "category": "traditional",
+    "weights_bundled": false
+  },
+  {
+    "id": "linear_regression",
+    "name": "Logistic / Linear Regression (OLS)",
+    "family": "linear",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "分类使用逻辑回归，回归使用普通最小二乘法。",
+    "description_en": "Logistic regression for class labels and ordinary least squares for numeric targets.",
+    "source": "https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html",
+    "files": [],
+    "terms": "https://github.com/scikit-learn/scikit-learn/blob/main/COPYING",
+    "workbench_id": "linear",
+    "category": "traditional",
+    "weights_bundled": false
+  },
+  {
+    "id": "lasso",
+    "name": "Lasso",
+    "family": "linear",
+    "tasks": [
+      "regression"
+    ],
+    "description": "用 L1 惩罚做回归，可将部分特征系数压到零。",
+    "description_en": "Linear regression with an L1 sparsity penalty.",
+    "source": "https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html",
+    "files": [],
+    "terms": "https://github.com/scikit-learn/scikit-learn/blob/main/COPYING",
+    "workbench_id": "lasso",
+    "category": "traditional",
+    "weights_bundled": false,
+    "adapter": "builtin"
+  },
+  {
+    "id": "elastic_net",
+    "name": "Elastic Net",
+    "family": "linear",
+    "tasks": [
+      "regression"
+    ],
+    "description": "用 L1 和 L2 联合惩罚拟合线性回归。",
+    "description_en": "Linear regression combining L1 and L2 penalties.",
+    "source": "https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ElasticNet.html",
+    "files": [],
+    "terms": "https://github.com/scikit-learn/scikit-learn/blob/main/COPYING",
+    "workbench_id": "elastic_net",
+    "category": "traditional",
+    "weights_bundled": false,
+    "adapter": "builtin"
+  },
+  {
+    "id": "kernel_svm",
+    "name": "Kernel SVM (RBF)",
+    "family": "linear",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "用径向基核拟合非线性分类或回归边界。",
+    "description_en": "RBF kernel support vector classification or regression.",
+    "source": "https://scikit-learn.org/stable/modules/svm.html",
+    "files": [],
+    "terms": "https://github.com/scikit-learn/scikit-learn/blob/main/COPYING",
+    "workbench_id": "kernel_svm",
+    "category": "traditional",
+    "weights_bundled": false
+  },
+  {
+    "id": "knn",
+    "name": "K-Nearest Neighbors (KNN)",
+    "family": "linear",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "取最多 15 个训练近邻，分类按类别比例、回归按均值预测。分布评测使用近邻目标的经验分位数。",
+    "description_en": "Use up to 15 training neighbors for class proportions or mean regression. Distribution mode uses empirical quantiles of their target values.",
+    "source": "https://scikit-learn.org/stable/modules/neighbors.html",
+    "files": [],
+    "terms": "https://github.com/scikit-learn/scikit-learn/blob/main/COPYING",
+    "workbench_id": "knn",
+    "category": "traditional",
+    "weights_bundled": false
+  },
+  {
+    "id": "mlp",
+    "name": "MLP (scikit-learn)",
+    "family": "neural",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "在本次数据上训练的全连接前馈网络。",
+    "description_en": "A feedforward multilayer perceptron trained on the task data.",
+    "source": "https://scikit-learn.org/",
+    "files": [],
+    "terms": "https://github.com/scikit-learn/scikit-learn/blob/main/COPYING",
+    "workbench_id": "sklearn_mlp",
+    "category": "neural",
+    "weights_bundled": false,
+    "adapter": "builtin"
+  },
+  {
+    "id": "xgboost",
+    "name": "XGBoost",
+    "family": "tree",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "使用梯度提升树处理分类与回归。",
+    "description_en": "Gradient-boosted decision trees.",
+    "source": "https://github.com/dmlc/xgboost",
+    "files": [],
+    "terms": "https://github.com/dmlc/xgboost/blob/master/LICENSE",
+    "workbench_id": "xgboost",
+    "category": "traditional",
+    "weights_bundled": false
+  },
+  {
+    "id": "lightgbm",
+    "name": "LightGBM",
+    "family": "tree",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "使用直方图和按叶生长的梯度提升树。",
+    "description_en": "Histogram-based gradient boosting with leaf-wise tree growth.",
+    "source": "https://github.com/microsoft/LightGBM",
+    "files": [],
+    "terms": "https://github.com/microsoft/LightGBM/blob/master/LICENSE",
+    "workbench_id": "lightgbm",
+    "category": "traditional",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "catboost",
+    "name": "CatBoost",
+    "family": "tree",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "在本次数据上拟合提升树，原项目支持类别特征。",
+    "description_en": "Gradient boosting with support for categorical predictors.",
+    "source": "https://github.com/catboost/catboost",
+    "files": [],
+    "terms": "https://github.com/catboost/catboost/blob/master/LICENSE",
+    "workbench_id": "catboost",
+    "category": "traditional",
+    "weights_bundled": false
+  },
+  {
+    "id": "ngboost",
+    "name": "NGBoost",
+    "family": "tree",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "用自然梯度提升估计条件预测分布。",
+    "description_en": "Natural gradient boosting for probabilistic prediction.",
+    "source": "https://github.com/stanfordmlgroup/ngboost",
+    "files": [],
+    "terms": "https://github.com/stanfordmlgroup/ngboost/blob/master/LICENSE",
+    "workbench_id": "ngboost",
+    "category": "traditional",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "ebm",
+    "name": "EBM (InterpretML)",
+    "family": "tree",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "由各个特征及其交互的可解释函数组成的加性模型。",
+    "description_en": "An interpretable additive model of feature and interaction effects.",
+    "source": "https://github.com/interpretml/interpret",
+    "files": [],
+    "terms": "https://github.com/interpretml/interpret/blob/develop/LICENSE",
+    "workbench_id": "ebm",
+    "category": "traditional",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "tabicl_v2",
+    "name": "TabICL v2",
+    "family": "foundation",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "将训练样本作为上下文进行表格分类或回归。",
+    "description_en": "In-context learning for tabular classification and regression.",
+    "source": "https://huggingface.co/jingang/TabICL",
+    "files": [
+      "https://huggingface.co/jingang/TabICL/tree/main"
+    ],
+    "terms": "https://huggingface.co/jingang/TabICL/blob/main/README.md",
+    "workbench_id": "tabicl",
+    "category": "foundation",
+    "weights_bundled": false
+  },
+  {
+    "id": "tabpfn_v2",
+    "name": "TabPFN v2",
+    "family": "foundation",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "利用预训练先验和上下文样本完成分类或回归。",
+    "description_en": "Prior-fitted networks for in-context tabular prediction.",
+    "source": "https://huggingface.co/Prior-Labs/TabPFN-v2-clf",
+    "files": [],
+    "terms": "https://huggingface.co/Prior-Labs/TabPFN-v2-clf/blob/275f19d2add9c2c0de38f9ebaded3856599fa2e7/LICENSE.txt",
+    "workbench_id": "tabpfn_v2",
+    "category": "foundation",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "tabdpt_v1_3",
+    "name": "TabDPT v1.3",
+    "family": "foundation",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "在表格数据上预训练，分类和回归使用同一份权重。",
+    "description_en": "A pretrained table model with a shared classification and regression checkpoint.",
+    "source": "https://huggingface.co/Layer6/TabDPT",
+    "files": [
+      "https://huggingface.co/Layer6/TabDPT/tree/main"
+    ],
+    "terms": "https://huggingface.co/Layer6/TabDPT/blob/main/LICENSE",
+    "workbench_id": "tabdpt",
+    "category": "foundation",
+    "weights_bundled": false
+  },
+  {
+    "id": "kumo_sdm",
+    "name": "Kumo Tabular Small",
+    "family": "foundation",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "Kumo 小型版。分类和回归权重可按需下载。",
+    "description_en": "Small Kumo model with separate downloads for classification and regression.",
+    "source": "https://huggingface.co/nvidia/Kumo-Tabular",
+    "files": [
+      "https://huggingface.co/nvidia/Kumo-Tabular/tree/main"
+    ],
+    "terms": "https://huggingface.co/nvidia/Kumo-Tabular/blob/main/LICENSE",
+    "workbench_id": "kumo",
+    "category": "foundation",
+    "weights_bundled": false
+  },
+  {
+    "id": "kumo_medium",
+    "name": "Kumo Tabular Medium",
+    "family": "foundation",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "Kumo 中型版。按任务下载 medium 文件夹中的分类或回归权重，约 250 MB。",
+    "description_en": "Medium Kumo model. Download the classifier or regressor from the medium folder, about 250 MB.",
+    "source": "https://huggingface.co/nvidia/Kumo-Tabular",
+    "files": [
+      "https://huggingface.co/nvidia/Kumo-Tabular/resolve/c5893d418e162b9f841ae179dc767afefff73831/medium/classifier.pt",
+      "https://huggingface.co/nvidia/Kumo-Tabular/resolve/c5893d418e162b9f841ae179dc767afefff73831/medium/regressor.pt"
+    ],
+    "terms": "https://huggingface.co/nvidia/Kumo-Tabular/blob/c5893d418e162b9f841ae179dc767afefff73831/LICENSE",
+    "workbench_id": "kumo_medium",
+    "category": "foundation",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "kumo_large",
+    "name": "Kumo Tabular Large",
+    "family": "foundation",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "Kumo 大型版。按任务下载 large 文件夹中的分类或回归权重，约 860 MB。",
+    "description_en": "Large Kumo model. Download the classifier or regressor from the large folder, about 860 MB.",
+    "source": "https://huggingface.co/nvidia/Kumo-Tabular",
+    "files": [
+      "https://huggingface.co/nvidia/Kumo-Tabular/resolve/c5893d418e162b9f841ae179dc767afefff73831/large/classifier.pt",
+      "https://huggingface.co/nvidia/Kumo-Tabular/resolve/c5893d418e162b9f841ae179dc767afefff73831/large/regressor.pt"
+    ],
+    "terms": "https://huggingface.co/nvidia/Kumo-Tabular/blob/c5893d418e162b9f841ae179dc767afefff73831/LICENSE",
+    "workbench_id": "kumo_large",
+    "category": "foundation",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "lightpfn_2",
+    "name": "LightPFN-2 (v2.0.1)",
+    "family": "foundation",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "用模拟数据预训练的轻量模型。按任务下载配置和权重，放在同一文件夹。",
+    "description_en": "Compact model pretrained on synthetic data. Save the configuration and weights for your task in one folder.",
+    "source": "https://huggingface.co/ueuegio/LightPFN",
+    "files": [
+      "https://huggingface.co/ueuegio/LightPFN/resolve/9bada8372358f06ff6db9a4e283f59c6928929ba/classifier/config.json",
+      "https://huggingface.co/ueuegio/LightPFN/resolve/9bada8372358f06ff6db9a4e283f59c6928929ba/classifier/model.safetensors",
+      "https://huggingface.co/ueuegio/LightPFN/resolve/9bada8372358f06ff6db9a4e283f59c6928929ba/regressor/config.json",
+      "https://huggingface.co/ueuegio/LightPFN/resolve/9bada8372358f06ff6db9a4e283f59c6928929ba/regressor/model.safetensors"
+    ],
+    "terms": "https://huggingface.co/ueuegio/LightPFN/blob/9bada8372358f06ff6db9a4e283f59c6928929ba/LICENSE",
+    "workbench_id": "lightpfn_2",
+    "category": "foundation",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "tabsil_1_5",
+    "name": "TabSil 1.5",
+    "family": "foundation",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "分类和回归共用一个模型。下载 config.json 和 model.safetensors，放在同一文件夹。",
+    "description_en": "One model handles both tasks. Save config.json and model.safetensors in the same folder.",
+    "source": "https://huggingface.co/aiden-jeon/tabsil-1-5",
+    "files": [
+      "https://huggingface.co/aiden-jeon/tabsil-1-5/resolve/dc1cdfafecbb6e0483309c3e7cf05f4b39777778/config.json",
+      "https://huggingface.co/aiden-jeon/tabsil-1-5/resolve/dc1cdfafecbb6e0483309c3e7cf05f4b39777778/model.safetensors"
+    ],
+    "terms": "https://huggingface.co/aiden-jeon/tabsil-1-5#license",
+    "workbench_id": "tabsil_1_5",
+    "category": "foundation",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "causilo_1_5",
+    "name": "Causilo 1.5",
+    "family": "foundation",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "按任务预测类别或数值。每个任务约需下载 1.1 GB，配置和权重请放在同一文件夹。",
+    "description_en": "Predicts a category or a number. Each task needs about 1.1 GB. Save the configuration and weights together.",
+    "source": "https://huggingface.co/nums-ai/causilo-1.5",
+    "files": [],
+    "terms": "https://huggingface.co/nums-ai/causilo-1.5/blob/669e341ffaaa1c0d2373aa952dd514ecce23516f/LICENSE",
+    "workbench_id": "causilo_1_5",
+    "category": "foundation",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "firepfn",
+    "name": "FirePFN (v0.0.4)",
+    "family": "foundation",
+    "tasks": [
+      "classification"
+    ],
+    "description": "仅支持分类。需要 Linux、CUDA 和 Python 3.12–3.13。下载 fire-pfn.ckpt。",
+    "description_en": "Classification only. Requires Linux, CUDA and Python 3.12–3.13. Download fire-pfn.ckpt.",
+    "source": "https://huggingface.co/LUHAI/FirePFN",
+    "files": [
+      "https://huggingface.co/LUHAI/FirePFN/resolve/c8316693a5d194eed061b16795769a60e4581ee7/fire-pfn.ckpt"
+    ],
+    "terms": "https://huggingface.co/LUHAI/FirePFN/blob/c8316693a5d194eed061b16795769a60e4581ee7/LICENSE.md",
+    "workbench_id": "firepfn",
+    "category": "foundation",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "tabpfnmix_1_0",
+    "name": "TabPFNMix 1.0",
+    "family": "foundation",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "面向表格预测的预训练网络，提供分类与回归版本。",
+    "description_en": "Pretrained tabular networks with classifier and regressor variants.",
+    "source": "https://huggingface.co/autogluon/tabpfn-mix-1.0-classifier",
+    "files": [
+      "https://huggingface.co/autogluon/tabpfn-mix-1.0-classifier/tree/main",
+      "https://huggingface.co/autogluon/tabpfn-mix-1.0-regressor/tree/main"
+    ],
+    "terms": "https://huggingface.co/autogluon/tabpfn-mix-1.0-classifier",
+    "workbench_id": "tabpfnmix_1_0",
+    "category": "foundation",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "mitra_v2",
+    "name": "Mitra v2",
+    "family": "foundation",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "AutoGluon 的表格基础模型，可用上下文样本预测。",
+    "description_en": "AutoGluon foundation model for prediction from tabular examples.",
+    "source": "https://huggingface.co/autogluon/mitra-classifier-2",
+    "files": [
+      "https://huggingface.co/autogluon/mitra-classifier-2/tree/main",
+      "https://huggingface.co/autogluon/mitra-regressor-2/tree/main"
+    ],
+    "terms": "https://huggingface.co/autogluon/mitra-classifier-2",
+    "workbench_id": "mitra_v2",
+    "category": "foundation",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "tabforestpfn",
+    "name": "TabForestPFN",
+    "family": "foundation",
+    "tasks": [
+      "classification"
+    ],
+    "description": "仅兼容指定版本的本机分类权重。当前暂停推荐，未提供下载地址。",
+    "description_en": "Only the previously supported local classifier file is compatible. Recommendation suspended. No download link is provided.",
+    "source": "https://github.com/FelixdenBreejen/TabForestPFN",
+    "files": [],
+    "terms": "https://github.com/FelixdenBreejen/TabForestPFN",
+    "workbench_id": "tabforestpfn",
+    "category": "foundation",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "tabpfn_2_5",
+    "name": "TabPFN 2.5",
+    "family": "foundation",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "TabPFN 2.5 系列表格基础模型，支持基于上下文样本的预测。",
+    "description_en": "TabPFN 2.5 family of in-context tabular prediction models.",
+    "source": "https://huggingface.co/Prior-Labs/tabpfn_2_5",
+    "files": [],
+    "terms": "https://huggingface.co/Prior-Labs/tabpfn_2_5/blob/6c45f3a6d0d07c6c5f62572e04a0c2929de91b8b/LICENSE",
+    "workbench_id": "tabpfn_2_5",
+    "category": "foundation",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "tabpfn_2_6",
+    "name": "TabPFN 2.6",
+    "family": "foundation",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "TabPFN 2.6 系列表格基础模型，支持基于上下文样本的预测。",
+    "description_en": "TabPFN 2.6 family of in-context tabular prediction models.",
+    "source": "https://huggingface.co/Prior-Labs/tabpfn_2_6",
+    "files": [],
+    "terms": "https://huggingface.co/Prior-Labs/tabpfn_2_6/blob/24148873a9a5992b429833d07363690dcffd02a8/LICENSE",
+    "workbench_id": "tabpfn_2_6",
+    "category": "foundation",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "tabpfn_3",
+    "name": "TabPFN 3",
+    "family": "foundation",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "TabPFN 3 系列表格基础模型，支持基于上下文样本的预测。",
+    "description_en": "TabPFN 3 family of in-context tabular prediction models.",
+    "source": "https://huggingface.co/Prior-Labs/tabpfn_3",
+    "files": [],
+    "terms": "https://huggingface.co/Prior-Labs/tabpfn_3/blob/24a16a89d245878b846555110985634aa2e656d7/LICENSE",
+    "workbench_id": "tabpfn_3",
+    "category": "foundation",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "tabpfn_3_5",
+    "name": "TabPFN 3.5",
+    "family": "foundation",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "标准版。分类和回归共用 tabpfn-v3.5-20260909.safetensors，约 876 MB。",
+    "description_en": "Standard release. Both tasks use tabpfn-v3.5-20260909.safetensors, about 876 MB.",
+    "source": "https://huggingface.co/Prior-Labs/tabpfn_3_5",
+    "files": [],
+    "terms": "https://huggingface.co/Prior-Labs/tabpfn_3_5/blob/06bf2ba35c80a92a3b9abb436b99cf49e7a0365e/LICENSE",
+    "workbench_id": "tabpfn_3_5",
+    "category": "foundation",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "tabpfn_3_5_fast",
+    "name": "TabPFN 3.5 Fast",
+    "family": "foundation",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "使用较小的快速版模型。分类和回归共用文件名含 fast 的权重，约 334 MB。",
+    "description_en": "Smaller, speed-focused variant. Both tasks use the 334 MB file with fast in its name.",
+    "source": "https://huggingface.co/Prior-Labs/tabpfn_3_5",
+    "files": [],
+    "terms": "https://huggingface.co/Prior-Labs/tabpfn_3_5/blob/06bf2ba35c80a92a3b9abb436b99cf49e7a0365e/LICENSE",
+    "workbench_id": "tabpfn_3_5_fast",
+    "category": "foundation",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "sap_rpt_1_oss",
+    "name": "SAP-RPT-1-OSS / ConTextTab",
+    "family": "foundation",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "SAP 发布的上下文表格预测模型。",
+    "description_en": "SAP's in-context model for tabular prediction.",
+    "source": "https://huggingface.co/SAP/sap-rpt-1-oss",
+    "files": [],
+    "terms": "https://huggingface.co/SAP/sap-rpt-1-oss",
+    "workbench_id": "sap_rpt_1_oss",
+    "category": "foundation",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "tabstar_v1_1",
+    "name": "TabSTAR v1.1",
+    "family": "foundation",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "面向混合类型表格的 TabSTAR 预训练模型。",
+    "description_en": "TabSTAR pretrained models for heterogeneous tables.",
+    "source": "https://huggingface.co/alana89/TabSTAR-v1.1-cls-20261011",
+    "files": [],
+    "terms": "https://huggingface.co/alana89/TabSTAR-v1.1-cls-20261011",
+    "workbench_id": "tabstar_v1_1",
+    "category": "foundation",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "mothernet",
+    "name": "MotherNet",
+    "family": "foundation",
+    "tasks": [
+      "classification"
+    ],
+    "description": "从数据集生成分类器参数的预训练网络。",
+    "description_en": "A pretrained network that generates classifier parameters from a dataset.",
+    "source": "https://huggingface.co/microsoft/mothernet",
+    "files": [],
+    "terms": "https://huggingface.co/microsoft/mothernet",
+    "workbench_id": "mothernet",
+    "category": "foundation",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "tabflex",
+    "name": "TabFlex",
+    "family": "foundation",
+    "tasks": [
+      "classification"
+    ],
+    "description": "Microsoft TiCL 项目中的表格分类方法。",
+    "description_en": "Tabular classification method from Microsoft's TiCL project.",
+    "source": "https://github.com/microsoft/ticl",
+    "files": [],
+    "terms": "https://github.com/microsoft/ticl/blob/4d60af2dcec2182b389d24bc889a0a32b7984e37/LICENSE.txt",
+    "workbench_id": "tabflex",
+    "category": "foundation",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "tabm",
+    "name": "TabM",
+    "family": "neural",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "共享部分参数的 MLP 集成。",
+    "description_en": "An ensemble of MLP predictors with shared parameters.",
+    "source": "https://github.com/yandex-research/tabm",
+    "files": [],
+    "terms": "https://github.com/yandex-research/tabm/blob/main/LICENSE",
+    "workbench_id": "tabm",
+    "category": "neural",
+    "weights_bundled": false
+  },
+  {
+    "id": "realmlp",
+    "name": "RealMLP / PyTabKit",
+    "family": "neural",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "在多项表格任务上选择默认配置的 MLP。",
+    "description_en": "A tabular MLP with defaults selected across tasks.",
+    "source": "https://github.com/dholzmueller/pytabkit",
+    "files": [],
+    "terms": "https://github.com/dholzmueller/pytabkit/blob/main/LICENSE.txt",
+    "workbench_id": "realmlp",
+    "category": "neural",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "rtdl_resnet",
+    "name": "RTDL ResNet",
+    "family": "neural",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "带残差连接的表格神经网络参考架构。",
+    "description_en": "Reference residual-network architecture for tabular data.",
+    "source": "https://github.com/yandex-research/rtdl-revisiting-models",
+    "files": [],
+    "terms": "https://github.com/yandex-research/rtdl-revisiting-models/blob/main/LICENSE",
+    "workbench_id": "rtdl_resnet",
+    "category": "neural",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "ft_transformer",
+    "name": "FT-Transformer / RTDL",
+    "family": "neural",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "将每列特征转换为 token 后以 Transformer 建模。",
+    "description_en": "Tokenizes features and models their interactions with a Transformer.",
+    "source": "https://github.com/yandex-research/rtdl-revisiting-models",
+    "files": [],
+    "terms": "https://github.com/yandex-research/rtdl-revisiting-models/blob/main/LICENSE",
+    "workbench_id": "ft_transformer",
+    "category": "neural",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "tabr",
+    "name": "TabR",
+    "family": "neural",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "结合相似训练样本的检索增强表格网络。",
+    "description_en": "Retrieval-augmented network using related training examples.",
+    "source": "https://github.com/yandex-research/tabular-dl-tabr",
+    "files": [],
+    "terms": "https://github.com/yandex-research/tabular-dl-tabr/blob/main/LICENSE",
+    "workbench_id": "tabr",
+    "category": "neural",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "tabnet",
+    "name": "TabNet / DreamQuark",
+    "family": "neural",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "逐步选择特征用于决策的注意力网络。",
+    "description_en": "An attentive neural network with sequential feature selection.",
+    "source": "https://github.com/dreamquark-ai/tabnet",
+    "files": [],
+    "terms": "https://github.com/dreamquark-ai/tabnet/blob/develop/LICENSE",
+    "workbench_id": "tabnet",
+    "category": "neural",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "node",
+    "name": "NODE",
+    "family": "neural",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "用可微分树集成学习表格预测。",
+    "description_en": "Neural oblivious decision ensembles for tabular prediction.",
+    "source": "https://github.com/Qwicen/node",
+    "files": [],
+    "terms": "https://github.com/Qwicen/node/blob/master/LICENSE.md",
+    "workbench_id": "node",
+    "category": "neural",
+    "weights_bundled": false,
+    "adapter": "optional"
+  },
+  {
+    "id": "saint",
+    "name": "SAINT",
+    "family": "neural",
+    "tasks": [
+      "classification",
+      "regression"
+    ],
+    "description": "同时建模特征间与样本间注意力的表格网络。",
+    "description_en": "Tabular attention over features and observations.",
+    "source": "https://github.com/somepago/saint",
+    "files": [],
+    "terms": "https://github.com/somepago/saint/blob/main/LICENSE",
+    "workbench_id": "saint",
+    "category": "neural",
+    "weights_bundled": false,
+    "adapter": "optional"
+  }
+]

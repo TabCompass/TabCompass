@@ -1,0 +1,88 @@
+<section id="datasets" hidden>
+  <div class="dataset-intro">
+    <p class="library-intro">{{ t("点击名称查看来源和许可。下载的数据仅保存在本机，R 和 Python 可共用。", "Select a name for sources and terms. R and Python share downloads on this computer.") }}</p>
+    <div class="dataset-count">
+      <span id="dataCount" role="status"></span>
+      <button type="button" id="resetDataFilters" class="link" hidden>{{ t("重置","Reset") }}</button>
+    </div>
+  </div>
+  <p id="datasetNotice" role="status" hidden></p>
+  <div class="dataset-filters panel">
+    <label for="dataDomain">{{ t("应用领域","Domain") }}
+      <select id="dataDomain">
+        {{ opt("all","全部领域","All domains") }}
+        {{ opt("health","医疗健康","Health") }}
+        {{ opt("nature","农业与环境","Agriculture & environment") }}
+        {{ opt("engineering","工业与能源","Industry & energy") }}
+        {{ opt("business","商业与金融","Business & finance") }}
+        {{ opt("transport","交通与汽车","Transport & vehicles") }}
+        {{ opt("computing","计算与识别","Computing & recognition") }}
+        {{ opt("society","社会与教育","Society & education") }}
+        {{ opt("science","自然科学","Natural sciences") }}
+      </select>
+    </label>
+    <label for="dataSearch">{{ t("搜索数据集","Search datasets") }}
+      <input type="search" id="dataSearch" autocomplete="off">
+    </label>
+    <button type="button" id="dataMore" aria-controls="dataSecondary" aria-expanded="false">
+      {{ t("更多筛选与排序","More filters and sorting") }}<span id="dataFilterCount"></span>
+    </button>
+    <div id="dataSecondary">
+      <label for="dataTask">{{ t("任务类型","Task") }}
+        <select id="dataTask">
+          {{ opt("all","全部任务","All tasks") }}
+          {{ opt("classification","分类","Classification") }}
+          {{ opt("regression","回归","Regression") }}
+          {{ opt("time_series","时序","Time series") }}
+        </select>
+      </label>
+      <label for="dataSize">{{ t("样本数","Rows") }}
+        <select id="dataSize">
+          {{ opt("all","不限","Any size") }}
+          {{ opt("small","≤ 1,000","≤ 1,000") }}
+          {{ opt("medium","1,001–10,000","1,001–10,000") }}
+          {{ opt("large","> 10,000","> 10,000") }}
+        </select>
+      </label>
+      <label for="dataAccess">{{ t("可用状态","Availability") }}
+        <select id="dataAccess">
+          {{ opt("all","全部状态","All statuses") }}
+          {{ opt("bundled","随包示例","Bundled") }}
+          {{ opt("cached","已下载","Downloaded") }}
+          {{ opt("external","尚未获取","Not downloaded") }}
+        </select>
+      </label>
+      <label for="dataSort" class="dataset-mobile-sort">{{ t("排序方式","Sort by") }}
+        <select id="dataSort">
+          {{ opt("available-desc","本机可用优先","Local first") }}
+          {{ opt("available-asc","需获取优先","External first") }}
+          {{ opt("name-asc","名称升序","Name A–Z") }}
+          {{ opt("name-desc","名称降序","Name Z–A") }}
+          {{ opt("n-asc","样本从少到多","Fewest rows") }}
+          {{ opt("n-desc","样本从多到少","Most rows") }}
+          {{ opt("p-asc","特征从少到多","Fewest features") }}
+          {{ opt("p-desc","特征从多到少","Most features") }}
+        </select>
+      </label>
+    </div>
+  </div>
+  <div id="dataCurrent" hidden></div>
+  <p id="dataEmpty" hidden>{{ t("没有匹配的数据集。请更改搜索词或重置筛选条件。","No matching datasets. Try another search or reset the filters.") }}</p>
+  <div id="datasetCards">
+    <table aria-labelledby="datasetTableName">
+      <caption id="datasetTableName" class="sr-only">{{ t("数据集目录","Dataset catalog") }}</caption>
+      <thead>
+        <tr>
+          <th scope="col"><button type="button" data-sort="name">{{ t("数据集","Dataset") }}</button></th>
+          <th scope="col" class="dataset-domain">{{ t("应用领域","Domain") }}</th>
+          <th scope="col" class="dataset-task">{{ t("任务","Task") }}</th>
+          <th scope="col" class="dataset-size"><button type="button" data-sort="n">{{ t("样本数","Rows") }}</button></th>
+          <th scope="col" class="dataset-features"><button type="button" data-sort="p">{{ t("特征数","Features") }}</button></th>
+          <th scope="col" class="dataset-access"><button type="button" data-sort="available">{{ t("可用状态","Availability") }}</button></th>
+          <th scope="col" class="dataset-actions">{{ t("操作","Action") }}</th>
+        </tr>
+      </thead>
+      <tbody id="datasetRows"></tbody>
+    </table>
+  </div>
+</section>

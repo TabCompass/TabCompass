@@ -1,0 +1,80 @@
+<section class="screen" id="interpretation" hidden>
+  <div class="intro">
+    <button id="backFromInterpretation" class="link back-link" type="button">← {{t("返回模型比较","Back to model comparison")}}</button>
+    <h1>{{t("模型解释","Interpretation")}}</h1>
+    <p>{{t("沿用所选轮次的训练数据和模型设置，在该轮的测试样本上解释预测。结果描述模型行为，不能证明因果关系。","Use one evaluation split’s training rows and model settings to explain predictions on its test sample. These results describe model behavior and cannot establish causality.")}}</p>
+  </div>
+  <div id="interpretEmpty" class="panel">
+    <h2>{{t("先选择一次评估","Choose an evaluation first")}}</h2>
+    <p>{{t("运行一次评估，或在历史实验中打开已有结果。","Run an evaluation or open a result in Experiment history.")}}</p>
+    <button id="interpretStart" type="button" class="link">{{t("前往评估","Go to evaluation")}} →</button>
+    <button type="button" class="link" data-goto="experiments">{{t("选择历史实验","Open an experiment")}} →</button>
+  </div>
+  <div id="interpretContent" class="layout" hidden>
+    <form id="interpretForm" class="panel settings">
+      <h2>{{t("解释设置","Interpretation settings")}}</h2>
+      <small id="interpretSource"></small>
+      <div id="interpretFoldWrap">
+        <label for="interpretFold">{{t("评估轮次","Evaluation split")}}</label>
+        <select id="interpretFold" required></select>
+      </div>
+      <label for="interpretModel">{{t("模型","Model")}}</label>
+      <select id="interpretModel" required></select>
+      <label for="interpretMethod">{{t("想了解什么？","What would you like to learn?")}}</label>
+      <select id="interpretMethod">
+        {{opt("permutation","模型依赖哪些特征？","Which features matter most?")}}
+        {{opt("dependence","一个特征变化时，预测如何变化？","How does one input affect predictions?")}}
+        {{opt("shap","各特征对单条预测的贡献（XGBoost）","What explains one prediction? (XGBoost)")}}
+      </select>
+      <small id="interpretMethodNote"></small>
+      <div id="interpretFeatureWrap" hidden>
+        <label for="interpretFeature">{{t("特征","Feature")}}</label>
+        <select id="interpretFeature"></select>
+      </div>
+      <div id="interpretClassWrap" hidden>
+        <label for="interpretClass">{{t("关注类别","Class of interest")}}</label>
+        <select id="interpretClass"></select>
+      </div>
+      <details class="interpret-options">
+      <summary>{{t("抽样和计算设置","Sampling and computation")}}</summary>
+      <div class="pair">
+        <div>
+          <label for="interpretN">{{t("抽样行数上限","Maximum sample rows")}}</label>
+          <input id="interpretN" type="number" min="1" max="128" value="64" required>
+        </div>
+        <div id="interpretRepeatsWrap">
+          <label for="interpretRepeats">{{t("置换次数","Permutations")}}</label>
+          <input id="interpretRepeats" type="number" min="1" max="10" value="3" required>
+        </div>
+        <div id="interpretGridWrap" hidden>
+          <label for="interpretGrid">{{t("网格点上限","Maximum grid points")}}</label>
+          <input id="interpretGrid" type="number" min="3" max="15" value="9" required>
+        </div>
+      </div>
+      <small>{{t("抽样沿用评估时的随机种子。每批最多计算 10,000 行，特征较多时自动减少抽样行数。","Sampling uses the evaluation seed. Each batch can process up to 10,000 rows, so the sample may be smaller for tables with many features.")}}</small>
+      </details>
+      <small id="interpretEstimate"></small>
+      <button type="submit" class="primary" id="interpretRun">{{t("运行解释","Run interpretation")}} <span aria-hidden="true">→</span></button>
+    </form>
+    <section class="panel" id="interpretOutput">
+      <div class="timed-status"><p role="status" id="interpretStatus"></p><small id="interpretClock" hidden></small></div>
+      <progress id="interpretProgress" aria-labelledby="interpretStatus" hidden></progress>
+      <div id="interpretIntro" hidden>
+        <h2 id="interpretQuestion"></h2>
+        <p id="interpretExample"></p>
+      </div>
+      <div id="interpretResults" hidden>
+        <small id="interpretPast" hidden>{{t("下方保留上一次运行的结果。运行解释后更新。","Showing the previous result until you run the new settings.")}}</small>
+        <div class="sub">
+          <h2 id="interpretTitle"></h2>
+          <button type="button" class="link" id="interpretDownload">{{t("下载结果","Download results")}} ↓</button>
+        </div>
+        <p id="interpretMeta"></p>
+        <p id="interpretTakeaway"></p>
+        <p id="interpretHelp"></p>
+        <div id="interpretPlot"></div>
+        <div id="interpretDetails"></div>
+      </div>
+    </section>
+  </div>
+</section>

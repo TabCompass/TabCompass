@@ -18,7 +18,7 @@ class DualWeights(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.home = Path(tmp.name)
+        self.home = Path(tmp.name).resolve()
         self.hub = self.home / "hub"
         self.cache = self.home / "models"
         env = patch.dict(os.environ, TABBENCHR_CACHE_DIR=str(self.cache), HF_HUB_CACHE=str(self.hub),

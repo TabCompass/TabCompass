@@ -24,11 +24,13 @@ async function check() {
     };
     await p.waitForSelector("#run:enabled");
     // A real fit with one base model keeps this test local, fast and deterministic.
-    await p.evaluate(() => {
-      for (const checkbox of form.querySelectorAll("input[name=model]")) checkbox.checked = checkbox.value === "linear";
-      renderTuning();
-      runEnabled();
-    });
+    const checked = p.locator('input[name=model]:checked');
+    const selected = () => checked.evaluateAll(inputs => inputs.map(input => input.value));
+    for (const id of await selected()) {
+      if (id !== "linear") await p.locator('input[name=model][value="' + id + '"]').uncheck();
+    }
+    await p.locator('input[name=model][value="linear"]').check();
+    assert.deepEqual(await selected(), ["linear"]);
     await p.click("#run");
     await p.waitForSelector("#runOutcomes-ok:enabled", {timeout:30000});
     await p.click("#runOutcomes-ok");

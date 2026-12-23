@@ -37,7 +37,7 @@ class TestCatalogUQ(unittest.TestCase):
                 def record(job, x, y, query, work):
                     self.assertEqual((job["model"], job["task"]), (key, "regression"))
                     self.assertFalse(job["distribution"])
-                    self.assertEqual(work, Path.cwd())
+                    self.assertEqual(work.resolve(), Path.cwd().resolve())
                     self.assertEqual(len(y), len(x))
                     self.assertNotIn("response", x)
                     self.assertFalse(set(x.row).intersection(query.row))

@@ -14,21 +14,21 @@ prepare_model <- function(model, task = c("both", "classification", "regression"
   result
 }
 
-tabbench_version <- function() {
-  list(package = as.character(utils::packageVersion("tabbenchR")),
+tabcompass_version <- function() {
+  list(package = as.character(utils::packageVersion("tabcompass")),
        engine = if (!is.null(engine_python(required = FALSE))) engine_call("release") else NULL)
 }
 
-tabbench_doctor <- function() {
-  state <- tabbench_version()
+tabcompass_doctor <- function() {
+  state <- tabcompass_version()
   state$r_version <- R.version.string
   state$engine_available <- !is.null(state$engine)
   if (state$engine_available) state$diagnostics <- engine_call("diagnostics")
-  if (!state$engine_available) state$next_step <- "Select a matching Python interpreter or run tabbenchR::setup_workbench()."
+  if (!state$engine_available) state$next_step <- "Select a matching Python interpreter or run tabcompass::setup_workbench()."
   state
 }
 
-tabbench_help <- function() utils::help("tabbenchR", package = "tabbenchR")
+tabcompass_help <- function() utils::help("tabcompass", package = "tabcompass")
 
 #' Check download endpoints using anonymous HEAD requests, without loading weights.
 check_model_network <- function(model, task = c("both", "classification", "regression"),

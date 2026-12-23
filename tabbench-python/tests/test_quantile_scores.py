@@ -1,10 +1,10 @@
-"""Analytic checks for TabBench's regression distribution metrics."""
+"""Analytic checks for TabCompass's regression distribution metrics."""
 import unittest
 
 import numpy as np
 from sklearn.metrics import mean_pinball_loss
 
-from tabbench.distribution import LEVELS, QUANTILE_METRICS, crps_rows, quantile_scores
+from tabcompass.distribution import LEVELS, QUANTILE_METRICS, crps_rows, quantile_scores
 
 
 class QuantileScoresTest(unittest.TestCase):

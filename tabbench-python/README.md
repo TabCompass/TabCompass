@@ -1,4 +1,4 @@
-# TabBench Python 1.0.0
+# TabCompass Python 1.0.0
 
 **内部试用版 · Internal evaluation only**  尚未授予公开分发许可。No public distribution licence has been granted.
 
@@ -7,29 +7,62 @@
 Run local comparisons and predict new rows from tabular data. Use a virtual environment with standard 64-bit CPython 3.10–3.13 and pip. Python 3.12 is recommended. From the folder containing the wheel, run the following commands. In a source checkout, use `python -m pip install .` in this directory.
 
 ```sh
-python -m pip install --only-binary=:all: ./tabbench_local-1.0.0-py3-none-any.whl
-python -m tabbench
+python -m pip install --only-binary=:all: ./tabcompass-1.0.0-py3-none-any.whl
+python -m tabcompass
 ```
+
+## 命令行分析 / Command-line analysis
+
+以下示例在当前终端运行，无需打开网页。如果已用 pip 安装并激活相应环境，可直接使用 `tabcompass` 或 `python -m tabcompass`。
+
+These commands run without a browser. After pip installation, use `tabcompass` or `python -m tabcompass` in the activated environment.
+
+```sh
+tabcompass help evaluate
+tabcompass datasets
+tabcompass evaluate iris --models linear tree knn
+tabcompass uq uci_9 --method split-conformal --rows 1,3,7
+tabcompass uq uci_9 --method tabcuq --context-size 100 --bootstrap 20 --rows 1,3,7
+tabcompass history --limit 5
+```
+
+`datasets` 只列出本地可用的数据集。`datasets --all` 显示完整目录。需要外部数据时先核对来源和使用条件，然后用 `tabcompass download ID` 下载支持直接获取的数据集。TabCUQ 估计条件均值的置信区间。Split conformal 给出单个观测的预测区间。行号从 1 开始。
+
+`datasets` shows local data. Use `datasets --all` for the full catalog and `tabcompass download ID` for a supported external dataset after checking the source and terms. TabCUQ estimates confidence intervals for the conditional mean. Split conformal gives prediction intervals for individual outcomes. Rows are numbered from 1.
+
+用自己的文件时替换下例中的文件名和列名。evaluate 从一个文件划分训练集和测试集。predict 需要两个独立的文件，输出行号对应测试文件中的数据顺序。排除编号和预测时未知的列。可重复指定 `--ignore`。若使用启动器临时命令，请在 packages 目录下运行，或指定数据文件的绝对路径。
+
+Replace the file and column names with your own. Use evaluate for one file or predict for separate training and test files. Prediction rows follow the test file order. Repeat `--ignore` to exclude IDs and information unavailable at prediction time. When using the launcher function, run from the packages directory and use absolute paths for files elsewhere.
+
+```sh
+tabcompass inspect sales.csv
+tabcompass evaluate --file sales.csv --target price --task regression --ignore order_id --output results.json
+tabcompass predict --train train.csv --test test.csv --target price --task regression --output predictions.json
+```
+
+`--json` 将结果打印为 JSON。`--output` 只写入新文件。加 `--predictions` 会包含逐行测试结果，请留意隐私。评估默认随机划分训练集和测试集，训练占比为 75%。时间序列或分组数据请在工作台选择相应划分。单条命令不会自动写入工作台历史记录，`history` 仅查询已有记录。
+
+Use `--json` for JSON on stdout or `--output` to save to a new file. With `--predictions`, JSON contains individual held-out results which may be sensitive. Evaluation uses a random holdout with a 75% training fraction by default. Use the workbench for time-ordered or grouped data. CLI analyses do not automatically save experiments. The `history` command reads existing records.
 
 ## 模型与磁盘空间 / Models and disk usage
 
-在已激活、安装了 TabBench 的 Python 环境中执行以下命令。默认安装该模型支持的任务，使用 `--task regression` 可只准备回归及 UQ。R 和 Python 共用本机模型目录。图形界面的「模型库 → 管理与删除本机模型」也可查看并移除本机文件。
+在已激活、安装了 TabCompass 的 Python 环境中执行以下命令。默认安装该模型支持的任务，使用 `--task regression` 可只准备回归及 UQ。R 和 Python 共用本机模型目录。图形界面的「模型库 → 管理与删除本机模型」也可查看并移除本机文件。
 
-Use these commands in the activated Python environment containing TabBench. Install all supported tasks or specify `--task regression` for regression and UQ only. The R and Python workbenches share the model cache. Review and remove managed files under Models → Manage local models.
+Use these commands in the activated Python environment containing TabCompass. Install all supported tasks or specify `--task regression` for regression and UQ only. The R and Python workbenches share the model cache. Review and remove managed files under Models → Manage local models.
 
 ```sh
-tabbench help
-tabbench doctor
-tabbench version
-tabbench versions tabpfn
-tabbench models
-tabbench info tabicl
-tabbench install tabicl --dry-run
-tabbench update tabpfn --dry-run
-tabbench install tabpfn --version 3.5 --task regression --dry-run
-tabbench storage
-tabbench remove tabicl --dry-run
-tabbench run
+tabcompass help
+tabcompass doctor
+tabcompass version
+tabcompass versions tabpfn
+tabcompass models
+tabcompass info tabicl
+tabcompass install tabicl --dry-run
+tabcompass update tabpfn --dry-run
+tabcompass install tabpfn --version 3.5 --task regression --dry-run
+tabcompass storage
+tabcompass remove tabicl --dry-run
+tabcompass run
 ```
 
 `--dry-run` 只预览，去掉后执行。首次下载请先核对模型条款。移除命令会先询问确认。用户上传的原文件和实验历史会保留。
@@ -66,7 +99,7 @@ For regression, `primary_metric="pearson_r2"` ranks models by squared Pearson co
 Choose **Split Conformal** under **Uncertainty quantification** for an individual numeric outcome. Choose **TabCUQ** for a confidence interval for the conditional mean. Both support the linear demo, real tables and comparisons of regression models.
 
 ```python
-from tabbench import run_split_conformal, tab_dataset
+from tabcompass import run_split_conformal, tab_dataset
 
 df = tab_dataset("uci_165")
 result = run_split_conformal("linear", context_size=100, calibration_size=50,
@@ -93,18 +126,18 @@ Choose **Interpret model** above the results to inspect feature effects. Evaluat
 
 ## 运行与资源管理 · Sessions and resources
 
-使用期间请保留终端窗口。再次启动会重启空闲的工作台。训练、下载或写入文件时请等待任务完成。若无法检查旧版状态，请先保存临时预测并在旧版中选择「退出」。升级保留已下载的模型和历史实验。命令行直接启动时仍可复用同一版本的工作台。关闭所有页面后，独立工作台会等待后台任务结束，连续 5 分钟没有请求便自动退出。需要保留的新数据预测结果请及时下载，临时 CSV 最多保留最近 3 份，15 分钟后会清理。已保存的实验和模型文件会保留在本机。 如需持续运行，使用 `python -m tabbench --idle-timeout 0`。
+使用期间请保留终端窗口。再次启动会重启空闲的工作台。训练、下载或写入文件时请等待任务完成。若无法检查旧版状态，请先保存临时预测并在旧版中选择「退出」。升级保留已下载的模型和历史实验。命令行直接启动时仍可复用同一版本的工作台。关闭所有页面后，独立工作台会等待后台任务结束，连续 5 分钟没有请求便自动退出。需要保留的新数据预测结果请及时下载，临时 CSV 最多保留最近 3 份，15 分钟后会清理。已保存的实验和模型文件会保留在本机。 如需持续运行，使用 `python -m tabcompass --idle-timeout 0`。
 
 TabCUQ 与预测评估共用资源库。可用于区间估计的回归模型标有 UQ。设备选「自动」时，如出现显存不足等 GPU 错误，程序会先释放该任务的资源，再在剩余时限内用 CPU 重试一次。部分模型失败时，仍可查看成功的结果。
 
-Keep the terminal open. Starting again restarts an idle workbench. Wait for training, downloads and file writes to finish. If an older version cannot report its status, export temporary predictions and select Exit before updating. Saved experiments and downloaded models are kept. Direct CLI sessions can still reuse an open instance of the same version. After you close all tabs, the standalone workbench waits for background jobs and exits after five minutes without requests. Download new predictions promptly. Only the three most recent temporary CSV files are kept and they expire after 15 minutes. Saved experiments and model files stay on your computer. To disable idle shutdown, use `python -m tabbench --idle-timeout 0`.
+Keep the terminal open. Starting again restarts an idle workbench. Wait for training, downloads and file writes to finish. If an older version cannot report its status, export temporary predictions and select Exit before updating. Saved experiments and downloaded models are kept. Direct CLI sessions can still reuse an open instance of the same version. After you close all tabs, the standalone workbench waits for background jobs and exits after five minutes without requests. Download new predictions promptly. Only the three most recent temporary CSV files are kept and they expire after 15 minutes. Saved experiments and model files stay on your computer. To disable idle shutdown, use `python -m tabcompass --idle-timeout 0`.
 
 TabCUQ shares the library with prediction evaluation. Look for the UQ label on compatible regression models. With Auto selected, a GPU memory or device error releases the worker and triggers one CPU retry within the remaining time. If some models fail, you can still open the successful results.
 
 ## 可复现实例 · Reproducible example
 
 ```python
-from tabbench import tab_dataset, run_benchmark, make_recipe, predict_new_data
+from tabcompass import tab_dataset, run_benchmark, make_recipe, predict_new_data
 
 data = tab_dataset("uci_165")
 target = "Concrete compressive strength"
@@ -118,10 +151,10 @@ predictions = predict_new_data(train, new, target, "regression", recipe=plan)
 
 - [使用与抽样说明 · User guide](docs/workbench.md)
 - [堆叠方法与示例 · Stacking methods](docs/stacking.md)
-- [依赖、平台与故障排除 · Supported runtimes](src/tabbench/data/PLATFORM_SUPPORT.md)
+- [依赖、平台与故障排除 · Supported runtimes](src/tabcompass/data/PLATFORM_SUPPORT.md)
 - [自训模型 · Custom model export](docs/custom-models.md)
-- [数据来源 · Dataset attribution](src/tabbench/data/ATTRIBUTION.md)
-- [模型来源 · Weight provenance](src/tabbench/checkpoints/SOURCES.md)
+- [数据来源 · Dataset attribution](src/tabcompass/data/ATTRIBUTION.md)
+- [模型来源 · Weight provenance](src/tabcompass/checkpoints/SOURCES.md)
 
 ## 开发验证 · Developer tests
 
@@ -138,7 +171,7 @@ The starter ZIP opens with `Start Windows.cmd`, `Start macOS.command` or `Start 
 在结果页点击「添加模型」，保留已有选择，加入新模型后确认复用数量。重启后可从「历史实验」恢复设置。程序调用时，`models` 需包含全部待比较模型。
 
 ```python
-from tabbench import run_benchmark, tab_dataset
+from tabcompass import run_benchmark, tab_dataset
 data = tab_dataset("iris")
 first = run_benchmark(data, "Species", "classification", ["linear", "tree"], stacking="auto")
 more = run_benchmark(data, "Species", "classification", ["linear", "tree", "knn"],
@@ -146,10 +179,10 @@ more = run_benchmark(data, "Species", "classification", ["linear", "tree", "knn"
 print(more["reuse"]["models"])
 ```
 
-TabBench checks data, actual split membership, runtime, training options and model inputs. It reuses successful predictions, refits missing work, and computes new combinations and rankings. Omit `previous_result` to force a new run. Keep `reuse_state` private like other predictions. It contains no fitted estimators. Web history limits extra replay storage to 64 MiB of encoded records, removes unused records when experiments are deleted and never stores the uploaded feature table in this cache.
+TabCompass checks data, actual split membership, runtime, training options and model inputs. It reuses successful predictions, refits missing work, and computes new combinations and rankings. Omit `previous_result` to force a new run. Keep `reuse_state` private like other predictions. It contains no fitted estimators. Web history limits extra replay storage to 64 MiB of encoded records, removes unused records when experiments are deleted and never stores the uploaded feature table in this cache.
 
 ### 检查下载来源 · Check download access
 
-运行 `tabbench network tabicl` 可按需检查官方来源，只请求响应头。模型库中的「检查下载连接」提供相同功能。安装前请核对所选版本的许可。在 Apple 芯片 Mac 上，部分方法可使用已通过检查的 MPS 后端。本版 XGBoost 使用 CPU。
+运行 `tabcompass network tabicl` 可按需检查官方来源，只请求响应头。模型库中的「检查下载连接」提供相同功能。安装前请核对所选版本的许可。在 Apple 芯片 Mac 上，部分方法可使用已通过检查的 MPS 后端。本版 XGBoost 使用 CPU。
 
 This optional check tests representative endpoints without downloading checkpoints. A redirect does not confirm access to the whole file. Review the version-specific terms before setup. Apple GPU (MPS) is available for selected models after local checks. XGBoost runs on CPU in this build.

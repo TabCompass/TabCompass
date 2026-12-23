@@ -26,7 +26,7 @@
 
 ## English methods
 
-TabBench fits a convex combination of base learners using predictions made on held-out rows within each outer training set. This follows the cross-validated stacking principle described by [van der Laan, Polley and Hubbard (2007)](https://pubmed.ncbi.nlm.nih.gov/17910531/). Eligible scopes are traditional methods, foundation models, or all selected base learners including neural networks. Each scope requires at least two distinct successful members. Automatic mode omits duplicate candidate sets. The two equivalent logistic regression entries count once in classification.
+TabCompass fits a convex combination of base learners using predictions made on held-out rows within each outer training set. This follows the cross-validated stacking principle described by [van der Laan, Polley and Hubbard (2007)](https://pubmed.ncbi.nlm.nih.gov/17910531/). Eligible scopes are traditional methods, foundation models, or all selected base learners including neural networks. Each scope requires at least two distinct successful members. Automatic mode omits duplicate candidate sets. The two equivalent logistic regression entries count once in classification.
 
 Each outer training set provides up to three inner folds. The inner splits preserve the group boundary or direction of extrapolation when applicable. In an ordered split the initial training block has no out-of-fold predictions. Preprocessing and any inner hyperparameter selection use the fitting portion of the corresponding fold. The scopes share the resulting out-of-fold predictions. Each outer test row receives predictions from the full outer training fits, combined with the frozen weights and intercepts. For externally fitted models, users are responsible for ruling out overlap with the validation and test data.
 
@@ -42,7 +42,7 @@ For each row, form a vector of the probabilities that the members assigned to th
 
 The objective is a simplex-constrained adaptation of [composite quantile regression by Zou and Yuan (2008)](https://doi.org/10.1214/07-AOS507). Each member supplies a point prediction. The combiner minimizes mean pinball loss over the out-of-fold rows and the 199 equally weighted levels from 0.005 to 0.995, spaced by 0.005. With residual `r = observed − predicted quantile`, pinball loss is `max(τ × r, (τ − 1) × r)`.
 
-The model uses the same weights at every level. Each quantile prediction is the weighted sum of the point predictions plus a level-specific intercept. Given the weights, an optimal intercept is the empirical quantile of the out-of-fold residuals. If the number of observations times the quantile level is an integer, TabBench uses the midpoint of the two adjacent order statistics. The point estimate is the median. Member-specific quantile forecasts are evaluated separately.
+The model uses the same weights at every level. Each quantile prediction is the weighted sum of the point predictions plus a level-specific intercept. Given the weights, an optimal intercept is the empirical quantile of the out-of-fold residuals. If the number of observations times the quantile level is an integer, TabCompass uses the midpoint of the two adjacent order statistics. The point estimate is the median. Member-specific quantile forecasts are evaluated separately.
 
 The ordered intercepts yield noncrossing quantiles. The resulting prediction intervals have the same width at a given level within each outer fold. This restriction can understate or overstate uncertainty in subgroups with different error scales. Check held-out coverage alongside width. The method provides no coverage guarantee for new cases. Confidence intervals for a mean function are a separate inference task.
 
@@ -57,7 +57,7 @@ Each fold stores its fitted layer under `stacking`, including the members, weigh
 These examples require only the core installation. Both use the same three base methods and the concrete strength dataset. For a classification example use `iris`, target `Species` and task `classification`. Replace the two regression metrics in the output with `accuracy` and `log_loss`.
 
 ```python
-from tabbench import run_benchmark, tab_dataset
+from tabcompass import run_benchmark, tab_dataset
 
 data = tab_dataset("uci_165")
 result = run_benchmark(
@@ -71,7 +71,7 @@ print(result["scores"][["model", "status", "rmse", "pinball_loss"]])
 ```
 
 ```r
-library(tabbenchR)
+library(tabcompass)
 
 data <- tab_dataset("uci_165")
 result <- run_benchmark(

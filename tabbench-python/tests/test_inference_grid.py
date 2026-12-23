@@ -6,9 +6,9 @@ import time
 import unittest
 from unittest.mock import patch
 
-from tabbench import run_tabcuq
-from tabbench._inference_jobs import InferenceJobs
-from tabbench.web import create_app
+from tabcompass import run_tabcuq
+from tabcompass._inference_jobs import InferenceJobs
+from tabcompass.web import create_app
 
 
 SETTINGS = dict(model="kernel", context_size=[12, 24], bootstrap=3, repetitions=1,
@@ -33,14 +33,14 @@ class TabCUQGridTest(unittest.TestCase):
 
     def test_empty_error_still_explains_the_failed_combination(self):
         for message in ("", "'"):
-            with patch("tabbench.inference._run_one", side_effect=RuntimeError(message)):
+            with patch("tabcompass.inference._run_one", side_effect=RuntimeError(message)):
                 with self.assertRaisesRegex(ValueError, r"tabicl \(n=200\): RuntimeError without details"):
                     run_tabcuq(**dict(SETTINGS, model=["tabicl", "kernel"], context_size=200))
 
     def test_auto_retries_native_metal_exit_on_cpu_for_both_methods(self):
         from pathlib import Path
         import sys
-        from tabbench.inference import _run_one
+        from tabcompass.inference import _run_one
 
         def status(task, model, device):
             return dict(ready=True, weight_path="unused", device="cpu" if device == "cpu" else "mps")
@@ -52,9 +52,9 @@ class TabCUQGridTest(unittest.TestCase):
             (Path(folders[0]) / "result.json").write_text("{}", encoding="utf-8")
             return 0, None
 
-        with patch("tabbench.inference.foundation_status", side_effect=status), \
-             patch("tabbench.inference.resolve_runtime", side_effect=lambda d, **kw: (sys.executable, d)), \
-             patch("tabbench.inference.run_worker", side_effect=worker):
+        with patch("tabcompass.inference.foundation_status", side_effect=status), \
+             patch("tabcompass.inference.resolve_runtime", side_effect=lambda d, **kw: (sys.executable, d)), \
+             patch("tabcompass.inference.run_worker", side_effect=worker):
             for method in ("tabcuq", "split_conformal"):
                 cfg = dict(SETTINGS, context_size=200, model="tabicl", method=method, calibration_size=20)
                 budgets = []
@@ -68,14 +68,14 @@ class TabCUQGridTest(unittest.TestCase):
                 self.assertEqual(len(budgets), 1)
 
     def test_unavailable_model_does_not_erase_comparable_results(self):
-        with patch("tabbench.inference.foundation_status", return_value=dict(ready=False, device="cpu")):
+        with patch("tabcompass.inference.foundation_status", return_value=dict(ready=False, device="cpu")):
             out = run_tabcuq(**dict(SETTINGS, model=("tabicl", "kernel")))
         self.assertEqual([(r["model"], r["context_size"], r["status"]) for r in out["results"]],
                          [("tabicl", 12, "error"), ("kernel", 12, "ok"),
                           ("tabicl", 24, "error"), ("kernel", 24, "ok")])
 
     def test_background_restore_and_export(self):
-        headers = {"X-TabBench": "1"}
+        headers = {"X-TabCompass": "1"}
         with tempfile.TemporaryDirectory() as history, create_app(history_dir=history).test_client() as client:
             response = client.post("/inference/jobs", data=dict(SETTINGS, inference_model="kernel",
                                    context_size="12， 24, 12"), headers=headers)
@@ -105,7 +105,7 @@ class TabCUQGridTest(unittest.TestCase):
             resume.wait(5)
             callback(dict(type="running", completed=1))
             return dict(model=cfg["model"], context_size=cfg["context_size"])
-        with patch("tabbench.inference._run_one", side_effect=one):
+        with patch("tabcompass.inference._run_one", side_effect=one):
             jobs = InferenceJobs(on_result=lambda *args: archived.append(args))
             id_ = jobs.submit(SETTINGS)["id"]
             self.assertTrue(active.wait(5))

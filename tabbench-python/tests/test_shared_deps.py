@@ -8,7 +8,7 @@ import threading
 import unittest
 from unittest.mock import patch
 
-from tabbench import _shared_deps as deps
+from tabcompass import _shared_deps as deps
 
 
 class SharingTest(unittest.TestCase):
@@ -95,7 +95,7 @@ class SharingTest(unittest.TestCase):
                 self.assertTrue(all(result[name]==str(target.parent) for name in ("TEMP","TMP","TMPDIR")))
 
     def test_catalog_does_not_claim_ready_if_its_shared_layer_disappears(self):
-        from tabbench import catalog_adapters as catalog
+        from tabcompass import catalog_adapters as catalog
         import json
         with patch.dict(os.environ, TABBENCHR_CACHE_DIR=str(self.cache)):
             _, exe, receipt, _ = catalog._paths("lightgbm", "regression", "cpu")

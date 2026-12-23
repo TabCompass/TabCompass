@@ -25,7 +25,7 @@ save_file({k: v.detach().cpu().contiguous().clone() for k, v in state.items()},
 
 ```python
 import torch
-from tabbench.custom_fm import label_onnx
+from tabcompass.custom_fm import label_onnx
 
 features, classes = ["age", "income"], ["no", "yes"]
 torch.onnx.export(
@@ -43,7 +43,7 @@ label_onnx("trained.onnx", "my-fm.onnx", task="classification",
 一份上下文模型可用于不同列数及领域的数据集。导出时将 `x` 和 `x_train` 的列维也声明为动态，再调用 `label_onnx("trained.onnx", "cross-table.onnx", task="regression")`，省略 `features`。此时输入采用工作台统一的训练集编码，包括中位数填补、类别编码、去除常数列和标准化。指定 `features` 的模型继续接收对应顺序的原始数值列。
 
 ```python
-from tabbench import run_benchmark
+from tabcompass import run_benchmark
 
 out = run_benchmark(data, "outcome", "classification",
                     models=["custom_fm", "xgboost", "catboost"],
@@ -53,10 +53,10 @@ out = run_benchmark(data, "outcome", "classification",
 
 这个示例还需要先在模型库中准备 XGBoost 和 CatBoost。已训练的权重不会在每次验证时重新训练。若训练时已经使用验证或测试样本，折外预测也无法消除由此产生的数据泄漏。
 
-对于在独立训练数据上拟合的 scikit-learn MLP 或线性模型，可将网络系数、类别和受支持的预处理参数导出为 TabBench NPZ。输入应为具有唯一列名的数值特征。用训练时的列名匹配测试数据。在「上传自己的模型」中导入文件后，评测直接运行已有权重。
+对于在独立训练数据上拟合的 scikit-learn MLP 或线性模型，可将网络系数、类别和受支持的预处理参数导出为 TabCompass NPZ。输入应为具有唯一列名的数值特征。用训练时的列名匹配测试数据。在「上传自己的模型」中导入文件后，评测直接运行已有权重。
 
 ```python
-from tabbench import export_custom_mlp
+from tabcompass import export_custom_mlp
 
 # fitted_pipeline is an already fitted sklearn estimator or supported pipeline.
 # Supported preprocessing includes median imputation and StandardScaler.

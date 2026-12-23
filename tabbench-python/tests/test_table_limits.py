@@ -7,9 +7,9 @@ import unittest
 
 import pandas as pd
 
-from tabbench import read_table
-from tabbench._tables import MIB, read_stream
-from tabbench.web import create_app
+from tabcompass import read_table
+from tabcompass._tables import MIB, read_stream
+from tabcompass.web import create_app
 
 
 def upload(raw, name="train.csv"):
@@ -21,7 +21,7 @@ class TableLimitsTest(unittest.TestCase):
         self.folder = tempfile.TemporaryDirectory()
         self.addCleanup(self.folder.cleanup)
         self.client = create_app(history_dir=self.folder.name).test_client()
-        self.headers = {"X-TabBench": "1", "X-TabBench-Language": "en"}
+        self.headers = {"X-TabCompass": "1", "X-TabCompass-Language": "en"}
         self.frame = pd.DataFrame({"x": range(120), "y": range(1, 121)})
         self.raw = self.frame.to_csv(index=False).encode()
 
@@ -37,12 +37,12 @@ class TableLimitsTest(unittest.TestCase):
         out = self.post("/preview", dataset="upload", file=upload(raw))
         self.assertEqual((out["n"], out["file_limit_mib"]), (42000, 200))
         for limit in ["0", "1", "2049", "nan"]:
-            self.headers["X-TabBench-File-MiB"] = limit
+            self.headers["X-TabCompass-File-MiB"] = limit
             response = self.client.post("/preview", headers=self.headers, data=dict(dataset="upload", file=upload(raw)))
             self.addCleanup(response.request.input_stream.close)
             self.assertIn(response.status_code, (400, 413))
             self.assertIn("MiB", response.get_json()["error"])
-        self.headers["X-TabBench-File-MiB"] = "1"
+        self.headers["X-TabCompass-File-MiB"] = "1"
         # Each file must fit its own limit even when the whole request is small enough.
         response = self.client.post("/predict/checks", headers=self.headers, data=dict(
             train_file=upload(self.raw), test_file=upload(b"x\n" + b"100000\n" * 160000), target="y"))
@@ -91,7 +91,7 @@ class TableLimitsTest(unittest.TestCase):
         self.assertEqual(read_stream(io.BytesIO(raw), "a.json", sample_rows=8)[0].shape, (8, 2))
 
     def test_history_and_reuse_preserve_sample_and_source_rows(self):
-        self.headers["X-TabBench-File-MiB"] = "256"
+        self.headers["X-TabCompass-File-MiB"] = "256"
         options = dict(dataset="upload", sample_rows="40", sample_seed="0")
         preview = self.post("/preview", file=upload(self.raw), **options)
         run = self.post("/run", file=upload(self.raw), **options, task="regression", model="linear",

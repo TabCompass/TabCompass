@@ -12,9 +12,9 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from tabbench import run_benchmark, tab_dataset, tab_datasets
-from tabbench.web import create_app
-from tabbench._process import run_worker
+from tabcompass import run_benchmark, tab_dataset, tab_datasets
+from tabcompass.web import create_app
+from tabcompass._process import run_worker
 
 
 # One-based original file positions, obtained independently with the R package.
@@ -162,7 +162,7 @@ class UploadTest(unittest.TestCase):
     def upload(self, route, filename, blob, **settings):
         return self.client.post(
             route, data=dict(dataset="upload", file=(io.BytesIO(blob), filename), **settings),
-            headers={"X-TabBench": "1"},
+            headers={"X-TabCompass": "1"},
         )
 
     def test_tsv_preview_and_user_csv_benchmark(self):

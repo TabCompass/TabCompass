@@ -7,13 +7,13 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tabbench import _finetune as ft
-from tabbench._stacking import categories
-from tabbench._tuned_worker import header, materialize
-from tabbench.benchmark import MODEL_IDS
-from tabbench.distribution import QUANTILE_MODELS
-from tabbench.limits import model_limits
-from tabbench.web import create_app
+from tabcompass import _finetune as ft
+from tabcompass._stacking import categories
+from tabcompass._tuned_worker import header, materialize
+from tabcompass.benchmark import MODEL_IDS
+from tabcompass.distribution import QUANTILE_MODELS
+from tabcompass.limits import model_limits
+from tabcompass.web import create_app
 
 
 def weights(name="weight", metadata="official", data=b"1234", shape=None):
@@ -25,7 +25,7 @@ def weights(name="weight", metadata="official", data=b"1234", shape=None):
 
 class FineTuneTest(unittest.TestCase):
     def test_registry(self):
-        from tabbench.catalog_adapters import _weights
+        from tabcompass.catalog_adapters import _weights
         self.assertEqual(set(ft.BASES), {"kumo", "tabicl", *_weights()})
         for key, item in ft.architectures().items():
             self.assertIn(key, MODEL_IDS)
@@ -81,7 +81,7 @@ class FineTuneTest(unittest.TestCase):
                         self.assertIn('value="' + key + '"', page)
                 with patch.object(ft, "run_tuned", return_value="cpu") as probe:
                     def send(key, name="own.safetensors", task="classification"):
-                        return client.post("/weights?model=" + key, headers={"X-TabBench":"1"},
+                        return client.post("/weights?model=" + key, headers={"X-TabCompass":"1"},
                                            data=dict(weights=(io.BytesIO(weights()), name), task=task, device="cpu"))
                     for bad in ["custom_mothernet", "custom_unknown", "", "tabicl"]:
                         self.assertEqual(send(bad).status_code, 400)
@@ -96,7 +96,7 @@ class FineTuneTest(unittest.TestCase):
                     self.assertEqual(send("custom_tabicl").status_code, 400)
                     self.assertEqual(len(list(Path(app.extensions["tuned"].name).glob("*.safetensors"))), 1)
                     for key, task in (("custom_tabicl", "regression"), ("custom_kumo","classification")):
-                        response = client.post("/run", headers={"X-TabBench":"1"}, data={
+                        response = client.post("/run", headers={"X-TabCompass":"1"}, data={
                             "task":task, "model":key, "dataset":"iris", "weight_"+key:reply.json["token"]})
                         self.assertEqual(response.status_code, 400, response.data)
                         self.assertTrue("different task" in response.json["error"] or "checkpoint" in response.json["error"])

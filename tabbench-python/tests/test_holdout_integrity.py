@@ -5,9 +5,9 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from tabbench import run_benchmark
-from tabbench._validation import fold_plan
-from tabbench.inference import run_tabcuq
+from tabcompass import run_benchmark
+from tabcompass._validation import fold_plan
+from tabcompass.inference import run_tabcuq
 
 
 class HoldoutIntegrity(TestCase):
@@ -45,10 +45,10 @@ class HoldoutIntegrity(TestCase):
         self.assertEqual([p["row"] for p in before["curve"]], [66, 7])
         self.assertEqual(before["curve"], after["curve"])
 
-    @patch("tabbench.benchmark._run_model")
+    @patch("tabcompass.benchmark._run_model")
     def test_reject_overlap_before_training(self, worker):
         data = pd.DataFrame(dict(x=np.arange(10), y=np.arange(10) ** 2))
-        with patch("tabbench.benchmark.fold_plan", return_value=[(np.arange(8), np.arange(7, 10))]):
+        with patch("tabcompass.benchmark.fold_plan", return_value=[(np.arange(8), np.arange(7, 10))]):
             with self.assertRaisesRegex(ValueError, "overlap"):
                 run_benchmark(data, "y", "regression", "tree")
         worker.assert_not_called()

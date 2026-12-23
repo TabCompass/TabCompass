@@ -8,10 +8,10 @@ import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 
-from tabbench import model_access as access
-from tabbench._model_plan import model_plan, prepare_model, _registry
-from tabbench.catalog_adapters import prepare_catalog_model
-from tabbench.web import create_app
+from tabcompass import model_access as access
+from tabcompass._model_plan import model_plan, prepare_model, _registry
+from tabcompass.catalog_adapters import prepare_catalog_model
+from tabcompass.web import create_app
 
 
 class Access(unittest.TestCase):
@@ -25,7 +25,7 @@ class Access(unittest.TestCase):
 
     def test_full_catalog_has_policy_and_no_publisher_io_on_preview(self):
         with patch.object(access,"_head",side_effect=AssertionError("network")), \
-             patch("tabbench._runtime._installed_info",return_value={}):
+             patch("tabcompass._runtime._installed_info",return_value={}):
             ids={key for key,row in _registry().items() if row.get("category")=="foundation"}
             self.assertEqual(ids, set(access.MANUAL)|set(access.OPEN))
             for key in ids:
@@ -47,8 +47,8 @@ class Access(unittest.TestCase):
             self.assertFalse(access.check_model_network("linear",device="cpu")["checks"])
 
     def test_forest_release_and_implementation_notices(self):
-        from tabbench._catalog_assets import prepare_assets
-        from tabbench.catalog_adapters import _weights
+        from tabcompass._catalog_assets import prepare_assets
+        from tabcompass.catalog_adapters import _weights
         plan = model_plan("tabforestpfn", device="cpu")
         self.assertEqual(plan["access"]["license"], "MIT")
         self.assertFalse(plan["manual"])
@@ -84,16 +84,16 @@ class Access(unittest.TestCase):
         self.assertFalse(access.policy("custom_tabpfn_3_5")["auto_stack"])
 
     def test_retired_models_have_no_entry_points(self):
-        from tabbench.benchmark import MODEL_IDS
-        from tabbench.inference import UQ_MODELS
-        from tabbench.catalog_adapters import OPTIONAL, _weights
-        from tabbench._finetune import TUNED
-        from tabbench._stacking import categories
+        from tabcompass.benchmark import MODEL_IDS
+        from tabcompass.inference import UQ_MODELS
+        from tabcompass.catalog_adapters import OPTIONAL, _weights
+        from tabcompass._finetune import TUNED
+        from tabcompass._stacking import categories
         retired = {"tabstar_v1_1", "mothernet", "tabflex", "custom_tabstar_v1_1"}
         for table in (_registry(), _weights(), MODEL_IDS, UQ_MODELS, OPTIONAL, TUNED, categories(),
                       access.OPEN, access.MANUAL, access.ENCODERS, access.REVIEW_STACKING):
             self.assertTrue(retired.isdisjoint(table))
-        with patch("tabbench.catalog_adapters._invoke", side_effect=AssertionError("installer")):
+        with patch("tabcompass.catalog_adapters._invoke", side_effect=AssertionError("installer")):
             for key in retired:
                 with self.assertRaises(ValueError):
                     model_plan(key, device="cpu")
@@ -103,12 +103,12 @@ class Access(unittest.TestCase):
                 for key in retired:
                     self.assertNotIn(key, page)
                     result = client.post("/models/setup", data={"model":key, "device":"cpu"},
-                                         headers={"X-TabBench":"1"})
+                                         headers={"X-TabCompass":"1"})
                     self.assertEqual(result.status_code, 400, key)
 
     def test_manual_missing_is_blocked_before_creating_any_environments(self):
-        with patch("tabbench.catalog_adapters._invoke", side_effect=AssertionError("installer")), \
-             patch("tabbench.catalog_adapters._platform_requirement",return_value=None):
+        with patch("tabcompass.catalog_adapters._invoke", side_effect=AssertionError("installer")), \
+             patch("tabcompass.catalog_adapters._platform_requirement",return_value=None):
             for key in access.MANUAL:
                 task=_registry()[key]["tasks"][0]
                 out=prepare_model(key,task,device="cpu")
@@ -143,12 +143,12 @@ class Access(unittest.TestCase):
     def test_distinct_weights_and_macos_package_paths(self):
         direct=model_plan("tabicl",device="cpu")
         shared=model_plan("tabdpt",device="cpu")
-        with patch("tabbench.platform_support.host_info",return_value={"system":"Darwin"}):
+        with patch("tabcompass.platform_support.host_info",return_value={"system":"Darwin"}):
             self.assertEqual([kind for kind,_ in access._targets(shared)],["index","packages","both"])
             self.assertEqual(set(k for k,_ in access._targets(direct)),{"index","packages","classification","regression"})
 
     def test_ui_checks_are_explicit_and_allowlisted(self):
-        headers={"X-TabBench":"1"}
+        headers={"X-TabCompass":"1"}
         for edition in ("Python","R"):
             client=create_app(edition,history_dir=self.home/edition).test_client()
             args=dict(model="tabicl",device="cpu")
@@ -173,8 +173,8 @@ class Access(unittest.TestCase):
         self.assertTrue(all(not d["download"] for d in records if d["access"]=="external" and not d["license_url"]))
 
     def test_manual_entries_never_offer_a_weight_download(self):
-        headers = {"X-TabBench": "1"}
-        with patch("tabbench.catalog_adapters._invoke", side_effect=AssertionError("installer")):
+        headers = {"X-TabCompass": "1"}
+        with patch("tabcompass.catalog_adapters._invoke", side_effect=AssertionError("installer")):
             for edition in ("R", "Python"):
                 client = create_app(edition, history_dir=self.home/edition).test_client()
                 states = client.get("/models?task=classification&device=cpu").get_json()["statuses"]
@@ -196,8 +196,8 @@ class Access(unittest.TestCase):
     def test_import_can_fetch_only_allowlisted_encoder_files(self):
         import sys
         from types import SimpleNamespace
-        from tabbench._catalog_assets import prepare_assets
-        from tabbench.catalog_adapters import _weights
+        from tabcompass._catalog_assets import prepare_assets
+        from tabcompass.catalog_adapters import _weights
         seen = []
         def download(repo_id, filename, revision, cache_dir):
             self.assertIn((repo_id,revision),access.ENCODERS.values())
@@ -219,7 +219,7 @@ class Access(unittest.TestCase):
                 manifest = _weights()[key]["classification"]
                 for file in manifest["files"]:
                     (local / file["name"]).write_bytes(b"fixture")
-                with patch("tabbench._catalog_assets.valid",side_effect=lambda f, _: f.is_file()):
+                with patch("tabcompass._catalog_assets.valid",side_effect=lambda f, _: f.is_file()):
                     prepare_assets(dict(model=key,task="classification",store=str(self.home/key),
                                         local=str(local),manifest=manifest))
                 self.assertEqual(seen,[repo]*6)

@@ -10,9 +10,9 @@ from importlib.util import find_spec
 import numpy as np
 from openpyxl import Workbook
 
-from tabbench import tab_dataset
-from tabbench.study import Experiments
-from tabbench.web import create_app
+from tabcompass import tab_dataset
+from tabcompass.study import Experiments
+from tabcompass.web import create_app
 
 
 def upload(blob, name="data.csv"):
@@ -31,7 +31,7 @@ class ExperimentWorkflowTest(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.folder = folder.name
         self.client = create_app(history_dir=self.folder).test_client()
-        self.headers = {"X-TabBench": "1", "X-TabBench-Language": "en"}
+        self.headers = {"X-TabCompass": "1", "X-TabCompass-Language": "en"}
 
     def post(self, url, expected=200, **params):
         response = self.client.post(url, data=params, headers=self.headers)
@@ -140,7 +140,7 @@ class ExperimentWorkflowTest(unittest.TestCase):
         self.assertIn("n_splits=2", py)
         self.assertIn(result["source"]["fingerprint"], py)
         r = self.post(url + "/code", language="R")["code"]
-        self.assertIn("read_tabbench_table(", r)
+        self.assertIn("read_tabcompass_table(", r)
         self.assertIn("run_benchmark(", r)
         self.assertIn("record_id", r)
         args = dict(experiment_id=key, recipe_model="tree", fold="2")

@@ -11,11 +11,11 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from tabbench import _foundation_weights as weights, _model_plan as plans, _setup_progress as progress
-from tabbench import catalog_adapters
-from tabbench.web import create_app
+from tabcompass import _foundation_weights as weights, _model_plan as plans, _setup_progress as progress
+from tabcompass import catalog_adapters
+from tabcompass.web import create_app
 
-START = Path(__file__).resolve().parents[2] / "TabBench-demo/lightweight/start_tabbench.py"
+START = Path(__file__).resolve().parents[2] / "TabBench-demo/lightweight/start_tabcompass.py"
 
 
 @unittest.skipUnless(START.is_file(), "requires starter source")
@@ -121,10 +121,10 @@ class SetupEvents(unittest.TestCase):
                 with patch.object(plans,"_status",return_value=dict(ready=False)), \
                     patch.object(catalog_adapters,"prepare_catalog_model",side_effect=prepare), \
                     patch.object(weights,"checkpoint",return_value=spec), \
-                    patch("tabbench.model_access.approved_checkpoint",return_value=True), \
+                    patch("tabcompass.model_access.approved_checkpoint",return_value=True), \
                     patch("urllib.request.urlopen",side_effect=[io.BytesIO(b"X"),io.BytesIO(body)]), \
                     patch.object(weights.time,"sleep"):
-                    response=app.test_client().post("/models/setup/stream",headers={"X-TabBench":"1"},
+                    response=app.test_client().post("/models/setup/stream",headers={"X-TabCompass":"1"},
                         data=dict(model="tabicl",task="classification",device="cpu"))
                     events=[json.loads(line) for line in response.data.splitlines()]
                     self.assertTrue(events[-1]['result']['ready'])

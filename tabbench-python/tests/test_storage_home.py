@@ -5,8 +5,8 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from tabbench import _storage_home as storage
-from tabbench import _runtime, _foundation_weights, catalog_adapters, model_storage, removal_plan, remove_model
+from tabcompass import _storage_home as storage
+from tabcompass import _runtime, _foundation_weights, catalog_adapters, model_storage, removal_plan, remove_model
 
 
 class StorageHomeTest(TestCase):

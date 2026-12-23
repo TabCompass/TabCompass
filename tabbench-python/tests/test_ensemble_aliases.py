@@ -3,8 +3,8 @@ import unittest
 
 import numpy as np
 
-from tabbench import make_recipe, run_benchmark, tab_dataset
-from tabbench.benchmark import _combine
+from tabcompass import make_recipe, run_benchmark, tab_dataset
+from tabcompass.benchmark import _combine
 
 
 class EnsembleAliasTest(unittest.TestCase):

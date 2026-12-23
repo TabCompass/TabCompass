@@ -14,11 +14,11 @@ import weakref
 import numpy as np
 import pandas as pd
 
-from tabbench import benchmark, inference
-from tabbench._inference_jobs import InferenceJobs
-from tabbench._process import run_probe, run_with_fallback
-from tabbench._session import Activity, singleton
-from tabbench.web import create_app
+from tabcompass import benchmark, inference
+from tabcompass._inference_jobs import InferenceJobs
+from tabcompass._process import run_probe, run_with_fallback
+from tabcompass._session import Activity, singleton
+from tabcompass.web import create_app
 
 SETTINGS = dict(model="kernel", context_size=20, bootstrap=2, repetitions=1, seed=42,
                 device="auto", timeout_seconds=20, scenario="U1", confidence=.95)
@@ -34,14 +34,14 @@ class ResourceLifecycle(unittest.TestCase):
                 return {"device": device}
             raise RuntimeError("CUDA error: unknown error")
 
-        with patch("tabbench._process.time.monotonic", side_effect=[11, 15]):
+        with patch("tabcompass._process.time.monotonic", side_effect=[11, 15]):
             result = run_with_fallback("auto", 9, attempt)
         self.assertEqual(seen, [("auto", 9), ("cpu", 5)])
         self.assertEqual(result["fallback"], "cuda_to_cpu")
         with self.assertRaises(RuntimeError):
             run_with_fallback("cuda", 9, attempt)
         self.assertEqual(len(seen), 3)
-        with patch("tabbench._process.time.monotonic", side_effect=[0, 10]), self.assertRaises(TimeoutError):
+        with patch("tabcompass._process.time.monotonic", side_effect=[0, 10]), self.assertRaises(TimeoutError):
             run_with_fallback("auto", 9, attempt)
         self.assertEqual(len(seen), 4)
         with self.assertRaisesRegex(RuntimeError, "checkpoint"):
@@ -64,7 +64,7 @@ class ResourceLifecycle(unittest.TestCase):
     def test_active_jobs_and_streams_keep_session_alive(self):
         jobs = InferenceJobs()
         activity = Activity(jobs)
-        with patch("tabbench._session.time.monotonic", return_value=100):
+        with patch("tabcompass._session.time.monotonic", return_value=100):
             activity.last = 0
             self.assertTrue(activity.expired(10))
             jobs.working = True
@@ -125,12 +125,12 @@ class ResourceLifecycle(unittest.TestCase):
         self.assertFalse(jobs.pending)
 
     def test_partial_downloads_from_history_and_releases_curves(self):
-        with tempfile.TemporaryDirectory() as path, patch("tabbench.inference.foundation_status",
+        with tempfile.TemporaryDirectory() as path, patch("tabcompass.inference.foundation_status",
                 return_value={"ready": False, "device": "cpu"}):
             app = create_app(history_dir=path)
             endpoint = "/inference/jobs"
             with app.test_client() as client:
-                headers = {"X-TabBench": "1"}
+                headers = {"X-TabCompass": "1"}
                 reply = client.post(endpoint, data=dict(SETTINGS, inference_model=["kernel", "tabicl"]), headers=headers)
                 key = reply.json["id"]
                 deadline = time.monotonic() + 10
@@ -141,7 +141,7 @@ class ResourceLifecycle(unittest.TestCase):
                     time.sleep(.03)
                 self.assertEqual(entry["state"], "partial", entry)
                 self.assertEqual((entry["succeeded"], entry["failed"], entry["completed"]), (1, 1, 8))
-                self.assertNotIn("result", app.extensions["tabbench"].jobs.jobs[key])
+                self.assertNotIn("result", app.extensions["tabcompass"].jobs.jobs[key])
                 output = client.get(f"{endpoint}/{key}/result").json
                 self.assertEqual(output["results"][0]["status"], "ok")
                 self.assertEqual(output["results"][1]["status"], "error")
@@ -153,8 +153,8 @@ class ResourceLifecycle(unittest.TestCase):
     def test_library_and_inference_use_the_same_regressors(self):
         self.assertTrue(set(inference.UQ_MODELS) - {"kernel"} <= set(benchmark.MODEL_IDS))
         self.assertTrue({"mlp", "tabm", "xgboost", "catboost", "linear", "tree"} <= set(inference.UQ_MODELS))
-        with tempfile.TemporaryDirectory() as path, patch("tabbench.web.foundation.foundation_status",
-                return_value={"ready": False, "device": "cpu"}), patch("tabbench.platform_support.cpu_status",
+        with tempfile.TemporaryDirectory() as path, patch("tabcompass.web.foundation.foundation_status",
+                return_value={"ready": False, "device": "cpu"}), patch("tabcompass.platform_support.cpu_status",
                 return_value={"ready": True, "device": "cpu"}) as probe:
             with create_app(history_dir=path).test_client() as client:
                 status = client.get("/models?scope=inference&selected=xgboost").json

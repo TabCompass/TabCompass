@@ -1,9 +1,9 @@
 \name{run_app}
 \alias{run_app}
-\alias{tabbench_app}
+\alias{tabcompass_app}
 \title{Launch the local tabular model comparison app}
 \usage{
-tabbench_app()
+tabcompass_app()
 
 run_app(..., host = "127.0.0.1", launch.browser = interactive(), idle_timeout = 300L)
 }
@@ -24,7 +24,7 @@ scores and predictions, and inspect the recommended model. The model library
 and guide explain local weight preparation, import formats and compute devices.
 }
 \value{
-\code{tabbench_app()} returns a \code{shiny.appobj}. \code{run_app()} runs the
+\code{tabcompass_app()} returns a \code{shiny.appobj}. \code{run_app()} runs the
 application until it is stopped and returns the result of \code{shiny::runApp()}.
 }
 \examples{

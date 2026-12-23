@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-from tabbench import _catalog_estimators as estimators
+from tabcompass import _catalog_estimators as estimators
 
 
 class NewEstimatorTest(unittest.TestCase):

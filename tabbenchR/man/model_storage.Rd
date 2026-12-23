@@ -14,7 +14,7 @@ remove_model(plan)
   Passing the plan to \code{remove_model} confirms permanent removal.}
 }
 \description{
-Reports TabBench-managed model files, estimated space reclaimed and shared
+Reports TabCompass-managed model files, estimated space reclaimed and shared
 dependencies. The local R and Python applications use the same cache. A model
 entry covers both classification and regression. A runtime entry may affect
 several models. Removal never targets external installations, uploaded

@@ -5,8 +5,8 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from tabbench import predict_new_data
-from tabbench.web import create_app
+from tabcompass import predict_new_data
+from tabcompass.web import create_app
 
 
 class PredictNewDataTest(unittest.TestCase):
@@ -26,7 +26,7 @@ class PredictNewDataTest(unittest.TestCase):
 
     def test_single_unlabeled_test_row_and_fit_statuses_over_http(self):
         client = create_app().test_client()
-        headers = {"X-TabBench": "1", "X-TabBench-Language": "en"}
+        headers = {"X-TabCompass": "1", "X-TabCompass-Language": "en"}
         def upload(text, name):
             return io.BytesIO(text.encode()), name
         preview = client.post("/predict/preview", headers=headers, data={
@@ -50,7 +50,7 @@ class PredictNewDataTest(unittest.TestCase):
 
     def test_missing_feature_schema_reports_error(self):
         client = create_app().test_client()
-        headers = {"X-TabBench": "1", "X-TabBench-Language": "en"}
+        headers = {"X-TabCompass": "1", "X-TabCompass-Language": "en"}
         response = client.post("/predict", headers=headers, data={
             "train_file": (io.BytesIO(b"x,y\n2,4\n3,6\n"), "train.csv"),
             "test_file": (io.BytesIO(b'id\n1\n'), "test.csv"),

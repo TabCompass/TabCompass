@@ -10,9 +10,9 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from tabbench._inference_worker import CORE_MODELS, _estimate, predictor
-from tabbench.catalog_adapters import OPTIONAL, supports_task
-from tabbench.inference import CATALOG_MODELS, UQ_MODELS, validate_settings
+from tabcompass._inference_worker import CORE_MODELS, _estimate, predictor
+from tabcompass.catalog_adapters import OPTIONAL, supports_task
+from tabcompass.inference import CATALOG_MODELS, UQ_MODELS, validate_settings
 
 
 class TestCatalogUQ(unittest.TestCase):
@@ -49,7 +49,7 @@ class TestCatalogUQ(unittest.TestCase):
                 y = np.arange(10, dtype=float)
                 cfg = dict(model=key, target="response", device="cpu", seed=12, catalog_assets={})
                 before = Path.cwd()
-                with patch("tabbench._catalog_estimators.predict", side_effect=record):
+                with patch("tabcompass._catalog_estimators.predict", side_effect=record):
                     _estimate(data[:10], y, data[10:], predictor(cfg, tmp), lambda: None,
                               np.random.default_rng(1), np.random.default_rng(2), 3, .95)
                 self.assertEqual(before, Path.cwd())
@@ -59,9 +59,9 @@ class TestCatalogUQ(unittest.TestCase):
                 np.testing.assert_array_equal(y, np.arange(10))
 
     def test_tabpfn_returns_native_quantiles_in_row_order(self):
-        from tabbench._catalog_worker import run
-        from tabbench.catalog_adapters import GROUPS
-        from tabbench.distribution import QUANTILE_MODELS
+        from tabcompass._catalog_worker import run
+        from tabcompass.catalog_adapters import GROUPS
+        from tabcompass.distribution import QUANTILE_MODELS
         class Adapter:
             def __init__(self, **kwargs):
                 pass
@@ -87,7 +87,7 @@ class TestCatalogUQ(unittest.TestCase):
 
     def test_cleanup_after_failed_fit(self):
         before = Path.cwd()
-        with tempfile.TemporaryDirectory() as tmp, patch("tabbench._catalog_worker.run", side_effect=ValueError("bad fit")):
+        with tempfile.TemporaryDirectory() as tmp, patch("tabcompass._catalog_worker.run", side_effect=ValueError("bad fit")):
             cfg = dict(model="lightgbm", seed=12, device="cpu", catalog_assets={})
             with self.assertRaisesRegex(ValueError, "bad fit"):
                 predictor(cfg, tmp)(np.arange(3), np.arange(3), np.arange(1))

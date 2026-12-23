@@ -11,10 +11,10 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from tabbench import run_benchmark, tab_dataset
-from tabbench import _reuse
-from tabbench.study import Experiments
-from tabbench.web import create_app
+from tabcompass import run_benchmark, tab_dataset
+from tabcompass import _reuse
+from tabcompass.study import Experiments
+from tabcompass.web import create_app
 
 
 def prediction(work, job, timeout):
@@ -58,7 +58,7 @@ class IncrementalTest(unittest.TestCase):
         for a, b in zip(old["folds"], new["folds"]):
             self.assertEqual(a["stacking"], b["stacking"])
 
-    @patch("tabbench.benchmark._run_model", side_effect=prediction)
+    @patch("tabcompass.benchmark._run_model", side_effect=prediction)
     def test_regression_multiple_folds_quantiles_and_stacks(self, worker):
         def evaluate(models, **kw):
             return run_benchmark(self.data, "y", "regression", models, stacking="auto", ensemble=True,
@@ -83,7 +83,7 @@ class IncrementalTest(unittest.TestCase):
         worker.assert_not_called()
         self.assertEqual(more["reuse"]["models"], self.more[::-1])
 
-    @patch("tabbench.benchmark._run_model", side_effect=prediction)
+    @patch("tabcompass.benchmark._run_model", side_effect=prediction)
     def test_exact_previous_release_with_identical_fits(self, worker):
         def evaluate(models, **kw):
             return run_benchmark(self.iris, "Species", "classification", models, stacking="auto", **kw)
@@ -102,7 +102,7 @@ class IncrementalTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "no longer match"):
                 evaluate(self.models, previous_result=previous)
 
-    @patch("tabbench.benchmark._run_model", side_effect=prediction)
+    @patch("tabcompass.benchmark._run_model", side_effect=prediction)
     def test_classification_probabilities_and_missing_inner_fits(self, worker):
         def evaluate(models, **kw):
             return run_benchmark(self.iris, "Species", "classification", models, tune="auto", **kw)
@@ -118,7 +118,7 @@ class IncrementalTest(unittest.TestCase):
         self.assertEqual(changed["reuse"]["models"], ["linear", "knn"])
         self.assertEqual([x.args[1]["model"] for x in worker.call_args_list], ["tree"])
 
-    @patch("tabbench.benchmark._run_model", side_effect=prediction)
+    @patch("tabcompass.benchmark._run_model", side_effect=prediction)
     def test_changed_data_and_settings_are_misses(self, worker):
         def evaluate(data, **kw):
             return run_benchmark(data, "y", "regression", self.models, **kw)
@@ -137,7 +137,7 @@ class IncrementalTest(unittest.TestCase):
                 self.assertFalse(new["reuse"]["models"])
                 self.assertEqual(worker.call_count, len(self.models))
         worker.reset_mock()
-        with patch("tabbench._reuse._runtime_id", side_effect=lambda m,t,d: "updated" if m == "tree" else None):
+        with patch("tabcompass._reuse._runtime_id", side_effect=lambda m,t,d: "updated" if m == "tree" else None):
             new = evaluate(self.data, previous_result=first)
         self.assertEqual(new["reuse"]["models"], ["linear"])
         self.assertEqual(worker.call_count, 1)
@@ -149,7 +149,7 @@ class IncrementalTest(unittest.TestCase):
         self.assertEqual(len(repeat["reuse"]["models"]), 1)
         self.assertEqual(worker.call_count, 1)
 
-    @patch("tabbench.benchmark._run_model", side_effect=prediction)
+    @patch("tabcompass.benchmark._run_model", side_effect=prediction)
     def test_same_weights_at_different_path_and_same_path_changed_contents(self, worker):
         def run(path, previous=None):
             return run_benchmark(self.data, "y", "regression", self.models,
@@ -166,7 +166,7 @@ class IncrementalTest(unittest.TestCase):
         self.assertEqual(run(moved, first)["reuse"]["models"], ["linear"])
         self.assertEqual(worker.call_count, 1)
 
-    @patch("tabbench.benchmark._run_model")
+    @patch("tabcompass.benchmark._run_model")
     def test_failures_are_retried_and_cache_is_bounded(self, worker):
         def flaky(work, job, timeout):
             if job["model"] == "tree":
@@ -199,10 +199,10 @@ class IncrementalTest(unittest.TestCase):
                     target="y", task="regression", fraction=".75", seed="42", model=models, stacking="auto")
         if before:
             data["reuse_experiment"] = before
-        response = client.post("/run/stream", data={**data, **options}, headers={"X-TabBench":"1"})
+        response = client.post("/run/stream", data={**data, **options}, headers={"X-TabCompass":"1"})
         return json.loads(response.data.splitlines()[-1])
 
-    @patch("tabbench.benchmark._run_model", side_effect=prediction)
+    @patch("tabcompass.benchmark._run_model", side_effect=prediction)
     def test_history_is_local_shared_by_both_interfaces_and_refcounted(self, worker):
         first = self.web(self.models)["result"]
         run_id = first["experiment_id"]
@@ -228,17 +228,17 @@ class IncrementalTest(unittest.TestCase):
             self.assertEqual(db.execute("SELECT count(*) FROM replay_parts").fetchone()[0], 0)
             self.assertEqual(db.execute("SELECT count(*) FROM replay_links").fetchone()[0], 0)
 
-    @patch("tabbench.benchmark._run_model", side_effect=prediction)
+    @patch("tabcompass.benchmark._run_model", side_effect=prediction)
     def test_history_without_extra_cache_when_storage_fails(self, worker):
         with patch.object(Experiments, "_save_parts", side_effect=sqlite3.OperationalError("no room")):
-            with self.assertLogs("tabbench.web", "WARNING"):
+            with self.assertLogs("tabcompass.web", "WARNING"):
                 saved = self.web(self.models)["result"]
         self.assertTrue(saved["reuse"]["limited"])
         self.assertFalse(saved["reuse"]["available"])
         self.assertEqual(len(self.hist.listing()), 1)
         self.assertEqual(self.hist.load(saved["experiment_id"])["result"]["scores"], saved["scores"])
 
-    @patch("tabbench.benchmark._run_model", side_effect=prediction)
+    @patch("tabcompass.benchmark._run_model", side_effect=prediction)
     def test_explicit_subset_after_tuning_change(self, worker):
         first = self.web(self.models, tune="auto")["result"]
         worker.reset_mock()
@@ -248,7 +248,7 @@ class IncrementalTest(unittest.TestCase):
         self.assertEqual(sorted(c.args[1]["model"] for c in worker.call_args_list),
                          ["knn", "knn", "tree", "tree"])
 
-    @patch("tabbench.benchmark._run_model", side_effect=prediction)
+    @patch("tabcompass.benchmark._run_model", side_effect=prediction)
     def test_eviction_never_removes_the_score_or_triggers_a_full_web_rerun(self, worker):
         with patch.object(_reuse, "MAX_HISTORY", 1):
             original = self.web(self.models)["result"]

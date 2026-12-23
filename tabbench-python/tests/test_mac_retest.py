@@ -7,9 +7,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tabbench import _process, _tables, foundation, platform_support as ps
-from tabbench._model_plan import model_plan
-from tabbench.web import create_app
+from tabcompass import _process, _tables, foundation, platform_support as ps
+from tabcompass._model_plan import model_plan
+from tabcompass.web import create_app
 
 
 class MacRetest(unittest.TestCase):
@@ -85,7 +85,7 @@ class MacRetest(unittest.TestCase):
             with tempfile.TemporaryDirectory() as td:
                 client = create_app(edition,history_dir=td).test_client()
                 raw = b"X,Y\n1,a\n2,a\n3,b\n4,b\n5,204\n"
-                result = client.post("/preview", headers={"X-TabBench":"1"}, data=dict(
+                result = client.post("/preview", headers={"X-TabCompass":"1"}, data=dict(
                     dataset="upload",file=(io.BytesIO(raw),"data.csv"))).get_json()
                 self.assertEqual(result["targets"]["Y"]["singleton"], "204")
                 self.assertEqual(result["n"], 5)

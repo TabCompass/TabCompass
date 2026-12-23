@@ -31,14 +31,14 @@ def check(root=ROOT, public=False):
     desc, project = read(R / "DESCRIPTION"), read(PY / "pyproject.toml")
     require(f"Version: {v}" in desc.splitlines(), "R DESCRIPTION version mismatch")
     for file in (R / "R/engine.R", R / "README.md", R / "LICENSE", PY / "README.md",
-                 LIGHT / "start_tabbench.py", LIGHT / "Start R.R", LIGHT / "INSTALL-CLI.md",
+                 LIGHT / "start_tabcompass.py", LIGHT / "Start R.R", LIGHT / "INSTALL-CLI.md",
                  LIGHT / "START-HERE.md", LIGHT / "START-HERE.html", Path("TabBench-demo/README.md")):
         source = read(file)
         require(v in source, f"Package version missing from {file}")
-        for pinned in re.findall(r'(?:workbench-|tabbench_local-|tabbenchR_|TabBench-|TabBench (?:Python |R )?|^VERSION = "|getNamespaceVersion\("tabbenchR"\)\) != ")(\d+\.\d+\.\d+)',source,re.M):
+        for pinned in re.findall(r'(?:workbench-|tabcompass-|tabcompass_|TabCompass-|TabCompass (?:Python |R )?|^VERSION = "|getNamespaceVersion\("tabcompass"\)\) != ")(\d+\.\d+\.\d+)',source,re.M):
             require(pinned==v, f"Stale version {pinned} in {file}")
     require(read(R / "LICENSE")==read(PY / "LICENSE"), "R and Python notices differ")
-    data = PY / "src/tabbench/data"
+    data = PY / "src/tabcompass/data"
     other = R / "inst/extdata"
     require(v in read(data / "PLATFORM_SUPPORT.md"), "Platform guide has a stale version")
     for f in ("catalog.csv","catalog_weights.json","model_library.json","ATTRIBUTION.md",
@@ -57,7 +57,7 @@ def check(root=ROOT, public=False):
         require(row["id"] in read(data / "ATTRIBUTION.md"),f"Missing data attribution for {name}")
         require((root/data/name).read_bytes()==(root/other/name).read_bytes(),f"R/Python mismatch in {name}")
     require("tree_cover.csv" not in project and "tree_cover[.]csv" in read(R / ".Rbuildignore")
-            and "exclude src/tabbench/data/tree_cover.csv" in read(PY / "MANIFEST.in"),
+            and "exclude src/tabcompass/data/tree_cover.csv" in read(PY / "MANIFEST.in"),
             "Exclude private Tree Cover data from source and binary builds")
     require(all(x["access"] in {"bundled", "external"} and x["license"] in {"CC-BY-4.0", "CC0-1.0"}
                 and x["license_url"] and x["id"] != "uci_360" for x in catalog),
@@ -83,14 +83,14 @@ def check(root=ROOT, public=False):
                     f"Check pinned file for {k} {task}")
     if public:
         require("example.invalid" not in desc, "Provide confirmed public R maintainer and email")
-        require("LicenseRef-TabBench-Internal" not in project and "Private ::" not in project,
+        require("LicenseRef-TabCompass-Internal" not in project and "Private ::" not in project,
                 "Authorised public code licence and packaging metadata still pending")
         require("Internal evaluation" not in read(PY/"LICENSE"),"Internal use notice is active")
         require("URL:" in desc and "[project.urls]" in project, "Confirm project and support URLs")
-        require('CHANNEL = "internal"' not in read(PY / "src/tabbench/_release.py"),
+        require('CHANNEL = "internal"' not in read(PY / "src/tabcompass/_release.py"),
                 "Obtain written release approval, audit third-party material and change channel")
     else:
-        require('license = "LicenseRef-TabBench-Internal"' in project and "Private :: Do Not Upload" in project
+        require('license = "LicenseRef-TabCompass-Internal"' in project and "Private :: Do Not Upload" in project
                 and "Internal evaluation" in read(PY/"LICENSE"),"Missing internal release protection")
     if issues:
         raise ValueError("\n".join(issues))

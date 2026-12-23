@@ -4,11 +4,11 @@ The [internal project notice](LICENSE) covers original project work. Upstream te
 
 | Material | Record |
 | --- | --- |
-| Bundled tables, authors, transformations and source licences | [Dataset attribution](tabbench-python/src/tabbench/data/ATTRIBUTION.md) |
-| External tables and source links | [Dataset catalog](tabbench-python/src/tabbench/data/catalog.csv) |
-| Catalog contributions | [TFM Workbench notice](tabbench-python/src/tabbench/data/TFM-Workbench-LICENSE.txt) |
-| Models, versions and access requirements | [Resource guide](tabbench-python/docs/RESOURCE_ACCESS.md) · [Model records](tabbench-python/src/tabbench/data/model_library.json) |
-| Optional weights and original notices | [Sources](tabbench-python/src/tabbench/checkpoints/SOURCES.md) |
+| Bundled tables, authors, transformations and source licences | [Dataset attribution](tabbench-python/src/tabcompass/data/ATTRIBUTION.md) |
+| External tables and source links | [Dataset catalog](tabbench-python/src/tabcompass/data/catalog.csv) |
+| Catalog contributions | [TFM Workbench notice](tabbench-python/src/tabcompass/data/TFM-Workbench-LICENSE.txt) |
+| Models, versions and access requirements | [Resource guide](tabbench-python/docs/RESOURCE_ACCESS.md) · [Model records](tabbench-python/src/tabcompass/data/model_library.json) |
+| Optional weights and original notices | [Sources](tabbench-python/src/tabcompass/checkpoints/SOURCES.md) |
 | R and Python dependencies | [R package](tabbenchR/DESCRIPTION) · [Python package](tabbench-python/pyproject.toml) |
 
 第三方数据、代码、模型接口和权重各自适用原有条款。目录展示、个人下载、再分发与公开研究结果需要分别核对。仓库不附带模型权重。请保留原始署名和许可文件，新增资源前阅读[授权说明](tabbench-python/docs/authorizations.md)。

@@ -1,4 +1,4 @@
-# TabBench 1.0.0 · 本机环境与模型安装 / Local runtimes and model setup
+# TabCompass 1.0.0 · 本机环境与模型安装 / Local runtimes and model setup
 
 ## 在本机使用模型
 
@@ -15,7 +15,7 @@ The R and Python interfaces share a local Python engine. Standard 64-bit CPython
 
 1. Open **Library → Models**. Linear models, decision trees and nearest neighbors in **Ready now** work without pretrained weights.
 2. Find an optional model under **Setup needed**. Choose **Set up model** and confirm the tasks. Automatic setup selects both supported tasks by default. You can uncheck either. Shared files are fetched once and the size excludes dependencies. Once ready, add the model to evaluation or prediction. Select its name to review the source, terms and requirements.
-3. For **Local import** or **Access required**, choose **Set up model** to see the required files. Obtain the authorized files from the publisher and select the listed files or folder. TabBench installs the required dependencies and tests predictions. First use may fetch public support files.
+3. For **Local import** or **Access required**, choose **Set up model** to see the required files. Obtain the authorized files from the publisher and select the listed files or folder. TabCompass installs the required dependencies and tests predictions. First use may fetch public support files.
 4. For a trained model, choose **Import your model**. Set up ONNX Runtime before selecting a single ONNX file with embedded weights. TabDPT and NPZ have separate import options.
 
 ## 验证范围 / Scope of verification
@@ -66,7 +66,7 @@ Using CPython 3.12 target tags, pip resolved wheels for the core package, XGBoos
 
 Use native arm64 Python on Apple silicon. CPU and Apple GPU share one installation. The [Metal backend](https://developer.apple.com/metal/pytorch/) is opt-in or detected after a successful PyTorch check. For TabPFN, each task needs a separate model check. A new setup on macOS 14+ selects PyTorch 2.13. Existing CPU setups remain usable. Unsupported operators may fail. Auto retries recognized GPU errors once on CPU within the remaining budget. When using an explicit accelerator, select CPU manually after failure. CUDA-only models cannot use Metal.
 
-**下载检查 / Access check**　使用「检查下载连接」或 `tabbench network tabicl` 可检查软件与权重的官方来源。响应头和重定向不能证明完整文件传输成功。The check makes anonymous requests for headers only. It does not grant access or guarantee a full download.
+**下载检查 / Access check**　使用「检查下载连接」或 `tabcompass network tabicl` 可检查软件与权重的官方来源。响应头和重定向不能证明完整文件传输成功。The check makes anonymous requests for headers only. It does not grant access or guarantee a full download.
 
 “—” 表示当前安装器没有匹配的自动安装方案。An em dash indicates that this release has no matching automatic installer.
 
@@ -74,11 +74,11 @@ Use native arm64 Python on Apple silicon. CPU and Apple GPU share one installati
 
 **自动准备依赖**　选择模型后才会安装。Apple 芯片上，TabICL 分类可使用 MPS，回归和区间推断始终使用 CPU。XGBoost 会自动在独立进程中复用 scikit-learn 提供的 OpenMP。Linux 上，FirePFN 先检查 C 编译器和 Python 头文件。缺少工具时，受支持的 x86-64 Ubuntu/Debian 环境会从已配置的 APT 软件源下载并解压到该模型的私有目录，无需管理员权限。仍需可用的系统软件源索引和 NVIDIA 驱动。
 
-**Automatic dependency setup**　Setup runs when you choose the model. On Apple Silicon, TabICL classification can use MPS. Regression and interval estimation use CPU. XGBoost automatically reuses scikit-learn’s OpenMP in a child process. For FirePFN on Linux, TabBench checks the compiler and Python headers first. On supported x86-64 Ubuntu/Debian systems, missing tools are fetched from configured APT repositories and unpacked inside the model environment without administrator access. Working package indexes and an NVIDIA driver are required.
+**Automatic dependency setup**　Setup runs when you choose the model. On Apple Silicon, TabICL classification can use MPS. Regression and interval estimation use CPU. XGBoost automatically reuses scikit-learn’s OpenMP in a child process. For FirePFN on Linux, TabCompass checks the compiler and Python headers first. On supported x86-64 Ubuntu/Debian systems, missing tools are fetched from configured APT repositories and unpacked inside the model environment without administrator access. Working package indexes and an NVIDIA driver are required.
 
-**Mac 与 XGBoost**　展开「本机环境」查看 Python 的架构。Apple Silicon 建议使用原生 arm64 Python。若报告缺少 `libomp.dylib`，可在与 Python 架构一致的 Homebrew 环境运行 `brew install libomp` 后重试。TabBench 不会自动安装系统库。参见 [Homebrew](https://formulae.brew.sh/formula/libomp) 和 [XGBoost 的 OpenMP 配置](https://github.com/dmlc/xgboost/blob/master/cmake/FindOpenMPMacOS.cmake)。
+**Mac 与 XGBoost**　展开「本机环境」查看 Python 的架构。Apple Silicon 建议使用原生 arm64 Python。若报告缺少 `libomp.dylib`，可在与 Python 架构一致的 Homebrew 环境运行 `brew install libomp` 后重试。TabCompass 不会自动安装系统库。参见 [Homebrew](https://formulae.brew.sh/formula/libomp) 和 [XGBoost 的 OpenMP 配置](https://github.com/dmlc/xgboost/blob/master/cmake/FindOpenMPMacOS.cmake)。
 
-**XGBoost on Mac**　Check the Python architecture under **This computer**. Prefer native arm64 Python on Apple Silicon. If `libomp.dylib` is missing, use Homebrew for that architecture, run `brew install libomp`, then retry. TabBench leaves system libraries to the user. See [Homebrew](https://formulae.brew.sh/formula/libomp) and [XGBoost’s OpenMP configuration](https://github.com/dmlc/xgboost/blob/master/cmake/FindOpenMPMacOS.cmake).
+**XGBoost on Mac**　Check the Python architecture under **This computer**. Prefer native arm64 Python on Apple Silicon. If `libomp.dylib` is missing, use Homebrew for that architecture, run `brew install libomp`, then retry. TabCompass leaves system libraries to the user. See [Homebrew](https://formulae.brew.sh/formula/libomp) and [XGBoost’s OpenMP configuration](https://github.com/dmlc/xgboost/blob/master/cmake/FindOpenMPMacOS.cmake).
 
 **Windows**　缺少 DLL 时，检查与 Python 架构相符的 [Microsoft Visual C++ 运行库](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist)。Windows ARM64 的预编译依赖较少，当前安装器不提供原生 CatBoost、LightGBM 或固定 PyTorch 2.11 的 TabSiL。For a missing DLL, check the Visual C++ Redistributable for your Python architecture. Native Windows ARM64 has fewer available wheels. This installer excludes CatBoost, LightGBM and TabSiL (pinned Torch 2.11) there.
 

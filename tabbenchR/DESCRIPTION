@@ -1,4 +1,4 @@
-Package: tabbenchR
+Package: tabcompass
 Type: Package
 Title: Local Evaluation of Tabular Foundation Models and Baselines
 Version: 1.0.0

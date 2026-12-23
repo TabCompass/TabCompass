@@ -1,6 +1,6 @@
 import unittest
 
-from tabbench._process import worker_failure
+from tabcompass._process import worker_failure
 
 
 class WorkerMessageTest(unittest.TestCase):

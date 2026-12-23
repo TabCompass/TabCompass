@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tabbench import _runtime, foundation, tabm_adapter
+from tabcompass import _runtime, foundation, tabm_adapter
 
 
 class DefaultRuntimeTest(unittest.TestCase):
@@ -44,7 +44,7 @@ class DefaultRuntimeTest(unittest.TestCase):
             self.assertFalse(tabm_adapter.status("cpu")["ready"])
             self.assertEqual(_runtime.resolve_runtime("cpu"), (_runtime._python(self.cache, "cpu"), "cpu"))
 
-    @patch("tabbench.platform_support.host_info", return_value={"system": "Linux", "arch": "x86_64"})
+    @patch("tabcompass.platform_support.host_info", return_value={"system": "Linux", "arch": "x86_64"})
     @patch.object(_runtime, "apple_silicon", return_value=False)
     def test_partial_cuda_cache_falls_back_by_model_only_for_auto(self, _apple, _host):
         def cached(cache, kind):
@@ -59,7 +59,7 @@ class DefaultRuntimeTest(unittest.TestCase):
                     _runtime.resolve_runtime("cuda", model=model)
             self.assertEqual(foundation.foundation_status("regression", model="tabdpt")["device"], "cpu")
 
-    @patch("tabbench.platform_support.host_info", return_value={"system": "Linux", "arch": "x86_64"})
+    @patch("tabcompass.platform_support.host_info", return_value={"system": "Linux", "arch": "x86_64"})
     @patch.object(_runtime, "apple_silicon", return_value=False)
     def test_installed_cuda_works_without_cache(self, _apple, _host):
         with patch.object(_runtime, "_installed_info", return_value=dict(self.complete, cuda=True, name="GPU")):
@@ -77,7 +77,7 @@ class DefaultRuntimeTest(unittest.TestCase):
         private = _runtime._python(self.cache, "cpu")
         with patch.object(_runtime, "_installed_info", return_value=dict(cuda=False, backends=[])), \
                 patch.object(tabm_adapter, "prepare_isolated_runtime", return_value=(private, "cpu")), \
-                patch("tabbench._process.run_probe") as probe, patch("subprocess.run") as run:
+                patch("tabcompass._process.run_probe") as probe, patch("subprocess.run") as run:
             tabm_adapter.prepare("cpu")
             probe.assert_called_once_with(private, "from tabm import TabM", check=True)
             self.assertEqual(run.call_args_list[0].args[0][:6], [str(private), "-I", "-m", "pip",

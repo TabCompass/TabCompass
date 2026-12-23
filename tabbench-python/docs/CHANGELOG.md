@@ -1,4 +1,4 @@
-# TabBench · 内部试用 · Internal evaluation
+# TabCompass · 内部试用 · Internal evaluation
 
 ## 1.0.0
 

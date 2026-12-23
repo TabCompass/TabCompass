@@ -41,7 +41,7 @@ context size. Leave at least one row available.}
 \item{query_rows}{Optional vector of 1 to 2000 distinct positive integer row numbers.
 When supplied, these rows replace random selection and \code{query_size} is ignored.
 Number data rows starting at 1, excluding the header. For data sampled by
-\code{read_tabbench_table()}, select original row numbers present in the sample.
+\code{read_tabcompass_table()}, select original row numbers present in the sample.
 Selected rows may have missing responses. They are excluded from fitting and
 returned in the requested order. The remaining labelled rows must accommodate
 the largest context.}
@@ -56,7 +56,7 @@ same held-out rows, separate from their contexts.}
 \value{A list containing settings and interval results.
 For real data, \code{curve} has three columns. The one-based \code{row} identifies
 the query row, and \code{lower} and \code{upper} are the confidence limits.
-Samples from \code{read_tabbench_table()} retain their original data row numbers.
+Samples from \code{read_tabcompass_table()} retain their original data row numbers.
 The true conditional mean is unknown, so empirical coverage is unavailable.
 
 For simulation, the result includes the first context, first-context estimates and

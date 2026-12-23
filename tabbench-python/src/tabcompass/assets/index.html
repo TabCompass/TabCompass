@@ -1,0 +1,369 @@
+{%- set chinese = request.args.get("lang") == "zh" -%}
+{%- macro t(zh,en) -%}<span data-zh="{{ zh }}" data-en="{{ en }}">{{ zh if chinese else en }}</span>{%- endmacro -%}
+{%- macro opt(v,zh,en) -%}<option value="{{v}}" data-zh="{{zh}}" data-en="{{en}}">{{ zh if chinese else en }}</option>{%- endmacro -%}
+{%- macro info(ids, zh, en) -%}
+<button class="info-trigger" type="button" data-hint="{{ids}}" aria-describedby="settingTip"><span aria-hidden="true">i</span><span class="sr-only">{{t(zh,en)}}</span></button>
+{%- endmacro -%}
+{%- macro limit_control(id) -%}
+  <small>CSV · TSV · TXT · XLSX · JSON</small>
+  <label class="upload-limit" for="{{ id }}">{{t("每个文件上限","Limit per file")}}
+    <input id="{{ id }}" type="number" min="1" max="2048" value="200" step="1" required> MiB
+  </label>
+{%- endmacro -%}
+{%- macro sample_control(prediction=false) -%}
+  {%- set key = 'predictSample' if prediction else 'sample' -%}
+  <div class="sampling" id="{{ key }}Options" hidden>
+    <label class="check"><input type="checkbox" id="{{ key }}Enabled">{{t("随机抽样","Random sample")}}</label>
+    <div id="{{ key }}Fields" hidden>
+      <small>{{t("仅抽取训练集，测试集保留全部行。","Only the training file is sampled. All test rows are retained.") if prediction else t("先随机抽样，再划分训练集和测试集。","Take a random sample before splitting into training and test sets.")}}</small>
+      <div class="pair">
+        <div><label for="{{ key }}Rows">{{t("抽取行数","Sample rows")}}</label><input id="{{ key }}Rows" type="number" min="{{ 2 if prediction else 4 }}" max="2147483647" value="10000" required disabled></div>
+        <div><label for="{{ key }}Seed">{{t("抽样种子","Sampling seed")}}</label><input id="{{ key }}Seed" type="number" min="0" max="2147483647" value="42" required disabled></div>
+      </div>
+      <button type="button" id="{{ key }}Apply" class="small-button">{{t("应用抽样","Apply sample")}}</button>
+    </div>
+    <small id="{{ key }}Info" role="status"></small>
+  </div>
+{%- endmacro -%}
+<!doctype html>
+<html lang="{{ 'zh-CN' if chinese else 'en' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TabCompass · {{ "表格模型评估" if chinese else "Tabular model evaluation" }}</title><link rel="icon" href="data:,"><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+{% for css in ["studies.css","inference.css","interpretation.css","datasets.css","models.css","limits.css","jobs.css","diagnostics.css"] %}<link rel="stylesheet" href="{{ url_for('static',filename=css) }}">{% endfor %}
+<script id="catalogJson" type="application/json">{{ catalog|tojson }}</script>
+<script id="modelLibraryJson" type="application/json">{{ model_library|tojson }}</script>
+<script id="fineTuneJson" type="application/json">{{ architectures|tojson }}</script>
+<script id="quantileModels" type="application/json">{{ quantile_models|tojson }}</script>
+<script defer src="{{ url_for('static',filename='metrics.js') }}"></script>
+<script defer src="{{ url_for('static',filename='outcomes.js') }}"></script>
+<script defer src="{{ url_for('static',filename='diagnostics.js') }}"></script>
+<script defer src="{{ url_for('static',filename='inference.js') }}"></script>
+<script defer src="{{ url_for('static',filename='timing.js') }}"></script>
+<script defer src="{{ url_for('static',filename='jobs.js') }}"></script>
+<script defer src="{{ url_for('static',filename='limits.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static',filename='prediction.css') }}">
+<script id="predictUqModels" type="application/json">{{ uq_models|tojson }}</script>
+<script defer src="{{ url_for('static',filename='prediction-output.js') }}"></script>
+<script defer src="{{ url_for('static',filename='predict.js') }}"></script>
+<script defer src="{{ url_for('static',filename='interpretation.js') }}"></script>
+<script defer src="{{ url_for('static',filename='studies.js') }}"></script>
+<script defer src="{{ url_for('static',filename='stacking.js') }}"></script>
+{% for js in ["datasets.js","model-hints.js","model-requirements.js","model-picker.js","weight-picker.js","models.js","model-storage.js","model-plan.js","reuse.js","app.js","guide.js","workspace.js"] %}<script defer src="{{ url_for('static',filename=js) }}"></script>{% endfor %}</head>
+<body><header><div class="mast">
+  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>TabCompass <small>{{ edition }}</small></div>
+  <div class="sections" role="navigation">
+    <button data-section="workbench" class="selected">{{t("模型评估","Evaluation")}}</button>
+    <button data-section="predict">{{t("独立预测","Prediction")}}</button>
+    <button data-section="library">{{t("资源库","Library")}}</button>
+    <button data-section="guide">{{t("使用说明","Guide")}}</button>
+  </div>
+  <select id="language" aria-label="Interface language / 界面语言"><option value="en"{% if not chinese %} selected{% endif %}>English</option><option value="zh"{% if chinese %} selected{% endif %}>中文</option></select>
+  <button type="button" id="exitWorkspace" aria-haspopup="dialog" hidden>{{t("退出","Exit")}}</button>
+</div></header>
+<dialog id="exitDialog" aria-labelledby="exitTitle" aria-describedby="exitDescription">
+  <h2 id="exitTitle"></h2>
+  <p id="exitDescription"></p>
+  <p id="exitProgress" role="status"></p>
+  <div class="actions">
+    <button type="button" id="stayInWorkspace" class="small-button" autofocus></button>
+    <button type="button" id="confirmExit" class="small-button"></button>
+  </div>
+</dialog>
+<main>
+<div id="modelSetupStatus" role="status" aria-live="polite" hidden></div>
+<div id="globalAlert" hidden><span id="alertContent" role="status"></span><button type="button" class="notice-close" id="closeAlert">×</button></div>
+<details id="inferenceJobs" hidden>
+  <summary>
+    <span class="job-heading">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+      {{t("区间估计后台任务","Interval jobs")}}<span id="jobCounts"></span>
+    </span>
+    <span id="jobPeek"></span>
+    <span id="jobOverview"></span>
+    <button type="button" class="job-clear" id="closeJobs" hidden></button>
+    <svg class="job-chevron" aria-hidden="true" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg>
+  </summary>
+  <div id="jobList"></div>
+  <small class="job-help">{{t("任务在本机运行。这里显示最近 32 条已结束的任务，可在实验历史中查看已保存的结果。","Jobs run locally. This list keeps the latest 32 finished jobs. Saved results are available in Experiment history.")}}</small>
+</details>
+<div id="evaluationProgress" class="progress-panel" hidden tabindex="-1">
+  <div><strong id="progressLabel" role="status"></strong><span id="progressPercent" aria-hidden="true"></span><small id="progressClock"></small><button type="button" class="small-button" id="viewEvaluation" hidden>{{t("查看评估结果","View results")}}</button><button type="button" class="notice-close" id="closeEvaluation" hidden>×</button></div>
+  <progress id="progressBar" aria-labelledby="progressLabel" value="0" max="1"></progress>
+  <small id="progressCounts"></small>
+  <section id="runOutcomes" class="model-outcomes" hidden></section>
+</div>
+<section class="screen" id="workbench">
+<div class="intro heading-row">
+  <div id="evalIntro"><h1>{{t("模型评估","Model evaluation")}}</h1>
+    <p>{{t("选择数据和目标列，比较模型的预测表现。","Choose a dataset and target column, then compare model performance.")}}</p></div>
+  <div id="cuqIntro" hidden><h1>{{t("不确定性量化","Uncertainty quantification")}}</h1><p>{{t("使用 TabCUQ 为条件均值构造置信区间。","Use TabCUQ to construct confidence intervals for the conditional mean.")}}</p></div>
+  <button id="historyButton" type="button" class="small-button" data-goto="experiments">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v5h5M3.5 10a9 9 0 1 1 1 7M12 7v5l3 2"/></svg>
+    {{t("历史实验","Experiment history")}}
+  </button>
+</div>
+<div class="layout">
+<form id="config" class="panel settings">
+  <h2>{{t("实验设置","Experiment settings")}}</h2>
+  <fieldset id="evaluationData" class="mode-fields"><legend class="sr-only">{{t("数据","Data")}}</legend>
+  <div class="source-heading"><strong>{{t("数据","Data")}}</strong><a class="link" href="#datasets">{{t("数据集库","Dataset library")}} →</a></div>
+  <div class="source-switch" role="group" aria-label="Data source"><button type="button" id="useExampleData" aria-pressed="true">{{t("选择数据集","Select dataset")}}</button><button type="button" id="useFile" aria-pressed="false">{{t("上传文件","Upload file")}}</button></div>
+  <div id="examplePicker"><label class="sr-only" for="dataset">{{t("数据来源","Dataset")}}</label><select id="dataset" name="dataset"></select></div>
+  <div id="uploadWrap" hidden><label for="file">{{t("本地数据文件","Local data file")}}</label><input id="file" name="file" type="file" accept=".csv,.tsv,.txt,.xlsx,.json">
+    {{ limit_control("fileLimitMiB") }}
+    <div id="sheetWrap" hidden><label for="sheet">{{t("工作表","Worksheet")}}</label><select id="sheet" name="sheet"></select></div>
+  </div>
+  <div id="evaluationSampling" hidden>{{ sample_control() }}</div>
+  </fieldset>
+  <fieldset id="inferenceData" class="mode-fields" hidden disabled>
+    <label for="intervalMethod">{{t("方法","Method")}}</label>
+    <select id="intervalMethod" name="method">
+      {{opt("tabcuq","TabCUQ","TabCUQ")}}
+      {{opt("split_conformal","Split Conformal","Split Conformal")}}
+    </select>
+    <input type="hidden" name="scenario" value="real">
+  </fieldset>
+  <label for="evaluation">{{t("评估目标","Evaluation objective")}}</label><select id="evaluation" name="evaluation">{{opt("performance","预测性能","Predictive performance")}}{{opt("inference","统计推断 · 不确定性量化","Statistical inference · Uncertainty quantification")}}</select>
+  <fieldset id="targetSettings" class="mode-fields">
+  <div id="targetPair">
+  <div id="taskSetting">
+    <label id="taskCaption">{{t("任务类型","Task")}}</label>
+    <div class="source-switch task-switch" role="group" aria-labelledby="taskCaption">
+      <button type="button" data-task-choice="classification" data-hint="classificationHint" aria-describedby="classificationHint">{{t("分类","Classification")}}</button>
+      <button type="button" data-task-choice="regression" data-hint="regressionHint" aria-describedby="regressionHint">{{t("回归","Regression")}}</button>
+    </div>
+    <span hidden id="classificationHint">{{t("预测类别，例如订单是否会退货。","Predict a category, such as whether an order will be returned.")}}</span>
+    <span hidden id="regressionHint">{{t("预测数值，例如订单金额。","Predict a number, such as the value of an order.")}}</span>
+    <select id="task" name="task" hidden aria-labelledby="taskCaption">{{opt("classification","分类","Classification")}}{{opt("regression","回归","Regression")}}</select>
+  </div>
+  <div><label for="target">{{t("目标列","Target column")}}</label><select id="target" name="target"></select></div></div>
+  <small id="cuqTargetHelp" hidden></small>
+  </fieldset>
+  <fieldset id="predictionSettings" class="mode-fields">
+  <button type="button" id="editRoles" class="link manage">{{t("检查数据与选择特征","Check data and choose features")}} →</button>
+  <fieldset><legend>{{t("选择要比较的模型","Models to compare")}}</legend><button type="button" id="foldEvaluationModels" class="link selection-fold" aria-controls="modelChoices" hidden></button>
+  <div id="modelChoices" class="modelChoices"></div>
+  <a class="link manage" href="#models">{{t("从模型库添加模型","Add models from the library")}} →</a></fieldset>
+  <small id="stackPolicy" role="status" hidden></small>
+  <div class="tuning-wrap">
+  {{info("tuningSummary tuningOverview","调参与堆叠说明","About tuning and stacking")}}
+  <span id="tuningOverview" hidden>{{t("调参在训练数据中选择树深度。堆叠根据折外预测学习模型权重。展开可修改设置。","Tuning selects tree depth on training data. Stacking learns model weights from out-of-fold predictions. Expand to adjust settings.")}}</span>
+  <details id="tuningSettings" class="disclosure">
+    <summary>{{t("调参与堆叠","Tuning and stacking")}}<small id="tuningSummary" hidden></small></summary>
+    <div class="help-heading"><label class="check"><input type="checkbox" name="tune" id="tune" value="auto" checked>{{t("自动选择树深度","Tune tree depth automatically")}}</label>{{info("tuneHelp","调参说明","About tuning")}}</div>
+    <small hidden id="tuneHelp"></small>
+    <div class="help-heading"><label for="stackMode">{{t("线性堆叠","Linear stacking")}}</label>{{info("stackHelp","堆叠说明","About stacking")}}</div>
+    <select id="stackMode" data-review="{{ review_stacking|tojson|forceescape }}">{{opt("auto","自动","Automatic")}}{{opt("custom","指定模型组","Choose model groups")}}{{opt("off","关闭","Off")}}</select>
+    <div id="stackGroups" hidden>
+      {% for key,zh,en in [("traditional","传统方法","Classical methods"),("foundation","基础模型","Foundation models"),("all","全部模型","All models")] %}
+      <label class="check"><input type="checkbox" value="{{key}}" class="stack-scope" checked>{{t(zh,en)}}<small id="stackCount-{{key}}"></small></label>
+      {% endfor %}
+    </div>
+    <small hidden id="stackHelp" aria-live="polite"></small>
+    <div class="help-heading"><label class="check"><input type="checkbox" name="ensemble" id="ensemble" aria-describedby="ensembleHelp">{{t("同时比较等权集成","Include an equal-weight ensemble")}}</label>{{info("ensembleHelp","等权集成说明","About averaging")}}</div>
+    <small hidden id="ensembleHelp"></small>
+  </details></div>
+  </fieldset>
+  <fieldset id="inferenceSettings" class="mode-fields" hidden disabled>
+    <fieldset class="modelChoices" id="inferenceModel">
+      <legend>{{t("回归模型（可多选）","Regression models")}}</legend>
+      <button type="button" id="foldInferenceModels" class="link selection-fold" aria-controls="inferenceChoices" hidden></button>
+      <div class="choice-list" id="inferenceChoices">
+        {% for id in uq_models %}
+        <input type="hidden" disabled value="{{id}}"{% if id in uq_accelerated %} data-accelerated{% endif %}>
+        {% endfor %}
+      </div>
+      <button class="link manage" id="inferenceSetup" type="button">{{t("从模型库添加模型","Add models from the library")}} →</button>
+      <small>{{t("共支持","Supports")}} {{ uq_models|length }} {{t("种回归方法。可选模型需先在本机准备。","regressors. Set up optional models locally first.")}}</small>
+    </fieldset>
+    <label id="contextLabel" for="contextSize">{{t("上下文样本量 n（可多选）","Context sizes (n)")}}</label>
+    <div id="cuqSizes">{% for n in [25, 50, 100, 200, 500] %}<button type="button" value="{{n}}">{{n}}</button>{% endfor %}</div>
+    <input type="text" id="contextSize" name="context_size" value="50" required aria-describedby="cuqSizeHelp">
+    <small id="cuqSizeHelp">{{t("范围为 5 至 2000，多个值用逗号分隔。","Enter sizes from 5 to 2000, separated by commas.")}}</small>
+    <div id="querySetting" hidden>
+      <label for="cuqQueryMode">{{t("计算区间的记录","Rows for intervals")}}</label>
+      <select id="cuqQueryMode">{{opt("random","随机留出","Random holdout")}}{{opt("manual","指定行号","Choose row numbers")}}</select>
+      <div id="cuqRandomSetting">
+        <label for="cuqQuerySize">{{t("最多留出行数","Maximum rows to hold out")}}</label>
+        <input type="number" id="cuqQuerySize" name="query_size" min="1" max="2000" value="20" required disabled aria-describedby="cuqQueryHelp">
+      </div>
+      <div id="cuqManualSetting" hidden>
+        <label for="cuqQueryRows">{{t("原始行号","Source row numbers")}}</label>
+        <input type="text" id="cuqQueryRows" name="query_rows" placeholder="2, 5, 8-10" autocomplete="off" required disabled aria-describedby="cuqRowHelp cuqQueryHelp">
+        <small id="cuqRowHelp">{{t("首条数据为第 1 行，表头不计。可输入行号和范围，或在预览中勾选。","Start at 1, excluding the header. Enter numbers and ranges or select rows in the preview.")}}</small>
+      </div>
+      <small id="cuqQueryHelp" aria-live="polite"></small>
+    </div>
+    <div class="pair" id="cuqIntervalSettings">
+      <div id="cuqBootSetting"><label for="wildBoot">{{t("重抽样次数 B","Bootstrap (B)")}}</label><input type="number" id="wildBoot" name="bootstrap" min="2" max="10000" value="20" required aria-describedby="cuqBootHelp"></div>
+      <div id="calibrationSetting" hidden>
+        <label for="calibrationSize">{{t("校准行数","Calibration rows")}}</label>
+        <input type="number" min="1" max="2000" step="1" id="calibrationSize" name="calibration_size" disabled aria-describedby="calibrationHelp">
+      </div>
+      <div><label id="levelLabel" for="inferenceConfidence">{{t("逐点置信水平","Confidence")}}</label>
+        <select id="inferenceConfidence" name="confidence"><option value="0.9">90%</option><option value="0.95" selected>95%</option><option value="0.99">99%</option></select></div>
+    </div>
+    <small id="calibrationHelp" hidden aria-live="polite"></small>
+    <small id="cuqBootHelp">{{t("增大 B 可减少重抽样波动，但耗时更长。","More wild bootstrap draws reduce simulation noise but take longer.")}}</small>
+    <div class="pair"><div><label for="inferenceDevice">{{t("推理设备","Device")}}</label><select id="inferenceDevice" name="device">{{opt("auto","自动","Auto")}}<option value="cpu">CPU</option><option value="cuda">CUDA GPU</option></select></div>
+    <div><label for="inferenceSeed">{{t("随机种子","Seed")}}</label><input type="number" id="inferenceSeed" name="seed" min="0" max="2147483646" value="42" required></div></div>
+    <label for="inferenceLimit">{{t("每组模型与样本量的时限（秒）","Time limit per combination (s)")}}</label><input type="number" id="inferenceLimit" name="timeout_seconds" value="120" min="1" required>
+    <div id="cuqReusePanel" data-version="{{ version }}" hidden>
+      <label class="check"><input type="checkbox" id="cuqReuse" checked aria-describedby="cuqReuseNote">{{t("复用已有区间","Reuse existing intervals")}}</label>
+      <small id="cuqReuseNote" aria-live="polite"></small>
+    </div>
+  </fieldset>
+  <div id="reusePanel" hidden>
+    <label class="check" id="reuseChoice"><input type="checkbox" id="reuseResults" checked aria-describedby="reuseNote"><span id="reuseLabel"></span></label>
+    <small id="reuseNote" aria-live="polite"></small>
+    <button id="reuseIndividual" type="button" class="link" hidden>{{t("仅比较单个模型","Compare individual models only")}}</button>
+  </div>
+  <small id="runHint" role="status"></small>
+  <div class="run-row"><button type="submit" id="run" class="primary" disabled>{{t("运行评估","Run comparison")}} <span>→</span></button>
+  {{info("storagePerformance storageInference","本地结果保存说明","About saved results")}}</div>
+  <small id="storagePerformance" class="storage-note">{{t("结果和真实目标值保存在本机，可从历史实验中删除。","Results and observed targets are saved locally. Delete them in Experiment history.")}}</small>
+  <small id="storageInference" class="storage-note" hidden>{{t("推断设置和结果保存在本机，可从历史实验中删除。","Settings and intervals are saved locally. Delete them in Experiment history.")}}</small>
+  <fieldset id="predictionAdvanced" class="mode-fields">
+  <details id="advancedSettings" class="disclosure"><summary>{{t("高级设置","Advanced settings")}}</summary>
+  <div class="pair"><div><label for="device">{{t("计算设备","Compute device")}}</label><select id="device" name="device">{{opt("auto","自动检测","Auto-detect")}}{{opt("cpu","CPU","CPU")}}{{opt("cuda","CUDA GPU","CUDA GPU")}}</select></div>
+  <div><div class="help-heading"><label for="timeout">{{t("单模型时限（秒）","Time limit per model (s)")}}</label>{{info("fitBudget","时限说明","About time limits")}}</div><input id="timeout" type="number" name="timeout_seconds" value="120" min="1" step="1" required></div></div>
+  <small id="deviceDetail"></small>
+  <small hidden id="fitBudget">{{t("每轮中，单模型拟合与堆叠所需的折外预测分别计时。","In each split, the limit applies separately to each model’s fit and its batch of out-of-fold predictions.")}}</small>
+  <fieldset id="splitControls"><legend>{{t("数据划分与外推评估","Data splitting and extrapolation")}}</legend>
+    <div class="help-heading"><label for="splitMode">{{t("数据划分方式","Data split")}}</label>{{info("splitHint","划分说明","About data splitting")}}</div><select id="splitMode" name="split_mode">{{opt("random","随机留出","Random holdout")}}{{opt("extrapolation","按时间或数值外推","Time or range holdout")}}{{opt("kfold","K 折交叉验证","K-fold cross-validation")}}{{opt("repeated","重复随机留出","Repeated holdout")}}{{opt("group_kfold","按组交叉验证","Group K-fold")}}{{opt("rolling","滚动时间验证","Rolling time windows")}}</select>
+    <small hidden id="splitHint"></small>
+    <div id="foldSettings" hidden><label for="foldCount">{{t("折数或重复次数","Folds or repeats")}}</label><input id="foldCount" name="n_splits" type="number" min="2" max="20" value="5" required></div>
+    <div id="extrapolation" hidden><label for="splitColumn" id="splitColumnLabel"></label><select id="splitColumn" name="split_column"></select>
+      <div id="tailFields"><label for="tail">{{t("测试集所在区间","Test range")}}</label><select id="tail" name="tail">{{opt("high","保留高值端（较晚）","Hold out high / later values")}}{{opt("low","保留低值端（较早）","Hold out low / earlier values")}}</select>
+      <label for="cutoff">{{t("测试边界（可选，含该值）","Test cutoff (optional, inclusive)")}}</label><input id="cutoff" name="cutoff" type="text"><small>{{t("输入数值或日期，例如 2025-01-01。留空时按训练集比例划分。","Enter a number or date such as 2025-01-01. Leave blank to use the training fraction.")}}</small></div>
+    </div>
+    <div class="pair"><div><label for="fraction">{{t("训练集比例","Train fraction")}}</label><select id="fraction" name="fraction"><option value=".6">60%</option><option value=".7">70%</option><option selected value=".75">75%</option><option value=".8">80%</option><option value=".9">90%</option></select></div>
+    <div><label for="seed">{{t("随机种子","Random seed")}}</label><input id="seed" type="number" name="seed" value="42" min="0" max="2147483646" required></div></div>
+  </fieldset>
+  </details>
+  </fieldset>
+</form>
+<div id="settingTip" role="tooltip" hidden></div>
+<section id="predictionWorkspace" class="panel workspace">
+  <nav class="result-nav"><button class="tab active" data-view="data">{{t("数据预览","Data preview")}}</button><button class="tab" data-view="scores">{{t("模型比较","Model comparison")}}</button><button class="tab" data-view="pred">{{t("逐行预测","Predictions")}}</button>
+    <button type="button" class="tab" data-view="plots">{{t("诊断图","Diagnostic plots")}}</button>
+    <button type="button" class="tab" id="openInterpretation" aria-controls="interpretation">{{t("模型解释","Interpret model")}} <span aria-hidden="true">↗</span></button>
+  </nav>
+  <div class="pane" id="data"><span class="tag" id="domain"></span><h2 id="dataTitle"></h2><p id="detail"></p><div class="stats" id="stats"></div>
+    <div id="dataHealth" class="data-health"></div>
+    <details id="roleEditor"><summary>{{t("选择哪些列用于预测","Choose columns for prediction")}}</summary>
+    <p>{{t("仅选择预测时已知的特征。请排除订单号等标识列，并在实验设置中选择目标列。","Check only columns you will know at prediction time. Uncheck identifiers such as order numbers. Choose the target in Experiment settings.")}}</p>
+    <p class="notice" id="emptyFeatures" role="status" hidden>{{t("请至少勾选一列用于预测。","Select at least one input column for prediction.")}}</p>
+    <div id="rolePages" class="study-actions" hidden>
+      <button type="button" class="link" id="rolePrevious">{{t("上一页","Previous")}}</button>
+      <small id="rolePage" role="status"></small>
+      <button type="button" class="link" id="roleNext">{{t("下一页","Next")}}</button>
+    </div>
+    <div class="scroll" id="roleTable"></div></details>
+    <div class="sub"><h3>{{t("样本预览","Sample rows")}}</h3><small id="previewCount"></small></div><div class="scroll" id="previewTable"></div></div>
+  <div class="pane" id="scores" hidden><div class="sub"><h2>{{t("模型比较","Model comparison")}}</h2><button class="link dl" data-export="scores" hidden>{{t("导出全部指标","Export all metrics")}} ↓</button></div>
+    <p id="summary"></p>
+    <section id="resultOutcomes" class="model-outcomes" hidden></section>
+    <div class="result-overview">
+      <div id="recommend"></div>
+      <figure id="regressionPreview" hidden></figure>
+    </div>
+    <div id="rankingSection" hidden>
+    <div class="ranking-heading">
+    <h3>{{t("模型排名","Model ranking")}}</h3>
+    <fieldset id="resultAnalysis" hidden><legend class="sr-only">{{t("结果视图","Result view")}}</legend>
+      <label><input type="radio" name="resultView" id="pointView" value="point" checked>{{t("点预测","Point prediction")}}</label>
+      <label><input type="radio" name="resultView" id="distributionView" value="distribution">{{t("分布预测","Distribution prediction")}}</label>
+    </fieldset>
+    </div>
+    <div id="chart"></div>
+    <details id="metricDetails" class="disclosure"><summary>{{t("选择对比指标","Choose metrics")}} <span id="metricCount"></span></summary>
+      <div id="metricOptions">
+        <div class="metric-tools">
+          <button class="small-button" type="button" id="selectAllMetrics">{{t("全选指标","Select all metrics")}}</button>
+          <button class="link" type="button" id="resetMetrics">{{t("仅保留排名指标","Ranking metric only")}}</button>
+          <small>{{t("排名指标始终显示。切换指标无需重新训练。","The ranking metric stays visible. Changing metrics does not retrain models.")}}</small>
+        </div>
+        <div id="metricChecks"></div>
+        <small id="metricGaps" hidden></small>
+      </div>
+    </details>
+    <div id="rankingValues">
+      <small id="metricNote" hidden>{{t("数值为各轮均值，± 后为标准差。胜率为排名第一的轮次占比。","Mean ± sample SD across splits. Win rate is the share of splits ranked first.")}}</small>
+      <div class="scroll" id="scoreTable"></div>
+    </div>
+    <ol id="compactRanks"></ol>
+    <div id="resultActions"></div>
+    <details id="fitDetails" class="disclosure" hidden><summary>{{t("堆叠权重与调参结果","Stacking weights and tuning results")}}</summary><div id="fitSummary"></div></details>
+    <div id="foldResults"></div><div id="drift"></div><div id="notices"></div>
+    </div></div>
+  <div class="pane" id="plots" hidden>
+    <div class="sub" id="plotHeading"><h2>{{t("诊断图","Diagnostic plots")}}</h2></div>
+    <p id="plotSummary"></p>
+    <div id="diagnostics"></div>
+  </div>
+  <div class="pane" id="pred" hidden><div class="sub"><h2>{{t("逐行预测","Predictions by row")}}</h2><button class="link dl" data-export="predictions" hidden>{{t("导出预测","Export predictions")}} ↓</button></div>
+    <p id="predInfo"></p><div class="scroll" id="predTable"></div></div>
+</section>
+<section id="inferenceWorkspace" class="panel workspace cuq-workspace" hidden>
+  <button type="button" class="link" id="jobHistory" hidden></button>
+  <h2 id="scenarioTitle"></h2>
+  <p id="cuqRealInfo" hidden><strong>Y</strong> {{t("是要预测的结果","is the outcome to predict")}}<span class="uq-target"></span>{{t("。TabCUQ 估计相同特征下 Y 的平均值（条件均值）。即使知道单行的 Y，真实条件均值仍然未知，因此无法计算置信区间的实测覆盖率。",". TabCUQ estimates the average Y for given features (the conditional mean). Knowing one row’s Y does not reveal the true mean, so we cannot measure how often the confidence intervals contain it.")}}</p>
+  <p id="conformalRealInfo" hidden><strong>Y</strong> {{t("是要预测的结果","is the outcome to predict")}}<span class="uq-target"></span>{{t("。Split Conformal 为每行的 Y 给出预测区间。边际覆盖率针对总体。实测覆盖率按已知 Y 的留出行计算，指定行号时仅描述所选行。",". Split Conformal gives a prediction interval for each row’s Y. Marginal coverage applies overall. Observed coverage uses held-out rows with known outcomes and describes only the selected rows for manual selection.")}}</p>
+  <div id="cuqFeatureSlot" hidden></div>
+  <details id="cuqRowPicker" class="disclosure" hidden open>
+    <summary id="cuqPickerTitle">{{t("选择要计算区间的记录","Select rows for intervals")}} <span id="cuqPickedCount"></span></summary>
+    <div class="sub"><small id="cuqPreviewHint"></small>
+      <button type="button" id="cuqClearRows" class="link">{{t("清空行号","Clear selection")}}</button>
+    </div>
+    <div id="cuqRowPreview" class="scroll"></div>
+  </details>
+  <p id="conformalMethod" class="cuq-method" hidden>{{t("Split Conformal 用独立校准集的绝对误差确定区间半宽。数据可交换时，覆盖率保证针对总体，不保证每个子组都能达到。","Split Conformal sets the half-width using absolute errors on separate calibration rows. With exchangeable data, coverage holds overall and can vary by subgroup.")}} <a href="https://arxiv.org/abs/2107.07511" target="_blank" rel="noopener noreferrer">{{t("方法说明","Method reference")}} ↗</a></p>
+  <p id="meanMethod" class="cuq-method">{{t("TabCUQ 使用五折交叉拟合和 wild bootstrap 构造逐点置信区间。","TabCUQ uses five-fold cross-fitting and a wild bootstrap to construct pointwise confidence intervals.")}} <a href="https://arxiv.org/abs/2610.39558" target="_blank" rel="noopener noreferrer">{{t("方法论文","Method paper")}} ↗</a></p>
+  <div id="cuqEmpty"></div>
+  <div id="cuqOutput" hidden>
+    <section id="cuqCompare" hidden>
+      <div class="sub"><h3 id="cuqCompareTitle">{{t("模型与样本量对比","Compare models and context sizes")}}</h3>
+        <button type="button" id="cuqDownload" class="link"></button></div>
+      <label id="cuqCompareRow" hidden><span id="cuqRowLabel"></span> <select id="cuqRow"></select></label>
+      <p id="cuqCompareHint"></p>
+      <div class="scroll" id="cuqMatrix"></div>
+      <button type="button" class="link" id="cuqAddModels" hidden>{{t("添加模型继续比较","Add models to this comparison")}} →</button>
+    </section>
+    <div id="cuqStats" hidden></div>
+    <p id="cuqProgressNote" hidden></p>
+    <div class="sub"><h3 id="cuqDetailTitle"></h3><button class="link dl" data-export="curve"></button></div>
+    <p id="cuqSummary"></p>
+    <div id="conformalLegend" hidden>
+      <span><i class="pi-key"></i>{{t("预测区间","Prediction interval")}}</span>
+      <span><i class="pi-key prediction"></i>{{t("预测值","Prediction")}}</span>
+      <span id="observedKey"><i class="pi-key observed"></i>{{t("实际值","Observed")}}</span>
+      <span id="missKey"><i class="pi-key miss"></i>{{t("区间外","Outside interval")}}</span>
+    </div>
+    <div id="cuqDemoPlot">
+    <div class="cuq-legend">{{t("真实均值","True mean")}}{{t("估计均值","Estimated mean")}}<span id="cuqLevel"></span>{{t("上下文样本","Context observations")}}</div>
+    <canvas id="cuqPlot" role="img" aria-label="TabCUQ"></canvas>
+    <div class="cuq-axis"><label for="cuqQuery">{{t("查看查询点 x","Inspect query x")}}</label><output for="cuqQuery" id="cuqX"></output></div><input type="range" id="cuqQuery" min="0" max="40" value="20" step="1">
+    <div id="cuqPoint" role="status"></div>
+    </div>
+    <details class="disclosure" id="cuqDetails">
+      <summary id="cuqTableTitle">{{t("查看所有查询点","View all query points")}}</summary>
+      <div class="scroll" id="cuqTable"></div>
+    </details>
+  </div>
+</section></div></section>
+{% include "prediction.html" %}
+{% include "interpretation.html" %}
+{% include "studies.html" %}
+<section class="screen" id="library" hidden>
+<div class="intro heading-row"><h1>{{t("资源库","Library")}}</h1>
+  <button id="leaveLibrary" type="button" class="link" data-goto="workbench">← {{t("返回模型评估","Back to evaluation")}}{{t("返回独立预测","Back to prediction")}}</button>
+</div>
+<nav class="library-tabs">
+  <button class="tab" data-library="datasets" aria-controls="datasets">{{t("数据集","Datasets")}}</button>
+  <button class="tab" data-library="models" aria-controls="models">{{t("模型库","Models")}}</button>
+</nav>
+{% include "datasets.html" %}
+{% include "models.html" %}
+</section>
+{% include 'guide.html' %}
+</main></body></html>

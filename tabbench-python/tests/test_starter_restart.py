@@ -8,9 +8,9 @@ from tempfile import TemporaryDirectory
 from threading import Event
 from unittest import TestCase, mock, skipUnless
 
-from tabbench._session import Activity, singleton
+from tabcompass._session import Activity, singleton
 
-START = Path(__file__).resolve().parents[2] / "TabBench-demo/lightweight/start_tabbench.py"
+START = Path(__file__).resolve().parents[2] / "TabBench-demo/lightweight/start_tabcompass.py"
 
 
 @skipUnless(START.is_file(), "requires cross-platform starter source")

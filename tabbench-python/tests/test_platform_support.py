@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tabbench import platform_support as ps
-from tabbench.catalog_adapters import prepare_catalog_model
+from tabcompass import platform_support as ps
+from tabcompass.catalog_adapters import prepare_catalog_model
 
 
 def host(system="Windows", arch="x86_64", python="3.12.3", release="14.0", glibc="2.35"):
@@ -105,8 +105,8 @@ class LocalSetup(unittest.TestCase):
                 (exe.parent.parent / "pyvenv.cfg").touch()
 
         with patch.object(ps, "_run_install", side_effect=simulate) as install, \
-                patch("tabbench._shared_deps.verify_environment", return_value=exe.parent) as verify, \
-                patch("tabbench._shared_deps.attach") as attach, \
+                patch("tabcompass._shared_deps.verify_environment", return_value=exe.parent) as verify, \
+                patch("tabcompass._shared_deps.attach") as attach, \
                 patch.object(ps, "_resolve", side_effect=[(None, "", ""), current, current]), \
                 patch.dict(os.environ, PIP_TARGET="external", PIP_PREFIX="external", PYTHONPATH="external"):
             self.assertTrue(prepare_catalog_model("xgboost", "classification", "cuda")["ready"])
@@ -126,8 +126,8 @@ class LocalSetup(unittest.TestCase):
         exe.parent.mkdir(parents=True)
         exe.touch()
         (exe.parent.parent / "pyvenv.cfg").touch()
-        with patch.object(ps, "_run_install"), patch("tabbench._shared_deps.attach"), \
-                patch("tabbench._shared_deps.verify_environment", return_value=exe.parent), \
+        with patch.object(ps, "_run_install"), patch("tabcompass._shared_deps.attach"), \
+                patch("tabcompass._shared_deps.verify_environment", return_value=exe.parent), \
                 patch.object(ps, "_resolve", return_value=(None, "", "DLL missing")):
             with self.assertRaisesRegex(RuntimeError, "Visual C\\+\\+"):
                 prepare_catalog_model("catboost", "regression")

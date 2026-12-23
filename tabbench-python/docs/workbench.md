@@ -71,7 +71,7 @@ Use **Experiment history** to compare runs, restore settings and export scripts.
 TabCUQ estimates pointwise intervals for the conditional mean. Compare models and context sizes with a chosen number of wild bootstrap draws. The U1 linear demo uses a known mean curve and reports empirical coverage across independently sampled contexts. For regression data, use a random holdout or **Choose row numbers**. Select rows in the preview or enter `2, 5, 8-10`. Row 1 is the first record after the header. Use source numbers present in the current sample. Selected targets may be missing. Every combination excludes these rows from fitting and reports confidence bounds in the requested order. Completed results remain available in history. Restarting the service clears pending jobs.
 
 ```python
-from tabbench import run_tabcuq
+from tabcompass import run_tabcuq
 demo = run_tabcuq(scenario="U1", model=["kernel"], context_size=[25, 50],
                   bootstrap=20, repetitions=5, confidence=0.95)
 ```

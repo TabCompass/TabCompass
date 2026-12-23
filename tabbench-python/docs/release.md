@@ -1,4 +1,4 @@
-# TabBench release procedure
+# TabCompass release procedure
 
 The current channel is internal. Do not publish the private checkout, old archives, research data, model caches or build directories. The release script stages a short allowlist. The package license and third-party notices have separate scopes.
 
@@ -10,8 +10,8 @@ Before delivery, extract to a path with spaces, verify checksums, test a blank l
 
 ## Versions and evidence
 
-- Use the version from `tabbench-python/pyproject.toml`. Update the matching R DESCRIPTION, wheel lookup in `R/engine.R`, R wheel allowlist, starter scripts, notices and user guides. Check the packaged versions with `tabbench version` and `tabbenchR::tabbench_version()`.
-- While the public API is still in 0.x, use a patch for fixes without intended interface changes and a minor release for new adapters or behavior. Document breaking changes. Use a stable package version, exact model ID, adapter pins, task, device, checkpoint revision and hashes in a study record. Save `tabbench version --json`, `tabbench info MODEL --json`, the experiment settings and the relevant dependency lock for the machine.
+- Use the version from `tabbench-python/pyproject.toml`. Update the matching R DESCRIPTION, wheel lookup in `R/engine.R`, R wheel allowlist, starter scripts, notices and user guides. Check the packaged versions with `tabcompass version` and `tabcompass::tabcompass_version()`.
+- While the public API is still in 0.x, use a patch for fixes without intended interface changes and a minor release for new adapters or behavior. Document breaking changes. Use a stable package version, exact model ID, adapter pins, task, device, checkpoint revision and hashes in a study record. Save `tabcompass version --json`, `tabcompass info MODEL --json`, the experiment settings and the relevant dependency lock for the machine.
 - The catalog digest identifies the local definitions used by this build. It is not a signature or proof that a GPL, MIT, bespoke or gated model may be redistributed. An older receipt with no release ID is explicitly marked in CLI inspection. Do not infer the exact old model solely from the app version.
 
 ## Registering a new foundation model

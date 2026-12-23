@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import patch
 
-from tabbench._inference_jobs import InferenceJobs
+from tabcompass._inference_jobs import InferenceJobs
 
 
 SETTINGS = dict(model="kernel", context_size=15, bootstrap=3, repetitions=2, seed=42,
@@ -12,8 +12,8 @@ SETTINGS = dict(model="kernel", context_size=15, bootstrap=3, repetitions=2, see
 class JobTimingTest(unittest.TestCase):
     def setUp(self):
         # Start the worker on demand so the assertions never depend on CPU load.
-        clock = patch("tabbench._inference_jobs.monotonic", return_value=0.0)
-        thread = patch("tabbench._inference_jobs.Thread")
+        clock = patch("tabcompass._inference_jobs.monotonic", return_value=0.0)
+        thread = patch("tabcompass._inference_jobs.Thread")
         self.clock = clock.start()
         self.thread = thread.start()
         self.addCleanup(clock.stop)

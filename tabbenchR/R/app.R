@@ -2,10 +2,10 @@
 # the Python engine and exits after the final page and job go away.
 start_workbench_engine <- function(standalone, idle_timeout = 300L) {
   exe <- engine_python()
-  log <- tempfile("tabbench-web-", fileext = ".log")
+  log <- tempfile("tabcompass-web-", fileext = ".log")
   options <- if (standalone) c("--idle-timeout", as.character(as.integer(idle_timeout))) else
     c("--isolated", "--idle-timeout", "0")
-  server <- processx::process$new(exe, c("-m", "tabbench", "--edition", "R", "--port", "0",
+  server <- processx::process$new(exe, c("-m", "tabcompass", "--edition", "R", "--port", "0",
                                          "--no-browser", options),
                                   stdout = log, stderr = "2>&1", cleanup_tree = TRUE, supervise = TRUE)
   cleanup <- function() {
@@ -17,19 +17,19 @@ start_workbench_engine <- function(standalone, idle_timeout = 300L) {
   deadline <- Sys.time() + 60
   repeat {
     lines <- if (file.exists(log)) readLines(log, warn = FALSE) else character()
-    info <- grep("^TabBench R (reused )? +http://127[.]0[.]0[.]1:[0-9]+/", lines, value = TRUE)
+    info <- grep("^TabCompass R (reused )? +http://127[.]0[.]0[.]1:[0-9]+/", lines, value = TRUE)
     if (length(info)) {
       ready <- TRUE
       return(list(url = sub("^.* (http://127[.]0[.]0[.]1:[0-9]+/).*", "\\1", info[1L]),
                   reused = grepl(" reused ", info[1L], fixed = TRUE), alive = server$is_alive, cleanup = cleanup))
     }
     if (!server$is_alive() || Sys.time() > deadline)
-      stop(paste(c("TabBench Python engine startup failed.", lines), collapse = "\n"))
+      stop(paste(c("TabCompass Python engine startup failed.", lines), collapse = "\n"))
     Sys.sleep(0.1)
   }
 }
 
-tabbench_app <- function() workbench_ui()
+tabcompass_app <- function() workbench_ui()
 
 workbench_ui <- function(engine = NULL) {
   state <- new.env(parent = emptyenv())
@@ -57,10 +57,10 @@ workbench_ui <- function(engine = NULL) {
     if (is.character(params$section) && length(params$section) == 1L &&
         params$section %in% c("predict", "interpretation", "experiments", "library", "datasets", "models", "guide"))
       url <- paste0(url, "#", params$section)
-    shiny::tags$html(shiny::tags$head(shiny::tags$title("TabBench R"),
+    shiny::tags$html(shiny::tags$head(shiny::tags$title("TabCompass R"),
       shiny::tags$meta(name = "viewport", content = "width=device-width, initial-scale=1"),
       shiny::tags$style("html,body,iframe{margin:0;height:100%;width:100%;border:0;display:block}")),
-      shiny::tags$body(shiny::tags$iframe(title = "TabBench R", src = url)))
+      shiny::tags$body(shiny::tags$iframe(title = "TabCompass R", src = url)))
   }
   shiny::shinyApp(ui = ui, server = function(input, output, session) {}, onStart = start)
 }
@@ -72,7 +72,7 @@ run_app <- function(..., host = "127.0.0.1", launch.browser = interactive(), idl
   engine <- start_workbench_engine(TRUE, idle_timeout)
   on.exit(engine$cleanup())
   if (engine$reused) {
-    message("TabBench R  ", engine$url)
+    message("TabCompass R  ", engine$url)
     if (is.function(launch.browser)) launch.browser(engine$url)
     else if (isTRUE(launch.browser)) utils::browseURL(engine$url)
     return(invisible(engine$url))

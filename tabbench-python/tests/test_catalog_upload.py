@@ -7,9 +7,9 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from tabbench import _catalog_upload, catalog_adapters
-from tabbench._tables import MIB
-from tabbench.web import create_app
+from tabcompass import _catalog_upload, catalog_adapters
+from tabcompass._tables import MIB
+from tabcompass.web import create_app
 
 
 def spec(name, data):
@@ -49,7 +49,7 @@ class CatalogUploadTest(unittest.TestCase):
         form = dict(model=form_model or model, device="cpu")
         if files:
             form["weights"] = [(io.BytesIO(content), name) for name, content in files]
-        response = self.client.post(url, data=form, headers={"X-TabBench": "1", "X-TabBench-Language": lang})
+        response = self.client.post(url, data=form, headers={"X-TabCompass": "1", "X-TabCompass-Language": lang})
         self.addCleanup(response.request.input_stream.close)
         self.assertEqual(list(self.stage.iterdir()), [], "Staged files must be removed before returning")
         return response

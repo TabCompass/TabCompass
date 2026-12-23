@@ -9,9 +9,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tabbench import _shared_deps as deps, _runtime as runtime
-from tabbench._model_storage import model_storage
-from tabbench._process import run_probe
+from tabcompass import _shared_deps as deps, _runtime as runtime
+from tabcompass._model_storage import model_storage
+from tabcompass._process import run_probe
 
 
 class ManagedEnvironmentTest(unittest.TestCase):
@@ -51,7 +51,7 @@ class ManagedEnvironmentTest(unittest.TestCase):
         (self.prefix / "pyvenv.cfg").write_text("version = 3.11.9\n")
         folder = self.prefix / "lib/python3.11/site-packages"
         folder.mkdir(parents=True)
-        with patch("tabbench._process.run_probe", return_value=self.metadata()), \
+        with patch("tabcompass._process.run_probe", return_value=self.metadata()), \
                 patch.object(sys, "platform", "darwin"), patch.object(deps, "abi", return_value="cpython-312-macosx-14.0-arm64"):
             self.assertEqual(deps.verify_environment(self.exe, self.cache), folder)
             files = deps.attach(self.cache, self.prefix, self.install, torch=deps.RUNTIME)
@@ -79,12 +79,12 @@ class ManagedEnvironmentTest(unittest.TestCase):
         self.assertEqual(ensure.call_args.args[0], [str(self.exe), "-I", "-m", "ensurepip", "--upgrade"])
         files = deps.attach(self.cache, self.prefix, self.install)
         # A fresh isolated process must see the layer, not just the receipt.
-        (files[0] / "sample_tabbench_module.py").write_text("value = 123\n")
-        crt = run_probe(self.exe, "import sample_tabbench_module as m; print(m.value)", check=True)
+        (files[0] / "sample_tabcompass_module.py").write_text("value = 123\n")
+        crt = run_probe(self.exe, "import sample_tabcompass_module as m; print(m.value)", check=True)
         self.assertEqual(crt.stdout.strip(), "123")
 
     def test_no_global_install_or_arbitrary_receipt_path(self):
-        with patch("tabbench._process.run_probe") as check:
+        with patch("tabcompass._process.run_probe") as check:
             with self.assertRaisesRegex(RuntimeError, "private virtual environment"):
                 deps.verify_environment(self.exe, self.cache)
             check.assert_not_called()
@@ -93,12 +93,12 @@ class ManagedEnvironmentTest(unittest.TestCase):
                         dict(site="lib/python3.11/site-packages/../../.."), dict(abi="other/invalid"),
                         dict(arch="not-the-host"), dict(free=True), dict(bits=32)):
             with self.subTest(problem=problem), \
-                    patch("tabbench._process.run_probe", return_value=self.metadata(**problem)), \
+                    patch("tabcompass._process.run_probe", return_value=self.metadata(**problem)), \
                     self.assertRaisesRegex(RuntimeError, "verify the model Python"):
                 deps.verify_environment(self.exe, self.cache)
         self.assertFalse((self.prefix / deps.LAYOUT).exists())
         (self.prefix / deps.LAYOUT).write_text(json.dumps(dict(site="../outside", abi=deps.abi())))
-        with self.assertRaisesRegex(ValueError, "Invalid TabBench"):
+        with self.assertRaisesRegex(ValueError, "Invalid TabCompass"):
             deps.site(self.prefix)
         self.assertFalse((self.prefix.parent / "outside").exists())
 
@@ -134,7 +134,7 @@ class ManagedEnvironmentTest(unittest.TestCase):
 
     def test_unmanaged_executable_is_never_changed_or_run(self):
         self.exe.write_bytes(b"unrelated")
-        with patch("tabbench._process.run_probe") as probe, patch("subprocess.run") as run:
+        with patch("tabcompass._process.run_probe") as probe, patch("subprocess.run") as run:
             with self.assertRaisesRegex(RuntimeError, "private virtual environment"):
                 runtime._model_interpreter(self.cache, "cpu", None)
             probe.assert_not_called()

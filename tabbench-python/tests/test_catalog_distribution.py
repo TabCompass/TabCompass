@@ -5,9 +5,9 @@ from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from tabbench import model_library, tab_dataset, tab_datasets
-from tabbench.benchmark import MODEL_IDS
-from tabbench import _foundation_weights as weights, kumo
+from tabcompass import model_library, tab_dataset, tab_datasets
+from tabcompass.benchmark import MODEL_IDS
+from tabcompass import _foundation_weights as weights, kumo
 
 
 class CatalogDistributionTest(unittest.TestCase):
@@ -21,7 +21,7 @@ class CatalogDistributionTest(unittest.TestCase):
         catalog = tab_datasets(include_external=True)
         self.assertTrue(catalog.id.is_unique)
         self.assertEqual(catalog.upstream_id.nunique(), 72)
-        data = files("tabbench").joinpath("data")
+        data = files("tabcompass").joinpath("data")
         bundled = set(catalog.loc[catalog.access.eq("bundled"), "id"])
         payloads = {p.name[:-4] for p in data.iterdir() if p.name.endswith(".csv") and p.name != "catalog.csv"}
         # A private checkout may still have the researcher's local CSV.
@@ -48,8 +48,8 @@ class CatalogDistributionTest(unittest.TestCase):
         self.assertEqual({m["category"] for m in entries}, {"foundation", "neural", "traditional"})
 
     def test_catalog_setup_requires_offline_verification(self):
-        from tabbench.catalog_adapters import catalog_status, prepare_catalog_model
-        from tabbench._catalog_assets import valid
+        from tabcompass.catalog_adapters import catalog_status, prepare_catalog_model
+        from tabcompass._catalog_assets import valid
         import hashlib
         with TemporaryDirectory() as folder, patch.dict("os.environ", {"TABBENCHR_CACHE_DIR": folder}):
             card = catalog_status("tabpfn_v2", "classification", "cpu")
@@ -69,7 +69,7 @@ class CatalogDistributionTest(unittest.TestCase):
             self.assertFalse(valid(path, spec))
 
     def test_light_release_is_offline_and_accepts_only_verified_local_files(self):
-        from tabbench import foundation
+        from tabcompass import foundation
         with TemporaryDirectory() as folder, patch("urllib.request.urlopen", side_effect=AssertionError("Network access")):
             cache = Path(folder)
             # A developer may keep optional files in a source checkout.

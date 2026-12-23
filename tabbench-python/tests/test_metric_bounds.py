@@ -10,9 +10,9 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from tabbench import __version__, run_benchmark
-from tabbench.benchmark import _pearson_r2, _score_result, _summarize, _best_on_metric
-from tabbench.study import Experiments, export_script
+from tabcompass import __version__, run_benchmark
+from tabcompass.benchmark import _pearson_r2, _score_result, _summarize, _best_on_metric
+from tabcompass.study import Experiments, export_script
 
 
 class MetricTest(unittest.TestCase):
@@ -55,7 +55,7 @@ class MetricTest(unittest.TestCase):
 
     def test_constant_prediction_does_not_win_or_fail_the_run(self):
         data = pd.DataFrame(dict(x=range(40), y=range(40)))
-        with patch("tabbench.benchmark._run_model", return_value=dict(predictions=[.1]*10, device="cpu")):
+        with patch("tabcompass.benchmark._run_model", return_value=dict(predictions=[.1]*10, device="cpu")):
             out = run_benchmark(data, "y", "regression", "linear", primary_metric="pearson_r2")
         self.assertEqual(out["scores"].status.iloc[0], "ok")
         self.assertIsNone(out["recommendation"])

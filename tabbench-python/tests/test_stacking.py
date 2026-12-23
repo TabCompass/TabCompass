@@ -8,9 +8,9 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from tabbench import make_recipe, predict_new_data, run_benchmark, tab_dataset
-from tabbench._stacking import STACK_IDS, categories, crossfit_plan, stack_groups
-from tabbench.benchmark import MODEL_IDS
+from tabcompass import make_recipe, predict_new_data, run_benchmark, tab_dataset
+from tabcompass._stacking import STACK_IDS, categories, crossfit_plan, stack_groups
+from tabcompass.benchmark import MODEL_IDS
 
 
 class StackTest(unittest.TestCase):
@@ -89,7 +89,7 @@ class StackTest(unittest.TestCase):
                 return dict(oof=[predict(work / str(i)) for i in range(len(job["oof_parts"]))])
             return predict(work)
 
-        with patch("tabbench.benchmark._run_model", side_effect=run):
+        with patch("tabcompass.benchmark._run_model", side_effect=run):
             runs = []
             for last_label in ("a", "unseen"):
                 data.loc[data.time >= 36, "y"] = last_label

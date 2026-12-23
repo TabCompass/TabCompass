@@ -5,11 +5,11 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from tabbench import _runtime as runtime
-from tabbench import platform_support as ps
-from tabbench import catalog_adapters as cat
-from tabbench._model_plan import _requests
-from tabbench._process import run_with_fallback
+from tabcompass import _runtime as runtime
+from tabcompass import platform_support as ps
+from tabcompass import catalog_adapters as cat
+from tabcompass._model_plan import _requests
+from tabcompass._process import run_with_fallback
 
 
 def host(os="Darwin", arch="arm64", mac="14.6", translated=False):

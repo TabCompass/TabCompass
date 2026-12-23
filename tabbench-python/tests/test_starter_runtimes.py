@@ -14,10 +14,10 @@ from unittest import TestCase, mock, skipUnless
 START = Path(__file__).resolve().parents[2] / "TabBench-demo/lightweight"
 
 
-@skipUnless((START / "start_tabbench.py").is_file(), "requires starter source")
+@skipUnless((START / "start_tabcompass.py").is_file(), "requires starter source")
 class Runtimes(TestCase):
     def setUp(self):
-        spec = importlib.util.spec_from_file_location("starter", START / "start_tabbench.py")
+        spec = importlib.util.spec_from_file_location("starter", START / "start_tabcompass.py")
         self.launch = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.launch)
         folder = TemporaryDirectory()
@@ -32,7 +32,7 @@ class Runtimes(TestCase):
         shutil.copyfile(START / name, starter)
         packages = self.root / "packages"
         packages.mkdir()
-        (packages / "start_tabbench.py").write_text(
+        (packages / "start_tabcompass.py").write_text(
             "import sys,json;print(json.dumps([sys.executable,sys.flags.isolated,sys.argv[1:]]))", "utf8")
         args = ([str(starter)] if os.name == "nt" else ["/bin/sh", str(starter)]) + ["--r", "--setup"]
         result = subprocess.run(args, check=True, capture_output=True, text=True, timeout=20,
@@ -46,7 +46,7 @@ class Runtimes(TestCase):
     def test_uses_private_engine_and_never_installs_into_active_venv(self):
         wheel = self.root / "a.whl"
         with mock.patch.object(self.launch, "checked_file", return_value=(wheel, "abc")), \
-             mock.patch("tabbench._managed.engine", return_value=nullcontext("private")) as create, \
+             mock.patch("tabcompass._managed.engine", return_value=nullcontext("private")) as create, \
              mock.patch.dict(os.environ, VIRTUAL_ENV=str(self.root)):
             with self.launch.engine() as engine:
                 self.assertEqual(engine, "private")
@@ -130,7 +130,7 @@ class Runtimes(TestCase):
             r.touch()
         with mock.patch.dict(os.environ, TABBENCH_INSTALL_MISSING="1", CONDA_PREFIX="personal"), \
              mock.patch.object(self.launch, "_r_locations", side_effect=lambda _: self.launch._private_r()), \
-             mock.patch("tabbench._managed.setup_lock", return_value=nullcontext()), \
+             mock.patch("tabcompass._managed.setup_lock", return_value=nullcontext()), \
              mock.patch("platform.machine", return_value="x86_64"), \
              mock.patch("platform.libc_ver", return_value=("glibc", "2.35")), \
              mock.patch.object(self.launch, "_download_mamba") as dl, \

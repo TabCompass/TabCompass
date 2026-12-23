@@ -1,7 +1,7 @@
 """Compare three CPU models and check regression scores without downloading weights."""
 import math
 
-import tabbench as tb
+import tabcompass as tb
 
 
 def main():

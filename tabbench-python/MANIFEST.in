@@ -1,10 +1,10 @@
 include README.md LICENSE
-exclude src/tabbench/data/tree_cover.csv
-exclude src/tabbench/checkpoints/*-model-card.md
+exclude src/tabcompass/data/tree_cover.csv
+exclude src/tabcompass/checkpoints/*-model-card.md
 global-exclude *.pt *.pth *.cpkt *.joblib *.npy *.pickle *.ckpt *.onnx *.safetensors *.bin *.npz *.pkl *.whl
 global-exclude *.pyc
-prune src/tabbench/checkpoints/tabicl
-prune src/tabbench/checkpoints/tabdpt
-prune src/tabbench/checkpoints/kumo
+prune src/tabcompass/checkpoints/tabicl
+prune src/tabcompass/checkpoints/tabdpt
+prune src/tabcompass/checkpoints/kumo
 recursive-include docs *.md
 recursive-include tests test_*.py

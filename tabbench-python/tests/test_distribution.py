@@ -2,9 +2,9 @@ import unittest
 
 import numpy as np
 
-from tabbench import run_benchmark, tab_dataset
-from tabbench.benchmark import _score_result
-from tabbench.distribution import LEVELS, brier_rows, confidence_calibration, crps_rows, predictive_interval_coverage
+from tabcompass import run_benchmark, tab_dataset
+from tabcompass.benchmark import _score_result
+from tabcompass.distribution import LEVELS, brier_rows, confidence_calibration, crps_rows, predictive_interval_coverage
 
 
 class DistributionTest(unittest.TestCase):

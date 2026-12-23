@@ -1,10 +1,10 @@
 # Dataset provenance and distribution
 
-TabBench includes the following ten CSV snapshots. The third-party data retain their original terms.
+TabCompass includes the following ten CSV snapshots. The third-party data retain their original terms.
 
 | Snapshot | Creators | Source and terms | Changes |
 |---|---|---|---|
-| iris | R. A. Fisher; measurements by Edgar Anderson | [Publisher](https://archive.ics.uci.edu/dataset/53/iris) · [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | UCI bezdekIris measurements. TabBench uses R-style column names and short species labels. |
+| iris | R. A. Fisher; measurements by Edgar Anderson | [Publisher](https://archive.ics.uci.edu/dataset/53/iris) · [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | UCI bezdekIris measurements. TabCompass uses R-style column names and short species labels. |
 | wine | Stefan Aeberhard; M. Forina | [Publisher](https://archive.ics.uci.edu/dataset/109/wine) · [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | scikit-learn copy of Wine. Cultivar labels and headers renamed. |
 | digits | E. Alpaydin, C. Kaynak | [Publisher](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits) · [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | The 1,797-row test subset distributed by scikit-learn; renamed target. |
 | uci_144 | Hans Hofmann | [Publisher](https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data) · [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Standardized CSV serialization. |

@@ -7,8 +7,8 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from tabbench import run_benchmark, tab_dataset
-from tabbench._validation import validation_mask
+from tabcompass import run_benchmark, tab_dataset
+from tabcompass._validation import validation_mask
 
 
 class ValidationTest(unittest.TestCase):
@@ -37,7 +37,7 @@ class ValidationTest(unittest.TestCase):
         self.assertNotIn("date", result["feature_columns"])
         json.dumps(result["split"])
 
-    @patch("tabbench.benchmark._run_model")
+    @patch("tabcompass.benchmark._run_model")
     def test_multiple_modes(self, worker):
         def predict(work, job, timeout):
             with np.load(work / "data.npz") as inputs:
@@ -99,7 +99,7 @@ class ValidationTest(unittest.TestCase):
             if job["model"] == "tree" and worker.call_count == 3:
                 raise RuntimeError("No prediction")
             return dict(predictions=np.zeros(10), device="cpu")
-        with patch("tabbench.benchmark._run_model", side_effect=predict) as worker:
+        with patch("tabcompass.benchmark._run_model", side_effect=predict) as worker:
             result = run_benchmark(self.data, "y", "regression", ["tree", "linear"], split_mode="kfold", n_splits=2)
         self.assertEqual(result["scores"].iloc[0].successful_folds, 1)
         self.assertTrue(np.isnan(result["scores"].iloc[0]["rank"]))

@@ -8,10 +8,10 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-from tabbench import download_dataset, remove_dataset, tab_dataset, tab_datasets
-from tabbench import _dataset_cache as cache
-from tabbench import model_access
-from tabbench.web import create_app
+from tabcompass import download_dataset, remove_dataset, tab_dataset, tab_datasets
+from tabcompass import _dataset_cache as cache
+from tabcompass import model_access
+from tabcompass.web import create_app
 
 
 class Response(io.BytesIO):
@@ -118,7 +118,7 @@ class LocalData(unittest.TestCase):
 
     def test_explicit_web_action_and_confirmation(self):
         client=create_app(history_dir=self.root/"history").test_client()
-        headers={"X-TabBench":"1"}
+        headers={"X-TabCompass":"1"}
         path="/datasets/uci_1/"
         self.assertEqual(client.post(path+"download").status_code,403)
         self.assertEqual(client.post(path+"download",headers={**headers,"Origin":"https://example.org"}).status_code,403)

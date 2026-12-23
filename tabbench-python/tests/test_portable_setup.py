@@ -9,8 +9,8 @@ from unittest.mock import patch
 
 import numpy as np
 
-from tabbench import _fire_build as build, _tables, foundation, platform_support
-from tabbench._validation import fold_plan
+from tabcompass import _fire_build as build, _tables, foundation, platform_support
+from tabcompass._validation import fold_plan
 
 
 class PortableSetup(unittest.TestCase):
@@ -32,12 +32,12 @@ class PortableSetup(unittest.TestCase):
                 self.assertEqual(platform_support.estimator_env("xgboost", old), old)
 
     def test_tabicl_cpu_exception_is_task_and_platform_specific(self):
-        with patch("tabbench._runtime.apple_silicon", return_value=True):
+        with patch("tabcompass._runtime.apple_silicon", return_value=True):
             for device in ("mps", "auto"):
                 self.assertEqual(foundation._task_device("tabicl", "regression", device), "cpu")
                 self.assertEqual(foundation._task_device("tabicl", "classification", device), device)
                 self.assertEqual(foundation._task_device("tabdpt", "regression", device), device)
-        with patch("tabbench._runtime.apple_silicon", return_value=False):
+        with patch("tabcompass._runtime.apple_silicon", return_value=False):
             for device in ("auto", "cpu", "cuda", "mps"):
                 self.assertEqual(foundation._task_device("tabicl", "regression", device), device)
 

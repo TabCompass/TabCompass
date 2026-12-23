@@ -1,7 +1,7 @@
 #!/bin/sh
 # Only this process and its descendants see the temporary search path.
 cd "$(dirname "$0")" || exit 1
-if [ -f packages/start_tabbench.py ]; then cd packages || exit 1; fi
+if [ -f packages/start_tabcompass.py ]; then cd packages || exit 1; fi
 PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 export PATH
 os=$(uname -s)
@@ -10,7 +10,7 @@ case "$os" in
   *) data="${XDG_DATA_HOME:-$HOME/.local/share}/tabbench" ;;
 esac
 data="${TABBENCH_LAUNCH_HOME:-${TABBENCH_HOME:-$data}}"
-case "$data" in /*) ;; *) echo 'Use an absolute TabBench directory.' >&2; exit 1;; esac
+case "$data" in /*) ;; *) echo 'Use an absolute TabCompass directory.' >&2; exit 1;; esac
 runtime="$data/interpreters/python-3.12"
 check="import sys,sysconfig,venv,ensurepip,ssl; sys.exit(sys.implementation.name!='cpython' or not (3,10)<=sys.version_info[:2]<=(3,13) or sys.maxsize<2**32 or bool(sysconfig.get_config_var('Py_GIL_DISABLED')))"
 usable() {
@@ -27,7 +27,7 @@ for python in "$TABBENCH_PYTHON" "$TABBENCH_WORKBENCH_PYTHON" "$runtime/bin/pyth
     /opt/homebrew/opt/python@3.1[0123]/bin/python3.1[0123] /usr/local/opt/python@3.1[0123]/bin/python3.1[0123] \
     "$HOME"/.pyenv/versions/3.1[0123].*/bin/python3 "$HOME"/.local/share/uv/python/cpython-3.1[0123].*/bin/python3 \
     "$HOME"/.local/bin/python3 /opt/conda/bin/python "$HOME"/miniconda3/bin/python "$HOME"/anaconda3/bin/python "$HOME"/miniforge3/bin/python; do
-  if usable "$python"; then exec "$python" -I -B start_tabbench.py "$@"; fi
+  if usable "$python"; then exec "$python" -I -B start_tabcompass.py "$@"; fi
 done
 fail() {
   echo "No usable Python. Install standard 64-bit CPython 3.10–3.13 with venv and ensurepip, or set TABBENCH_PYTHON. See START-HERE.html." >&2
@@ -85,4 +85,4 @@ install_python() (
 )
 install_python
 [ "$?" = 0 ] && usable "$runtime/bin/python3" || fail
-exec "$runtime/bin/python3" -I -B start_tabbench.py "$@"
+exec "$runtime/bin/python3" -I -B start_tabcompass.py "$@"

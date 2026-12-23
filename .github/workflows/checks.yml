@@ -41,7 +41,9 @@ jobs:
         run: Rscript -e "install.packages(c('jsonlite', 'processx', 'shiny'))"
       - name: Check launcher discovery
         run: python -m unittest discover -s tabbench-python/tests -p test_starter_runtimes.py -v
+      - name: Check command-line evaluation and interval estimation
+        run: python -m unittest discover -s tabbench-python/tests -p test_analysis_cli.py -v
       - name: Build a local draft
         run: python TabBench-demo/lightweight/build_release.py --starter-only --draft --out dist
       - name: Check all six launchers and run both packaged examples
-        run: python tools/check_starter.py dist
+        run: python tools/check_starter.py dist --fresh

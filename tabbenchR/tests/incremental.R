@@ -1,4 +1,4 @@
-library(tabbenchR)
+library(tabcompass)
 
 if (nzchar(Sys.getenv("TABBENCH_WORKBENCH_PYTHON"))) {
   df <- tab_dataset("iris")

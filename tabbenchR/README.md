@@ -1,4 +1,4 @@
-# TabBench R 1.0.0
+# TabCompass R 1.0.0
 
 **内部试用版 · Internal evaluation only**  尚未授予公开分发许可。No public distribution licence has been granted.
 
@@ -8,42 +8,48 @@ This Shiny application uses the same local engine as the Python edition. Install
 
 ```r
 install.packages(c("shiny", "processx", "jsonlite"))
-install.packages("tabbenchR_1.0.0.tar.gz", repos = NULL, type = "source")
-tabbenchR::setup_workbench()
-tabbenchR::tabbench_help()
-tabbenchR::model_plan("tabicl")
-tabbenchR::run_app()
+install.packages("tabcompass_1.0.0.tar.gz", repos = NULL, type = "source")
+tabcompass::setup_workbench()
+tabcompass::tabcompass_help()
+tabcompass::model_plan("tabicl")
+tabcompass::run_app()
 ```
 
 若已解压启动包，请先选择 `R/` 中对应系统的启动文件。也可把工作目录设为 `packages/`，运行 `source("Start R.R")`。如需要指定解释器，可用 `setup_workbench(python = "/path/to/python3.12")`。要复用装有同版引擎的现有环境，可在启动前设置 `TABBENCH_WORKBENCH_PYTHON` 为该环境的 Python 可执行文件。
 
 Use the corresponding launcher in `R/` or, from `packages/`, run `source("Start R.R")`. Use `setup_workbench(python = "/path/to/python3.12")` to choose the interpreter or point `TABBENCH_WORKBENCH_PYTHON` to an existing installation of the matching engine.
 
+## 命令行与兼容性 / Command line and compatibility
+
+R 使用 `library(tabcompass)`。启动包里的 Python 和 R 共用模型与历史记录。命令行示例见 `packages/INSTALL-CLI.md`。R 脚本可直接使用 `Rscript my_analysis.R` 运行。
+
+Load the package with `library(tabcompass)`. The two launchers share model storage and experiment history. See `packages/INSTALL-CLI.md` for shell commands. Run an R script with `Rscript my_analysis.R`.
+
 ## 自训模型 / Import your model
 
-在模型评估或独立预测中选择任务，再打开「资源库 → 模型库 → 上传自己的模型」。手动选择架构和版本，按提示准备原版环境，导入完整的 `.safetensors` 微调权重。自研架构请导出含推理图、预处理、权重和任务标记的单个 `.onnx` 文件。部分 scikit-learn 模型可使用 TabBench 导出的 `.npz` 文件。文件要求与示例见使用说明。
+在模型评估或独立预测中选择任务，再打开「资源库 → 模型库 → 上传自己的模型」。手动选择架构和版本，按提示准备原版环境，导入完整的 `.safetensors` 微调权重。自研架构请导出含推理图、预处理、权重和任务标记的单个 `.onnx` 文件。部分 scikit-learn 模型可使用 TabCompass 导出的 `.npz` 文件。文件要求与示例见使用说明。
 
-Choose the task in Evaluation or Prediction, then open Library → Models → Import your model. Select the exact architecture and version, prepare the matching runtime and import the full fine-tuned `.safetensors` file. For a new architecture, provide one `.onnx` file with the graph, preprocessing, weights and task metadata. Supported scikit-learn models may also use TabBench NPZ. See Guide for export examples.
+Choose the task in Evaluation or Prediction, then open Library → Models → Import your model. Select the exact architecture and version, prepare the matching runtime and import the full fine-tuned `.safetensors` file. For a new architecture, provide one `.onnx` file with the graph, preprocessing, weights and task metadata. Supported scikit-learn models may also use TabCompass NPZ. See Guide for export examples.
 
 ## 模型与磁盘空间 / Models and disk usage
 
-在已激活、安装了 TabBench 的 Python 环境中执行以下命令。默认安装该模型支持的任务，使用 `--task regression` 可只准备回归及 UQ。R 和 Python 共用本机模型目录。图形界面的「模型库 → 管理与删除本机模型」也可查看并移除本机文件。
+在已激活、安装了 TabCompass 的 Python 环境中执行以下命令。默认安装该模型支持的任务，使用 `--task regression` 可只准备回归及 UQ。R 和 Python 共用本机模型目录。图形界面的「模型库 → 管理与删除本机模型」也可查看并移除本机文件。
 
-Use these commands in the activated Python environment containing TabBench. Install all supported tasks or specify `--task regression` for regression and UQ only. The R and Python workbenches share the model cache. Review and remove managed files under Models → Manage local models.
+Use these commands in the activated Python environment containing TabCompass. Install all supported tasks or specify `--task regression` for regression and UQ only. The R and Python workbenches share the model cache. Review and remove managed files under Models → Manage local models.
 
 ```sh
-tabbench help
-tabbench doctor
-tabbench version
-tabbench versions tabpfn
-tabbench models
-tabbench info tabicl
-tabbench install tabicl --dry-run
-tabbench update tabpfn --dry-run
-tabbench install tabpfn --version 3.5 --task regression --dry-run
-tabbench storage
-tabbench remove tabicl --dry-run
-tabbench run
+tabcompass help
+tabcompass doctor
+tabcompass version
+tabcompass versions tabpfn
+tabcompass models
+tabcompass info tabicl
+tabcompass install tabicl --dry-run
+tabcompass update tabpfn --dry-run
+tabcompass install tabpfn --version 3.5 --task regression --dry-run
+tabcompass storage
+tabcompass remove tabicl --dry-run
+tabcompass run
 ```
 
 `--dry-run` 只预览，去掉后执行。首次下载请先核对模型条款。移除命令会先询问确认。用户上传的原文件和实验历史会保留。
@@ -51,7 +57,7 @@ tabbench run
 `--dry-run` previews an action. Omit it to proceed. Check publisher terms before downloading. Removal requires confirmation. User originals and experiment history are preserved.
 
 ```r
-library(tabbenchR)
+library(tabcompass)
 model_storage()
 # plan <- removal_plan("tabicl")
 # Review plan before calling remove_model(plan).
@@ -87,7 +93,7 @@ For regression, `primary_metric="pearson_r2"` ranks models by squared Pearson co
 Choose **Split Conformal** under **Uncertainty quantification** for an individual numeric outcome. Choose **TabCUQ** for a confidence interval for the conditional mean. Both support the linear demo, real tables and comparisons of regression models.
 
 ```r
-library(tabbenchR)
+library(tabcompass)
 result <- run_split_conformal("linear", context_size = 10L, calibration_size = 19L,
                               data = mtcars, target = "mpg", query_rows = c(2L, 5L, 8L))
 result$curve
@@ -111,18 +117,18 @@ Choose **Interpret model** above the results to inspect feature effects. Evaluat
 
 ## 运行与资源管理 · Sessions and resources
 
-使用期间请保留终端窗口。再次启动会重启空闲的工作台。训练、下载或写入文件时请等待任务完成。若无法检查旧版状态，请先保存临时预测并在旧版中选择「退出」。升级保留已下载的模型和历史实验。命令行直接启动时仍可复用同一版本的工作台。关闭所有页面后，独立工作台会等待后台任务结束，连续 5 分钟没有请求便自动退出。需要保留的新数据预测结果请及时下载，临时 CSV 最多保留最近 3 份，15 分钟后会清理。已保存的实验和模型文件会保留在本机。 如需持续运行，使用 `tabbenchR::run_app(idle_timeout = 0)`。
+使用期间请保留终端窗口。再次启动会重启空闲的工作台。训练、下载或写入文件时请等待任务完成。若无法检查旧版状态，请先保存临时预测并在旧版中选择「退出」。升级保留已下载的模型和历史实验。命令行直接启动时仍可复用同一版本的工作台。关闭所有页面后，独立工作台会等待后台任务结束，连续 5 分钟没有请求便自动退出。需要保留的新数据预测结果请及时下载，临时 CSV 最多保留最近 3 份，15 分钟后会清理。已保存的实验和模型文件会保留在本机。 如需持续运行，使用 `tabcompass::run_app(idle_timeout = 0)`。
 
 TabCUQ 与预测评估共用资源库。可用于区间估计的回归模型标有 UQ。设备选「自动」时，如出现显存不足等 GPU 错误，程序会先释放该任务的资源，再在剩余时限内用 CPU 重试一次。部分模型失败时，仍可查看成功的结果。
 
-Keep the terminal open. Starting again restarts an idle workbench. Wait for training, downloads and file writes to finish. If an older version cannot report its status, export temporary predictions and select Exit before updating. Saved experiments and downloaded models are kept. Direct CLI sessions can still reuse an open instance of the same version. After you close all tabs, the standalone workbench waits for background jobs and exits after five minutes without requests. Download new predictions promptly. Only the three most recent temporary CSV files are kept and they expire after 15 minutes. Saved experiments and model files stay on your computer. To disable idle shutdown, use `tabbenchR::run_app(idle_timeout = 0)`.
+Keep the terminal open. Starting again restarts an idle workbench. Wait for training, downloads and file writes to finish. If an older version cannot report its status, export temporary predictions and select Exit before updating. Saved experiments and downloaded models are kept. Direct CLI sessions can still reuse an open instance of the same version. After you close all tabs, the standalone workbench waits for background jobs and exits after five minutes without requests. Download new predictions promptly. Only the three most recent temporary CSV files are kept and they expire after 15 minutes. Saved experiments and model files stay on your computer. To disable idle shutdown, use `tabcompass::run_app(idle_timeout = 0)`.
 
 TabCUQ shares the library with prediction evaluation. Look for the UQ label on compatible regression models. With Auto selected, a GPU memory or device error releases the worker and triggers one CPU retry within the remaining time. If some models fail, you can still open the successful results.
 
 ## 可复现实例 · Reproducible example
 
 ```r
-library(tabbenchR)
+library(tabcompass)
 d <- tab_dataset("uci_165")
 target <- "Concrete compressive strength"
 train <- head(d, -5)
@@ -134,9 +140,9 @@ plan <- make_recipe(result, "stack_traditional", fold = 1L)
 predictions <- predict_new_data(train, new, target, "regression", recipe = plan)
 ```
 
-用 `read_tabbench_table("data.csv")` 读取文件。使用 `tab_datasets(include_external = TRUE)` 和 `model_library()` 查看目录。打开程序中的「使用说明」或用 `help(package = "tabbenchR")` 查看函数帮助。
+用 `read_tabcompass_table("data.csv")` 读取文件。使用 `tab_datasets(include_external = TRUE)` 和 `model_library()` 查看目录。打开程序中的「使用说明」或用 `help(package = "tabcompass")` 查看函数帮助。
 
-For a complete three-group comparison use `stacking = c("traditional", "foundation", "all")` with two or more prepared models in each of the first two groups. Add neural networks to include them in the all-model stack. Use `result$folds[[1]]$stacking` to inspect fitted weights. See the in-app **Guide** and `help(package = "tabbenchR")` for prediction, interpretation and TabCUQ.
+For a complete three-group comparison use `stacking = c("traditional", "foundation", "all")` with two or more prepared models in each of the first two groups. Add neural networks to include them in the all-model stack. Use `result$folds[[1]]$stacking` to inspect fitted weights. See the in-app **Guide** and `help(package = "tabcompass")` for prediction, interpretation and TabCUQ.
 
 [平台与安装要求 · Runtime support](inst/extdata/PLATFORM_SUPPORT.md) · [数据来源 · Data sources](inst/extdata/ATTRIBUTION.md) · [授权状态 · License status](LICENSE)
 
@@ -145,7 +151,7 @@ For a complete three-group comparison use `stacking = c("traditional", "foundati
 在模型列表中保留之前的模型，加入新模型，将上次结果传入 `previous_result`。查看 `reuse$models` 可确认已复用的模型。再次评估全部模型时省略 `previous_result`。
 
 ```r
-library(tabbenchR)
+library(tabcompass)
 d <- tab_dataset("iris")
 m <- c("linear", "tree")
 first <- run_benchmark(d, "Species", "classification", m, stacking = "auto")
@@ -158,6 +164,6 @@ List all desired models, including the earlier ones. Matching successful predict
 
 ### 检查下载来源 · Check download access
 
-运行 `tabbenchR::check_model_network("tabicl")` 可按需检查官方来源，只请求响应头。模型库中的「检查下载连接」提供相同功能。安装前请核对所选版本的许可。在 Apple 芯片 Mac 上，部分方法可使用已通过检查的 MPS 后端。本版 XGBoost 使用 CPU。
+运行 `tabcompass::check_model_network("tabicl")` 可按需检查官方来源，只请求响应头。模型库中的「检查下载连接」提供相同功能。安装前请核对所选版本的许可。在 Apple 芯片 Mac 上，部分方法可使用已通过检查的 MPS 后端。本版 XGBoost 使用 CPU。
 
 This optional check tests representative endpoints without downloading checkpoints. A redirect does not confirm access to the whole file. Review the version-specific terms before setup. Apple GPU (MPS) is available for selected models after local checks. XGBoost runs on CPU in this build.

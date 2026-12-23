@@ -1,4 +1,4 @@
-"""Build TabBench starter files and a clean source tree without distributing model weights.
+"""Build TabCompass starter files and a clean source tree without distributing model weights.
 
 Run from a checkout with Python (setuptools >= 77.0.3 and wheel) and R. The
 --from-built option repackages prebuilt distributions after consistency checks.
@@ -23,11 +23,11 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 from check_release import check, version
 VERSION = version(ROOT)
-NAME = "TabBench-" + VERSION
-WHEEL = f"tabbench_local-{VERSION}-py3-none-any.whl"
-R_PACKAGE = f"tabbenchR_{VERSION}.tar.gz"
-SDIST = f"tabbench_local-{VERSION}.tar.gz"
-LAUNCH = ("Start Windows.cmd", "Start macOS and Linux.command", "start_tabbench.py",
+NAME = "TabCompass-" + VERSION
+WHEEL = f"tabcompass-{VERSION}-py3-none-any.whl"
+R_PACKAGE = f"tabcompass_{VERSION}.tar.gz"
+SDIST = f"tabcompass-{VERSION}.tar.gz"
+LAUNCH = ("Start Windows.cmd", "Start macOS and Linux.command", "start_tabcompass.py",
           "Start R.R", "START-HERE.md", "START-HERE.html")
 DATA_FILES = {"catalog.csv", "iris.csv", "wine.csv", "digits.csv", "uci_144.csv", "uci_165.csv",
               "uci_17.csv", "uci_291.csv", "uci_9.csv", "palmer_penguins.csv", "uci_560.csv"}
@@ -35,7 +35,7 @@ NOTICES = {"SOURCES.md"} | {m + "-LICENSE.txt" for m in ("Kumo", "TabDPT", "TabI
 METADATA = {"catalog_weights.json", "model_library.json", "ATTRIBUTION.md", "PLATFORM_SUPPORT.md",
             "TFM-Workbench-LICENSE.txt"}
 PY_ROOT = Path("tabbench-python")
-PKG = PY_ROOT / "src/tabbench"
+PKG = PY_ROOT / "src/tabcompass"
 R_ROOT = Path("tabbenchR")
 FORBIDDEN = (".pt", ".pth", ".bin", ".pkl", ".pickle", ".safetensors", ".ckpt", ".cpkt", ".joblib",
              ".npz", ".onnx", ".rds", ".rda", ".rdata", ".npy", ".parquet", ".sqlite3", ".dll", ".exe")
@@ -75,7 +75,7 @@ def source_tree(stage):
     copy_checked(ROOT / R_ROOT / "LICENSE", stage / "LICENSE")
     (stage / ".gitignore").write_text(
         "dist/\nbuild/\n*.egg-info/\n__pycache__/\n.venv/\n*.pyc\n.DS_Store\n*.Rcheck/\n"
-        "*.whl\n!tabbenchR/inst/python/tabbench_local-*-py3-none-any.whl\ntree_cover.csv\n"
+        "*.whl\n!tabbenchR/inst/python/tabcompass-*-py3-none-any.whl\ntree_cover.csv\n"
         + "".join("*" + ext + "\n" for ext in FORBIDDEN), encoding="utf-8"
     )
     for name in ("check_platform.py", f"REVIEW-{VERSION}.md"):
@@ -88,7 +88,7 @@ def verify(stage, dist):
     if len(wheel) > 3_000_000 or (dist / R_PACKAGE).stat().st_size > 5_000_000:
         raise ValueError("Unexpectedly large release. Check package contents.")
     pkg = stage / PKG
-    expected = {"tabbench/" + p.relative_to(pkg).as_posix(): p.read_bytes()
+    expected = {"tabcompass/" + p.relative_to(pkg).as_posix(): p.read_bytes()
                 for p in pkg.rglob("*") if p.is_file()}
     with ZipFile(BytesIO(wheel)) as z:
         files = z.namelist()
@@ -97,15 +97,15 @@ def verify(stage, dist):
         for name, data in expected.items():
             if z.read(name) != data:
                 raise ValueError(f"Wheel and source differ at {name}")
-        dist_info = f"tabbench_local-{VERSION}.dist-info/"
+        dist_info = f"tabcompass-{VERSION}.dist-info/"
         meta = z.read(dist_info + "METADATA").decode("utf-8")
         if (f"Version: {VERSION}" not in meta.splitlines() or
-                "License-Expression: LicenseRef-TabBench-Internal" not in meta.splitlines() or
+                "License-Expression: LicenseRef-TabCompass-Internal" not in meta.splitlines() or
                 "Classifier: Private :: Do Not Upload" not in meta.splitlines() or
                 z.read(dist_info + "licenses/LICENSE") != (stage / "LICENSE").read_bytes()):
             raise ValueError("Incorrect or missing private release metadata")
-        models = json.loads(z.read("tabbench/data/model_library.json"))
-        records = list(DictReader(StringIO(z.read("tabbench/data/catalog.csv").decode("utf-8"))))
+        models = json.loads(z.read("tabcompass/data/model_library.json"))
+        records = list(DictReader(StringIO(z.read("tabcompass/data/catalog.csv").decode("utf-8"))))
         bundled = {r["id"] + ".csv" for r in records if r["access"] == "bundled"}
         if bundled != DATA_FILES - {"catalog.csv"} or any(m["weights_bundled"] for m in models):
             raise ValueError("Unexpected data or weight distribution")
@@ -122,7 +122,7 @@ def verify(stage, dist):
                 if len(wheels) != 1 or t.extractfile(wheels[0]).read() != wheel:
                     raise ValueError("R and Python engine versions do not match")
                 for file in DATA_FILES | METADATA:
-                    if t.extractfile(f"tabbenchR/inst/extdata/{file}").read() != expected[f"tabbench/data/{file}"]:
+                    if t.extractfile(f"tabcompass/inst/extdata/{file}").read() != expected[f"tabcompass/data/{file}"]:
                         raise ValueError(f"R and Python data differ for {file}")
             elif wheels:
                 raise ValueError("Unexpected wheel in Python source archive")
@@ -174,7 +174,7 @@ def build(stage, dist, starter, prebuilt, cli_only=False, starter_only=False):
         cli.mkdir()
         for name in (WHEEL, R_PACKAGE):
             copy_checked(dist / name, cli / name)
-        for filename in ("INSTALL-CLI.md", "start_tabbench.py", "Start R.R"):
+        for filename in ("INSTALL-CLI.md", "start_tabcompass.py", "Start R.R"):
             copy_checked(HERE / filename, cli / filename)
         copy_checked(stage / "LICENSE", cli / "LICENSE")
         copy_checked(stage / PKG / "data" / "ATTRIBUTION.md", cli / "ATTRIBUTION.md")
@@ -190,7 +190,7 @@ def build(stage, dist, starter, prebuilt, cli_only=False, starter_only=False):
     # Only three platform entry points at the top level. The R shortcuts call
     # those same launchers, sharing the matching local Python engine.
     package = starter / "packages"
-    for name in ("start_tabbench.py", "Start R.R", "INSTALL-CLI.md", "START-HERE.md"):
+    for name in ("start_tabcompass.py", "Start R.R", "INSTALL-CLI.md", "START-HERE.md"):
         copy_checked(HERE / name, package / name)
     copy_checked(HERE / "START-HERE.html", starter / "START-HERE.html")
     for name in (WHEEL, R_PACKAGE):
@@ -277,7 +277,7 @@ def main():
     ledger = HERE / "published.json"
     if not args.draft:
         check_next(ledger, VERSION)
-    with TemporaryDirectory(prefix="tabbench-build-") as folder:
+    with TemporaryDirectory(prefix="tabcompass-build-") as folder:
         temp = Path(folder)
         (temp / "out").mkdir()
         build(temp / "staging", temp / "out", temp / NAME, args.from_built, args.cli_only, args.starter_only)
@@ -285,7 +285,7 @@ def main():
         for artifact in sorted((temp / "out").iterdir()):
             if (artifact.is_file() and (not args.cli_only or artifact.name == NAME + "-CLI.zip")
                     and (not args.starter_only or artifact.name == NAME + "-Start.zip")):
-                destination = args.out / ("TabBench " + VERSION.removesuffix(".0") + ".zip" if args.record_release else artifact.name)
+                destination = args.out / ("TabCompass " + VERSION.removesuffix(".0") + ".zip" if args.record_release else artifact.name)
                 if args.record_release:
                     record(ledger, VERSION, artifact, destination)
                 else:

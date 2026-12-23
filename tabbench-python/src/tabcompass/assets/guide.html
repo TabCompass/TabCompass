@@ -1,0 +1,259 @@
+{% macro guide_action(key, zh, en) -%}
+<button type="button" class="guide-action" data-guide="{{ key }}">{{ t(zh, en) }} <span aria-hidden="true">→</span></button>
+{%- endmacro %}
+{% macro question(zh, en, key, action_zh, action_en, id="") -%}
+<details{% if id %} id="{{ id }}"{% endif %}>
+  <summary>{{ t(zh, en) }}</summary>
+  <div class="guide-answer">
+    {{ caller() }}
+    {{ guide_action(key, action_zh, action_en) }}
+  </div>
+</details>
+{%- endmacro %}
+<section class="screen" id="guide" hidden>
+  <div class="intro"><h1>{{ t("使用说明", "User guide") }}</h1>
+    <small>TabCompass {{ version }} · {{ edition }} · {{ t("内部试用", "Internal evaluation") }}</small>
+  </div>
+
+  <section class="panel guide-start" aria-labelledby="quickStart">
+    <h2 id="quickStart">{{ t("快速入门", "Quick start") }}</h2>
+    <p>{{ t("使用鸢尾花示例，根据花瓣和花萼的尺寸预测品种。使用默认设置无需下载模型。", "Use the Iris example to predict the flower species from petal and sepal measurements. No model download is required.") }}</p>
+    <p>{{ t("请先下载需要保留的预测结果，再点右上角的「退出」。仍有任务时，可选择继续运行或结束任务。", "Download any predictions you need, then select Exit at the top right. If tasks are active, choose whether to keep them running or stop them.") }}</p>
+    <p>{{ t("直接关闭最后一个页面后，独立工作台会等待约 5 秒。空闲时自动退出。仍有评估、模型下载或推断任务时，支持系统弹窗的电脑会询问是否结束任务。未确认时，已提交的任务会继续，尚未提交的下载不会启动。浏览器未通知关闭时，默认在空闲 5 分钟后退出。", "Closing the last tab gives you about five seconds to reopen it. An idle standalone workbench then exits. On supported desktops, a prompt asks whether to stop ongoing evaluations, model downloads or inference. Without confirmation, submitted tasks continue. Downloads still waiting in the tab will not start. If the browser sends no close notification, the default idle timeout is five minutes.") }}</p>
+    <ol class="guide-steps">
+      <li>
+        <h3>{{ t("选择数据", "Choose data") }}</h3>
+        <p>{{ t("在「模型评估」中点击「选择数据集」，选择「鸢尾花品种」。", "In Evaluation, click Select dataset and choose Iris species.") }}</p>
+        {{ guide_action("example", "选择示例数据", "Choose an example") }}
+      </li>
+      <li>
+        <h3>{{ t("确认目标列", "Check the target") }}</h3>
+        <p>{{ t("在页首选择「预测性能」，任务类型设为「分类」，目标列选 Species。", "Choose Predictive performance at the top of the page, then select Classification and Species.") }}</p>
+        {{ guide_action("target", "核对目标列", "Review target column") }}
+      </li>
+      <li>
+        <h3>{{ t("运行评估", "Run comparison") }}</h3>
+        <p>{{ t("保留默认设置并点击「运行评估」。运行时可浏览资源库和使用说明，也可准备独立预测文件。请保持页面打开。运行结束后，点击「查看评估结果」返回。", "Keep the defaults and select Run comparison. While it runs, browse the library or guide, or prepare files for Prediction. Keep this tab open. Select View results when the run finishes.") }}</p>
+        {{ guide_action("run", "前往模型评估", "Go to Evaluation") }}
+      </li>
+      <li>
+        <h3>{{ t("查看结果", "Read the results") }}</h3>
+        <p>{{ t("在「模型比较」中查看准确率，数值越高越好。在「逐行预测」中核对分类错误的记录。", "In Model comparison, higher accuracy is better. Open Predictions to check which flowers each model misclassified.") }}</p>
+        {{ guide_action("predictions", "查看逐行预测", "View row predictions") }}
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="guideBasics">
+    <h2 id="guideBasics">{{ t("基础操作", "Basics") }}</h2>
+    <div class="panel guide-rows">
+      {% call question("如何上传自己的数据？", "How do I upload my own data?", "upload", "前往上传文件", "Go to file upload") %}
+        <p>{{ t("在「模型评估」中选择「上传文件」。支持 CSV、TSV、TXT、XLSX 和 JSON。每行对应一条记录，列名应唯一。使用 Excel 文件时，请选择数据所在的工作表。", "In Evaluation, select Upload file and choose a CSV, TSV, TXT, XLSX or JSON file. Use one record per row and unique column names. For Excel, select the worksheet with your data.") }}</p>
+        <p>{{ t("「每个文件上限」默认为 200 MiB，评估和独立预测共用。上传前可根据可用内存调整为 1 至 2048 MiB。", "Evaluation and Prediction share the same file size limit. The default is 200 MiB. Before uploading, choose a limit from 1 to 2048 MiB based on available memory.") }}</p>
+        <p>{{ t("默认使用全部记录。文件较大时，可在选择文件前勾选「随机抽样」并填写「抽取行数」，选择文件后点击「应用抽样」。抽样保留记录原顺序，在划分训练集和测试集之前完成。", "The app uses all rows by default. For large files, select Random sample and set Sample rows before choosing a file. Then select Apply sample. Sampling preserves row order and takes place before the training and test split.") }}</p>
+        <p>{{ t("在「资源库 → 数据集」按领域筛选，点击名称查看来源和许可。10 份随包示例可直接使用。63 份已核验的 UCI 数据可选择「下载并使用」。TabCompass 从 UCI 下载原文件，校验后自动读取并匹配目标列。超过 10 万行时，默认随机抽取 10,000 行（种子 42）。可在评估页调整或关闭抽样。", "In Library → Datasets, filter by domain and select a name to see its source and license. Use the 10 bundled examples or select Download & use for any of the 63 verified UCI datasets. TabCompass checks the original file, reads the table and selects its target. Above 100,000 rows, Evaluation defaults to a random sample of 10,000 rows with seed 42. Adjust or disable sampling there.") }}</p>
+        <p>{{ t("再次使用时选择「使用数据」，无需重复下载。点击「管理已下载数据」，在对应行选择「删除」并确认，仅移除 R 与 Python 共用的下载副本。原始文件和实验历史保留。恢复相关实验前请重新下载。下载失败时可展开名称，查看来源并手动导入。", "Choose Use dataset to reuse a local copy. Select Manage downloads, choose Delete on the dataset row and confirm to remove only the download shared by R and Python. Your own files and history are preserved. Download again before restoring that experiment. If downloading fails, expand the dataset and use the source link and Import file.") }}</p>
+        <p>{{ t("只有明确允许再分发的版本才开放自动下载。其他资源请先核对来源页条款，再导入获准使用的文件。分享 CC BY 4.0 数据时请保留署名、来源、许可链接及相关声明，并注明所作修改。发表前请查看数据详情中的引用要求。", "Automatic downloads require a verified redistribution license for that release. Otherwise check the publisher’s terms and import authorized files. When sharing CC BY 4.0 data, retain credits, source and license links and notices, and describe changes. Review the citation requests in the dataset details before publication.") }}</p>
+        <p>{{ t("点击同一列表头可依次切换升序、降序和默认顺序。恢复默认顺序时保留搜索词和筛选条件，本机可用的数据仍排在前面。窄屏下也可以在「更多筛选与排序」中选择「默认顺序」。", "Select the same column heading three times to cycle through ascending, descending and default order. The default keeps local data first and preserves your search and filters. On narrow screens, choose Default order under More filters and sorting.") }}</p>
+      {% endcall %}
+
+      {% call question("如何确定目标列和任务类型？", "How do I choose a target and task?", "target", "选择预测目标", "Choose a target") %}
+        <p>{{ t("目标列记录需要预测的结果。例如，要预测订单是否会退货，应选择记录实际退货情况的列。请先在页首选择「预测性能」。", "The target column contains the outcome to predict. For example, to predict returns, select the column recording whether each order was returned. Select Predictive performance at the top of the page.") }}</p>
+        <p>{{ t("预测类别时选择「分类」，包括用 0 和 1 表示的类别。分类目标须有 2 至 50 类，随机留出时每类至少有 2 条记录。预测金额、时长等数值时选择「回归」。", "Choose Classification for categories, including those coded as 0 and 1. A classification target needs 2–50 classes, with at least two records per class for random holdout. Choose Regression for quantities such as price or duration.") }}</p>
+      {% endcall %}
+
+      {% call question("哪些列可以用来预测？", "Which columns should I use to make predictions?", "features", "选择用于预测的列", "Choose input columns") %}
+        <p>{{ t("选择目标列后，点击「选择预测特征」，或在「数据预览」中展开「选择哪些列用于预测」。重复记录等提醒也在这里。", "After selecting a target, select Choose input columns or expand Choose columns for prediction in Data preview. You can also review notes about duplicate rows and other data issues there.") }}</p>
+        <p>{{ t("只保留预测时已知的信息，至少选择一列。预测是否退货时，可保留订单金额，排除订单编号和事后才有的退款日期。目标列自动锁定。", "Choose at least one input column. Keep only information available when making predictions. For returns, keep the order amount and exclude the order ID and refund date. The target is locked automatically.") }}</p>
+        <p>{{ t("缺少目标值的行不参与训练。如果某一列和目标完全相同，请确认它在预测时是否可用，避免把答案当作输入。抽样后需确认少数类别仍有足够样本。按时间或用户分组评估时，请在「高级设置」中指定划分方式和对应列。", "Rows without a target value are excluded from training. If a column matches the target exactly, check that it would be available at prediction time to avoid leaking the answer. After sampling, check that rare classes still have enough examples. For time or group splits, choose a split method and column in Advanced settings.") }}</p>
+      {% endcall %}
+
+      {% call question("首次评估应选择哪些模型？", "Which models should I start with?", "models", "选择要比较的模型", "Choose models to compare") %}
+        <p>{{ t("默认清单包含线性模型、决策树和 K 近邻（KNN）。线性模型在分类时使用逻辑回归，在回归和 TabCUQ 中使用线性回归。这些方法均可在本机 CPU 上运行，无需预训练权重。", "The list starts with a linear model, a decision tree and K-nearest neighbors (KNN). The linear model uses logistic regression for classification and linear regression for numeric targets, including TabCUQ. All three run on CPU without pretrained weights.") }}</p>
+        <p>{{ t("默认设置还会调整树深度，并根据训练集中的表现学习各模型的组合权重。可展开「调参与堆叠」查看或更改设置。", "By default, the app also tunes tree depth and learns how to weight the models using training data. Open Tuning and stacking to review or change these settings.") }}</p>
+        <p>{{ t("选择「从模型库添加模型」，搜索模型或展开分类，点击「加入清单」。模型评估、独立预测和区间估计共用这份清单。添加时只在当前页面勾选。在其他页面勾选即可运行，无需再次添加。", "Choose Add models from the library. Search or expand a group, then select Add to list. Evaluation, Prediction and uncertainty quantification share this list. Adding a model checks it only on the current page. On other pages, tick it to run it.") }}</p>
+        <p>{{ t("取消勾选只影响当前页面。在模型库中点击清单里的 × 会从三个页面移除该模型，保留本机文件。", "Unchecking affects only the current page. Select × in the library list to remove a model from all three pages and keep its files.") }}</p>
+        <p>{{ t("已有评估结果时，点击「添加模型」。保留原选择，加入新模型，返回评估页确认复用数量。重新打开工作台后，可从「历史实验」恢复设置。上传数据时请重新选择相同文件。", "To extend a comparison, choose Add models, keep your previous selection and add the new model. Return to Evaluation to check the reuse count. After a restart, restore the settings from Experiment history and reselect the same file for uploaded data.") }}</p>
+        <p>{{ t("只有数据、划分和模型设置相符的成功结果才能复用。系统会更新排名和组合权重。若缺少折外预测，堆叠需要额外拟合。取消复用可重新运行全部所选模型。", "Only successful predictions with matching data, splits and model settings can be reused. Rankings and combination weights are updated. Stacking needs extra fits if out-of-fold predictions are missing. Clear the reuse option to run all selected models again.") }}</p>
+      {% endcall %}
+
+      {% call question("如何比较模型的预测表现？", "How do I compare model performance?", "comparison", "查看模型比较", "Compare results") %}
+        <p>{{ t("评估结束后，点击「成功」「超时」「不支持」或「运行错误」查看模型和原因。每个模型或集成方案只计一次。多轮评估按汇总状态归类，展开可查看各轮问题。关闭通知后，仍可在「模型比较」中查看。", "After evaluation, select Successful, Timed out, Unsupported or Runtime errors to see the models and reasons. Each model or ensemble counts once. For multiple splits, the overall status determines the group. Expand it to see individual split issues. The same details remain in Model comparison after you dismiss the notification.") }}</p>
+        <p>{{ t("先查看「模型比较」中的推荐结果。分类默认按准确率推荐，90% 表示每 100 条记录中约有 90 条预测正确。回归默认按均方根误差（RMSE）推荐，数值越低越好，较大的误差影响更大。推荐仅反映本次测试的表现。", "Start with the recommendation in Model comparison. The default for classification is accuracy. At 90% accuracy, about 90 in 100 predictions are correct. For regression, lower root mean squared error (RMSE) is better. Larger errors count more. The recommendation reflects this evaluation.") }}</p>
+        <p>{{ t("分类可在六项指标中选择排名依据。回归先切换「点预测」或「分布预测」，再从当前视图选择指标。每次评估默认全选，展开「选择对比指标」可以调整表格列。悬停在指标名称上可查看定义。「暂无结果」表示没有模型返回本项有效数值。", "For classification, rank by any of six metrics. For regression, choose Point prediction or Distribution prediction, then select a metric in that view. All are selected initially. Expand Choose metrics to adjust the table columns. Hover over a metric for its definition. Unavailable means no model returned a valid value.") }}</p>
+        <p>{{ t("每一轮用留出的测试行评分。用排名选择模型后，建议用另一份未参与选模的数据确认效果。同一人有多行记录时请按人分组，预测未来时请按时间划分。", "Each split is scored on held-out rows. After choosing a model, confirm its performance on fresh data. Group repeated records by person and split by time when forecasting.") }}</p>
+        <p>{{ t("「逐行预测」最多预览 100 条记录。选择「导出预测」保存完整 CSV。回归任务会显示排名首位模型的预测图。选择「诊断图」可切换模型。", "Predictions previews up to 100 records. Choose Export predictions for the full CSV. For regression, a chart shows the leading model. Open Diagnostic plots to compare individual models.") }}</p>
+        <p>{{ t("「原始行号」从第一条数据算起，不计表头。即使抽过样，也能用这个编号回到原文件核对。", "Source row counts from 1, excluding the header. Use it to find the record in the original file even after sampling.") }}</p>
+      {% endcall %}
+
+      {% call question("如何使用现有训练集和测试集直接预测？", "How do I predict from separate training and test files?", "predict", "打开独立预测", "Open Prediction") %}
+        <p>{{ t("在「独立预测」中分别上传训练集和测试集。训练集至少有 2 条目标值已知的记录，测试集至少有 1 条记录。测试集应包含同名特征列，可省略目标列。选择目标列、任务类型和模型后，点击「生成预测」。", "In Prediction, upload both files. Use at least two training rows with known targets and one test row. The test file needs matching feature names and can omit the target. Select the target, task and models, then choose Generate predictions.") }}</p>
+        <p>{{ t("直接勾选清单中的模型。通过下拉菜单或模型库添加的模型也会出现在评估和区间估计中。", "Tick models in the shared list. Models added from the dropdown or library also appear in Evaluation and uncertainty quantification.") }}</p>
+        <p>{{ t("「随机抽样」仅影响训练集。若需先比较模型，可点击「使用此训练集评估模型」。各模型可用的输出不同，不支持的选项会变灰。多选模型时，请在右侧切换模型查看其可用输出。", "Random sampling applies only to the training set. To compare models first, select Evaluate models on this training set. Unavailable outputs are disabled. When using several models, switch between them on the right to see their available outputs.") }}</p>
+        <p>{{ t("默认生成点预测。右侧可按模型切换「逐行预测」和「图表」，或比较全部模型的点预测。若测试集含同名目标列，系统仅用已知结果计算误差或准确率及适用的覆盖率。橙色行表示真实结果在预测区间或预测集合之外。", "Start with point predictions. Switch between Predictions and Visualization for a model or compare all point predictions. If the test file has a matching target column, known outcomes are used only to check errors, accuracy and applicable coverage. Orange rows show outcomes outside the prediction interval or set.") }}</p>
+        <p>{{ t("预览最多显示 100 行，优先显示指定的 TabCUQ 行。选择 CSV 或 Excel 再点击「导出」，即可按原顺序保存所有测试行、原始列和各模型结果，包括模型提供的类别概率。请及时导出，本地服务最多暂存最近 3 次结果，15 分钟后或服务关闭时失效。", "The preview shows up to 100 rows, prioritizing the rows you select for TabCUQ. Choose CSV or Excel and select Export to save all test rows in original order, all input columns and every model’s outputs, including available class probabilities. Export promptly. The local server keeps up to three recent exports for 15 minutes or until it closes.") }}</p>
+      {% endcall %}
+      {% call question("预测区间、分位数和均值置信区间有什么区别？", "Which regression outputs should I choose?", "predict", "选择回归输出", "Choose regression outputs") %}
+        <p>{{ t("要估计一条新记录的结果范围，选择「预测区间」。Split Conformal 从训练集随机留出约 20% 的独立校准行，其余行拟合模型。90%、95%、99% 目标覆盖率分别至少需要 9、19、99 行校准数据。数据可交换时，覆盖率保证针对总体。", "For the likely range of a new individual outcome, select Prediction interval. Split Conformal reserves about 20% of training rows for independent calibration and fits on the rest. The minimum calibration sizes for 90%, 95% and 99% are 9, 19 and 99 rows. Under exchangeability the guarantee is marginal.") }}</p>
+        <p>{{ t("选择「分位数区间」后，模型会按所选水平给出等尾区间。90% 对应 P5–P95，默认 95% 对应 P2.5–P97.5，99% 对应 P0.5–P99.5。分位数未经独立校准，实际覆盖率可能不同。表格还保留 P10、P50（中位数）和 P90。", "Select Quantile interval to show the model’s central range. Choose 90% for P5–P95, 95% (default) for P2.5–P97.5 or 99% for P0.5–P99.5. These quantiles are uncalibrated, so observed coverage may differ. The table also includes P10, P50 (median) and P90.") }}</p>
+        <p>{{ t("要估计相同特征下的平均结果，选择 TabCUQ。可调整上下文样本量、自助抽样次数和测试行号（例如 2, 5, 8-10）。留空默认前 20 行，其余行的均值区间为空。TabCUQ 单独拟合，使用独立计时的模型时限。单行实际值无法验证条件均值置信区间的覆盖率。", "For the average outcome at given features, choose TabCUQ. Set context size, bootstrap draws and one-based test rows such as 2, 5, 8-10. Leaving rows blank uses the first 20. Other mean intervals stay blank. TabCUQ fits separately with its own time budget. Individual outcomes cannot verify confidence interval coverage for the conditional mean.") }}</p>
+      {% endcall %}
+      {% call question("如何查看分类概率和预测集合？", "How do I use probabilities, prediction sets and thresholds?", "predict", "选择分类输出", "Choose classification outputs") %}
+        <p>{{ t("选择「类别概率」后，可在图表中切换类别。二分类可指定正类和阈值，例如将阈值设为 0.70 后，正类概率达到 70% 即判为正类。改变阈值只改变分类决策，模型的概率保持不变。", "Choose Class probabilities, then select a class in Visualization. For two classes you can set the positive class and a threshold. At 0.70, a probability of at least 70% predicts the positive class. This changes decisions while keeping the model probabilities unchanged.") }}</p>
+        <p>{{ t("选择「预测集合」，系统用独立校准行上真实类别的概率确定入选标准。每行可能包含一个、多个或零个类别。实测覆盖率是已知真实类别落在集合中的比例。仅返回标签的模型无法生成集合或应用概率阈值。", "Select Prediction set. The probabilities assigned to true classes on held-out calibration rows determine which labels to include. A set may contain one, several or no labels. Observed coverage counts the fraction of known labels in their sets. Models returning only labels cannot supply sets or apply probability thresholds.") }}</p>
+      {% endcall %}
+
+      {% call question("如何找回上次的结果？", "How do I find a previous result?", "history", "查看历史实验", "View experiment history") %}
+        <p>{{ t("在「模型评估」中打开「历史实验」，可以查看结果、恢复设置、下载 R 或 Python 脚本，或选择两次相同任务的实验进行比较。", "Open Experiment history in Evaluation to view results, restore settings, download R or Python scripts or compare two runs of the same task.") }}</p>
+        <p>{{ t("记录包含真实目标值和预测值。可逐条删除，或点击「清空全部历史」并确认。此操作会永久删除 R 和 Python 共用的本机实验记录，原始文件、模型和已导出的结果会保留。", "Records include observed targets and predictions. Delete one record or choose Clear all history and confirm. This permanently removes the local history shared by R and Python. Original files, models and exports are kept.") }}</p>
+        <p>{{ t("重新打开工作台后，若需复用上传的数据或自训权重，请按提示重新选择原文件。", "After reopening the app, reselect the original files when prompted to reuse uploaded data or imported weights.") }}</p>
+      {% endcall %}
+    </div>
+  </section>
+
+  <section aria-labelledby="guideAdvanced">
+    <h2 id="guideAdvanced">{{ t("进阶使用", "Advanced use") }}</h2>
+    <div class="panel guide-rows">
+      {% call question("如何设置训练集比例、设备和时限？", "How do I set the training fraction, device and time limit?", "advanced", "打开高级设置", "Open advanced settings") %}
+        <p>{{ t("在「模型评估」中展开「高级设置」。选择「随机留出」后可指定训练集比例，其余数据用于测试。要复现划分，请保持数据、记录顺序、比例和随机种子一致。若启用抽样，抽取行数和抽样种子也需保持一致。", "Expand Advanced settings in Evaluation. With Random holdout, set the training fraction. The remaining rows are for testing. To reproduce the split, keep the data, row order, fraction and random seed unchanged. If sampling, also keep the sample size and sampling seed unchanged.") }}</p>
+        <p>{{ t("建议使用自动检测。可用的加速设备包括 Windows 或 Linux 的 NVIDIA GPU（CUDA）和部分 Apple 芯片 Mac 的 GPU（MPS）。在当前版本中，XGBoost 等树模型使用 CPU。", "Start with Auto-detect. Compatible models can use NVIDIA GPUs (CUDA) on Windows or Linux and Apple GPUs (MPS) on supported Apple silicon Macs. Tree methods such as XGBoost use the CPU in this release.") }}</p>
+        <p>{{ t("自动模式遇到可识别的 GPU 错误时，会在剩余时间内尝试在 CPU 上重跑一次。手动指定 GPU 会直接报告错误。「单模型时限（秒）」默认为 120 秒，每个模型、每轮分别计时。", "Auto retries recognized GPU errors once on CPU within the remaining budget. An explicitly selected accelerator reports the error directly. Each model has a default time limit of 120 seconds per split.") }}</p>
+      {% endcall %}
+
+      {% call question("如何按时间、数值范围或分组划分数据？", "How do I split data by time, range or group?", "split", "选择划分方式", "Choose a data split") %}
+        <p>{{ t("请在「高级设置 → 数据划分方式」中选择与实际使用场景相符的方式。", "In Advanced settings → Data split, choose the option that matches how you will use the model.") }}</p>
+        <ul>
+          <li>{{ t("预测未来时选择「按时间或数值外推」，指定日期列并留出较晚的记录测试。日期列仅用于划分。数值列可选择高值端或低值端测试，并在「数据预览」中决定是否将该列用于预测。指定的边界值归入测试集，相同取值保留在同一侧。", "For future dates, choose Time or range holdout and hold out later dates. The date column is used only for splitting. For a numeric range, hold out high or low values. Data preview lets you include or exclude the numeric column as a predictor. The cutoff goes into the test set and ties stay together.") }}</li>
+          <li>{{ t("比较多个时期时选择「滚动时间验证」并指定时间列。每轮扩大训练集，预测下一时段。时间列仅用于划分。", "For several time periods, choose Rolling time windows. Each split expands the training period and tests on the next period. The time column is excluded from model inputs.") }}</li>
+          <li>{{ t("同一用户有多条记录且需预测新用户时，选择「按组交叉验证」，将用户编号设为分组列。同一用户的记录在每轮均归入同一侧，分组列仅用于划分。", "If users have multiple records and you want to predict for new users, choose Group K-fold and group by user ID. Each user stays entirely in the training or test set on any split. The user ID is excluded from model inputs.") }}</li>
+          <li>{{ t("检查结果稳定性时，可用「重复随机留出」多次随机划分，或用「K 折交叉验证」让每条记录恰好参与一次测试。", "To check consistency, use Repeated holdout for multiple random splits or K-fold cross-validation to test each row once across the folds.") }}</li>
+        </ul>
+      {% endcall %}
+
+      {% call question("如何按不同指标比较模型？", "How do I rank models by different metrics?", "metric", "查看排名依据", "Go to Rank by") %}
+        <p>{{ t("运行评估后，在「模型排名」中切换「排名依据」。分类同时报告准确率、平衡准确率、宏平均 F1、Brier 分数、对数损失和 ROC AUC，默认按准确率排名。回归默认按 RMSE 排名。切换指标会更新排序和第一名，无需重新训练。", "After a comparison, use Rank by in Model ranking. Classification shows accuracy, balanced accuracy, macro F1, Brier score, log loss and ROC AUC together. The initial order uses accuracy for classification and RMSE for regression. Changing the metric updates the order and the leader without retraining.") }}</p>
+        <p>{{ t("回归任务可选择 Pearson r²（0–1），按真实值与预测值的线性关系强弱从高到低排名。方向相反或整体偏高、偏低时，r² 也可能接近 1。若关心预测误差，请同时查看 RMSE 或 MAE。真实值或预测值恒定时，r² 显示为「—」，该模型不参与此项排名。", "For regression, Pearson r² (0–1) ranks models by the strength of the linear relationship between observed and predicted values. It can approach 1 even for reversed or biased predictions. Check RMSE or MAE to assess error size. If observations or predictions are constant, r² shows a dash and the model is unranked for this metric.") }}</p>
+        <p>{{ t("排名第一只说明在本次比较中领先。RMSE 与训练集均值预测比较，MAE 与训练集中位数比较，准确率与训练集多数类比较。", "First place only describes the models in this comparison. RMSE uses the training mean as a baseline, MAE the training median, and accuracy the training majority class.") }}</p>
+        <p>{{ t("多轮评估按各轮均值排名，± 后为样本标准差。相同成绩使用相同名次。胜率按列标题中的指标统计排名第一的轮次占比。", "For multiple splits, the table reports the mean ± sample standard deviation. Equal scores share a rank. Win rate is the fraction of splits ranked first on the metric in the column heading.") }}</p>
+      {% endcall %}
+
+      {% call question("自动调参和线性堆叠如何工作？", "How do automatic tuning and linear stacking work?", "tuning", "查看调参与堆叠", "Review tuning and stacking") %}
+        <p>{{ t("在「模型评估」展开「调参与堆叠」。自动调参在训练集内验证树深度 2、4、6，分类按准确率最高、回归按 RMSE 最低选择深度，再用完整训练集重新拟合。适用于决策树、随机森林、极端随机树、梯度提升树、XGBoost 和 CatBoost。无法验证时，自动模式使用模型默认设置。", "Open Tuning and stacking in Evaluation. Auto tuning checks tree depths 2, 4 and 6 within the training data and refits using the highest classification accuracy or lowest regression RMSE. It supports decision trees, random forests, Extra Trees, gradient boosting, XGBoost and CatBoost. If validation is unavailable, Auto uses the default settings.") }}</p>
+        <p>{{ t("线性堆叠在训练集内进行最多 3 折交叉拟合。用于学习权重的每个预测值都来自未见过该行的模型。每个成员权重至少为 0.000001，权重之和为 1。每轮只学一组固定权重，所有测试行共用，因此未必能超过最好的单模型。", "Linear stacking uses up to three inner folds. Each prediction used to learn weights comes from a model trained without that row. Each member has a weight of at least 0.000001 and the weights sum to one. All test rows in a split share the same weights. A stack can still underperform the best individual model.") }}</p>
+        <p>{{ t("自动模式仅比较成员不同且至少有两个适用模型的组合。选择「指定模型组」可分别比较传统方法、基础模型和全部模型。全部模型组还包括神经网络。关闭堆叠可缩短运行时间。选择「同时比较等权集成」可直接平均各模型的概率或预测值。", "Automatic mode compares distinct groups of at least two eligible models. With Choose model groups, compare classical methods, foundation models or all models, including neural networks. Disable stacking to reduce runtime. Select Include an equal-weight ensemble to average probabilities or predicted values.") }}</p>
+        <p>{{ t("运行后在「模型比较」中展开「堆叠权重与调参结果」，查看每组成员的权重和各树模型选定的深度。", "In Model comparison, expand Stacking weights and tuning results to see each member’s weight and the selected depth for each tuned tree model.") }}</p>
+        <p>{{ t("分类以交叉熵衡量组合概率的误差。回归对 199 个分位点共同优化分位数损失，使用同一组权重和各自的截距。点预测取中位数。同一轮、同一名义覆盖率下，堆叠模型的预测区间等宽，实际覆盖率可能偏离标称水平。", "Classification uses cross-entropy loss on combined class probabilities. Regression minimizes pinball loss across 199 quantiles with shared weights and a separate intercept for each quantile. The median is the point prediction. At a given level within a split, stacked intervals have equal width. Actual coverage may differ from the nominal level.") }}</p>
+      {% endcall %}
+
+      {% call question("如何解读分布预测、分位数和箱线图？", "How do I read distributions, quantiles and box plots?", "distribution", "查看相关指标", "View metrics") %}
+        <p>{{ t("分类结果同时展示类别预测和概率指标。回归在「模型排名」中切换「点预测」与「分布预测」。前者评价预测数值，后者评价分位数和预测范围。「排名依据」只列出当前视图的指标。", "Classification combines label and probability metrics. For regression, choose Point prediction to compare numeric predictions or Distribution prediction to compare quantiles and ranges. Rank by lists only metrics for the current view.") }}</p>
+        <ul>
+          <li>{{ t("分类时，混淆矩阵显示容易混淆的类别。校准图可检查置信度为 80% 的预测是否约有 80% 正确。Brier 分数越低，预测概率与真实结果越接近。", "For classification, the confusion matrix shows which classes are confused. The calibration plot checks whether predictions at 80% confidence are correct about 80% of the time. A lower Brier score indicates better probability predictions.") }}</li>
+          <li>{{ t("回归时，预测区间覆盖率表示真实值落在相应预测区间内的比例。CRPS 和平均分位数损失越低越好。P10、P50、P90 分位数损失分别衡量第 10 百分位数、中位数和第 90 百分位数的预测误差。", "For regression, interval coverage is the fraction of observed values inside the predicted ranges. Lower CRPS and mean pinball loss are better. P10, P50 and P90 losses assess the 10th percentile, median and 90th percentile respectively.") }}</li>
+          <li>{{ t("例如，P90 送达时长为 5 天，表示模型预计至少 90% 的同类订单会在 5 天内送达。分位数校准误差衡量实际比例与标称比例的平均偏差，越低越好。", "A delivery time prediction of five days at P90 means the model expects at least 90% of similar orders to arrive within five days. Quantile calibration error measures the average absolute difference between observed and nominal proportions across quantiles. Lower is better.") }}</li>
+        </ul>
+        <p>{{ t("选择「诊断图」查看适用的箱线图。箱体包含中间 50% 的误差或损失，深色竖线表示中位数。中位数越接近零，典型误差越小。重复划分中，同一条记录可能被测试多次。", "Open Diagnostic plots for available box plots. The box spans the middle 50% of errors or losses per prediction. The dark vertical line marks the median. A median closer to zero indicates smaller typical errors. Repeated splits can test the same record more than once.") }}</p>
+      {% endcall %}
+
+      {% call question("如何分析各特征对预测的影响？", "How do I examine how features affect predictions?", "interpret", "打开模型解释", "Open model interpretation") %}
+        <p>{{ t("在结果区顶部点击「模型解释」，选择模型和轮次。系统在该轮训练集上重新拟合，并使用测试集中的样本分析预测结果。", "Select Interpret model above the results, then choose a model and a split. The app refits on the training rows for that split and examines a sample of its test rows.") }}</p>
+        <p>{{t("先看「模型依赖哪些特征」。置换重要性依次打乱一列，比较分类错误率或回归 RMSE 的变化。再选一个特征，查看平均预测（PDP）和单条预测（ICE）随该列变化的情况。分类时可指定关注类别。","Start with Which features matter most? Permutation importance shuffles each input and compares classification error or regression RMSE. Then vary one input to see the average (PDP) and individual predictions (ICE). For classification, select the class of interest.")}}</p>
+        <p>{{t("XGBoost 还支持 Tree SHAP。选择原始行号可查看每列使预测上升或下降的幅度。分类时贡献以原始分数表示。相关特征会影响解释，不能据此推断因果关系。","For XGBoost, Tree SHAP shows how each feature moves an individual prediction up or down. Choose a source row to inspect it. For classification, contributions use raw scores. Correlated features can complicate interpretation. These results do not establish causality.")}}</p>
+      {% endcall %}
+
+      {% call question("如何导入自行训练的模型？", "How do I import a model I trained?", "custom", "导入模型", "Import your model", "onnxGuide") %}
+        <p>{{ t("请先在「模型评估」或「独立预测」中选择任务，再进入「资源库 → 模型库 → 上传自己的模型」。请选择训练时使用的架构和版本，或选择导出格式。文件扩展名无法确定模型结构。", "Choose the task in Evaluation or Prediction, then go to Library → Models → Import your model. Select the exact architecture and version used for training, or the export format. The filename cannot identify the architecture.") }}</p>
+        <p>{{ t("微调模型需要完整的 .safetensors 权重。按提示检查并准备原版模型，复用其配置和依赖。需要授权时，请自行从发布方获取原版文件。TabDPT 1.3 已内置配置，只需准备运行环境。", "For a fine-tune, provide full .safetensors weights. Check and set up the base model to reuse its configuration and dependencies. Obtain restricted originals from the publisher. TabDPT 1.3 has a built-in configuration and only needs its runtime.") }}</p>
+        <p>{{ t("自研架构请导出包含推理图、预处理和权重的单个 .onnx 文件。指定的 scikit-learn 模型也可导出为 TabCompass .npz。选择文件后点击「验证并导入」，再加入评估或独立预测。请使用未参与训练或微调的数据评估。", "For your own architecture, export one .onnx file with the inference graph, preprocessing and weights. Supported scikit-learn models can also use TabCompass .npz. Choose the file, select Validate and import, then add it to Evaluation or Prediction. Evaluate only on data held out from training and fine-tuning.") }}</p>
+        <p>{{ t("使用发布方提供的原版模型时，请在模型库中点击该模型名称，按清单选择文件。", "For a model released by its publisher, select the model name in the library and choose the listed files.") }}</p>
+        <details class="guide-code">
+          <summary>{{ t("查看导出格式与示例", "View export format and example") }}</summary>
+          <p>{{ t("微调权重的名称、形状和数据类型必须与所选任务的原版参数逐项一致，最大 1,536 MiB。TabDPT 1.3 仅支持 float32，最大 270 MB。请先合并 LoRA 等增量参数。请勿上传 .pt、.ckpt、Python 脚本或训练环境。", "Fine-tuned tensor names, shapes and dtypes must match the base release for this task. The limit is 1,536 MiB, or 270 MB for float32 TabDPT 1.3. Merge adapters such as LoRA first. Do not upload .pt, .ckpt, Python scripts or training environments.") }}</p>
+          <p>{{ t("以下示例在训练环境中运行。state 是完整的参数字典。请保留原版权重的键名和所有必要的缓冲区。模型结构、预处理或输出含义有变化时，请改用 ONNX。", "Run this example in your training environment. Use a complete state dictionary with the original keys and required buffers. If the architecture, preprocessing or output semantics changed, use ONNX instead.") }}</p>
+          <pre><code>from safetensors.torch import save_file
+state = model.state_dict()
+save_file({k: v.detach().cpu().contiguous().clone() for k, v in state.items()},
+          "fine-tuned.safetensors")</code></pre>
+          <p>{{ t("每种架构同时保留一份当前导入的权重。重新启动后请重新选择文件。校验通过只表示格式与接口兼容，无法确认训练过程或特征含义。自训权重暂不用于 TabCUQ。", "One active import per architecture. Reselect your file after restarting. Validation checks compatibility, not how the model was trained or what each feature means. Custom weights are unavailable for TabCUQ.") }}</p>
+          <p>{{ t("R 和 Python 工作台接受相同格式。以下 Python 示例在已导出的 ONNX 文件中标注特征和类别。运行示例的 Python 环境需已安装 onnx。把推理图和权重放在单个文件中，最多 512 MiB。输入 x 为 float32 数值矩阵，行数可变。固定特征模型要沿用训练时的列顺序和预处理。分类输出 probabilities，回归输出 predictions。", "Both workbenches accept the same formats. This Python example labels features and classes in an existing ONNX file. Install onnx in the Python environment you use for this example. Keep the graph and weights in one file up to 512 MiB. Input x is a float32 matrix with a dynamic row count. For fixed features, keep the original column order and preprocessing. Use probabilities for classification output or predictions for regression.") }}</p>
+          <pre><code>from tabcompass.custom_fm import label_onnx
+label_onnx("trained.onnx", "my-fm.onnx", task="classification",
+           features=["age", "income"], classes=["no", "yes"])</code></pre>
+          <p>{{ t("上下文模型还接收 x_train 和一维 y_train。分类标签用 int64 类别编号，回归目标用 float32。若 x 和 x_train 都支持动态列宽，可省略 features，让工作台用训练行拟合预处理步骤。", "In-context models also take x_train and one-dimensional y_train. Use int64 class indices for classification or float32 targets for regression. If both x and x_train support dynamic feature counts, omit features to use preprocessing fitted on the training rows.") }}</p>
+          <p>{{ t("以下示例适用于 scikit-learn 的 MLP、线性回归和逻辑回归，导出的 .npz 文件最大为 32 MiB。", "Use this export example for scikit-learn MLP, linear regression or logistic regression models. The .npz file limit is 32 MiB.") }}</p>
+          <pre><code>from tabcompass.custom_mlp import export_custom_mlp
+export_custom_mlp(fitted_pipeline, "my-model.npz")</code></pre>
+        </details>
+      {% endcall %}
+
+      {% call question("如何为一条新记录计算预测区间？", "How do I get a prediction interval for one new observation?", "conformal", "设置 Split Conformal", "Try Split Conformal") %}
+        <p>{{ t("选择「不确定性量化 · UQ」，在「方法」中选择 Split Conformal。例如，要估计一套房的成交价范围，选此方法。要估计相同条件下的平均成交价，请选 TabCUQ。", "Open Uncertainty quantification and select Split Conformal under Method to estimate a range for an individual outcome, such as the price of one house. Use TabCUQ for the mean price of houses with those features.") }}</p>
+        <p>{{ t("选择回归数据集或上传文件，指定数值目标列、模型和训练样本量。校准行数留空时会自动分配最多 100 行，独立于训练行和预测行。目标覆盖率 90%、95%、99% 分别至少需要 9、19、99 行校准数据。", "Select a regression dataset or upload a file. Choose a numeric target, models and training sizes. Leave the calibration size blank to use up to 100 separate calibration rows. Coverage levels of 90%, 95% and 99% require at least 9, 19 and 99 calibration rows respectively.") }}</p>
+        <p>{{ t("可指定原始行号。点击「后台计算预测区间」后，每个组合在训练行上拟合一次，用校准行的绝对误差确定区间半宽。", "You can select source row numbers. Select Run Split Conformal. Each combination fits once on training rows and uses absolute calibration errors to set the interval radius.") }}</p>
+        <p>{{ t("95% 是目标覆盖率，每批 20 行可能有多行落在区间外，也可能全部覆盖。实测边际覆盖率是已知 Y 的随机留出行中，实际值落在预测区间内的比例。指定行号时，覆盖率仅描述所选行。缺少 Y 的行不参与计算。若全部缺失，覆盖率显示为「—」。", "With a 95% target, 20 rows can have no misses or several misses. Empirical marginal coverage is the fraction of randomly held-out outcomes inside their prediction intervals. If you specify rows, coverage describes those rows only. Missing outcomes are excluded. A dash means there are no known outcomes.") }}</p>
+        <p>{{ t("逐行图中，蓝圈表示区间内的实际值，红色菱形表示区间外的实际值。点击「定位未覆盖行」可依次查看这些记录。历史结果仅保留覆盖状态，不保存真实 Y。", "In the row chart, blue circles mark observations inside their intervals. Red diamonds mark misses. Select Go to missed row to cycle through them. Saved results keep the coverage status without storing observed values.") }}</p>
+        <p>{{ t("在校准行和未来记录可交换、模型事先选定时，目标覆盖率是总体保证。若按特征挑选记录、预测未来时段或反复按结果挑模型，不应假定仍有相同保证。", "Coverage is marginal for a fixed model with exchangeable calibration and future observations. Choosing specific subgroups, forecasting across time, or selecting a model after inspecting the results can invalidate this interpretation.") }}</p>
+      {% endcall %}
+
+      {% call question("添加模型后需要重新计算全部区间吗？", "Do I need to rerun every interval when I add a model?", "inference", "查看区间设置", "Open interval settings") %}
+        <p>{{ t("点击「添加模型继续比较」。保留原模型的勾选，加入新模型并返回。数据、特征、方法、样本量、查询行和其他推断设置相同时，系统默认复用原有区间，只计算新增的模型。调长时限不影响复用。", "Select Add models to this comparison. Keep the original models checked, add models and return. With the same data, features, method, sizes, query rows and other inference settings, only added models run. Increasing the time limit preserves completed intervals.") }}</p>
+        <p>{{ t("若原来有失败项，添加模型时会保留失败提示。保持模型不变，点击「仅重试失败项」即可补算。取消「复用已有区间」会重新计算所有勾选项。重新打开软件后，可从「历史实验」恢复设置。", "Adding models keeps previous failure notices. With the model list unchanged, select Retry failed runs only to retry them. Clear Reuse existing intervals to rerun every selection. After restarting, use Restore settings in Experiment history.") }}</p>
+        <p>{{ t("TabCUQ 可在同一坐标轴比较各模型对某行条件均值的置信区间。Split Conformal 分别汇总各模型的覆盖行数、实测覆盖率和平均区间宽度。点击模型名称查看逐行预测区间。", "TabCUQ compares confidence intervals for the conditional mean of a selected row on a shared axis. Split Conformal reports the count covered, observed coverage and mean interval width for each model. Select a model to see prediction intervals by row.") }}</p>
+      {% endcall %}
+      {% call question("如何用 TabCUQ 估计条件均值的置信区间？", "How do I estimate confidence intervals for the conditional mean with TabCUQ?", "inference", "打开 TabCUQ 设置", "Open TabCUQ settings") %}
+        <p>{{ t("在「模型评估」页首选择「不确定性量化 · UQ」。选择回归数据集或上传文件，在「方法」中选择 TabCUQ。指定数值目标列并勾选特征。", "Open Uncertainty quantification in Evaluation. Select a regression dataset or upload a file, then choose TabCUQ under Method. Choose a numeric target and select features.") }}</p>
+        <p>{{ t("在「计算区间的记录」中选择「随机留出」或「指定行号」。可勾选预览中的记录，或输入 2, 5, 8-10。第 1 行指表头后的首条记录。抽样后仍使用原始行号，所选行需在当前样本中。", "Choose Random holdout or Choose row numbers. Select rows in the preview or enter 2, 5, 8-10. Row 1 is the first record after the header. Sampled data keeps original row numbers. Selected rows must be in the sample.") }}</p>
+        <p>{{ t("所有模型和样本量共用留出行。指定行可缺少目标值，且不参与拟合。TabCUQ 估计相同特征下目标变量 Y 的平均值，即条件均值。即使知道单行的 Y，也无法判断置信区间是否包含真实条件均值，因此不报告实测覆盖率。", "All models and context sizes share the same held-out rows. These rows may have missing outcomes and are excluded from fitting. TabCUQ estimates the mean of the target Y for given features. Even when a row’s Y is known, the true conditional mean is unknown, so we cannot measure how often the intervals contain it.") }}</p>
+        <p>{{ t("直接勾选清单中的回归模型，也可从模型库添加带 UQ 标记的方法。不支持 TabCUQ 的模型会显示为灰色。若仅有分类权重，请先准备回归权重。每个模型和样本量组合需要调用模型 B + 6 次。建议先用较小的 B 试运行。UQ 标记表示可计算区间，实际覆盖率取决于模型和数据。EBM 在推断时使用加性模型，每次拟合使用 2 个外层抽样，最多 300 轮。", "Tick regressors in the shared list or add methods marked UQ from the library. Unsupported models appear dimmed. If you only have classification weights, set up the regression weights first. Each model and context size takes B + 6 calls. Start with a small B to test the setup. The UQ label indicates that intervals can be computed. Actual coverage depends on the model and data. EBM uses main effects, 2 outer bags and at most 300 rounds for inference.") }}</p>
+        <p>{{ t("选择模型和上下文样本量 n。例如，输入 25, 50 即可比较两种样本量。设置 wild bootstrap 次数 B 和置信水平后，点击「后台运行 TabCUQ」。请保持本地服务运行。展开任务栏可查看进度和用时，排队时间单独计算。完成后选择「查看结果」。", "Choose models and context sizes. For example, enter 25, 50 to compare two sizes. Set the number of wild bootstrap draws B and the confidence level, then select Run TabCUQ in background. Keep the local service running. Expand Interval jobs for progress and runtime. Queue time is tracked separately. Select View results when finished.") }}</p>
+      {% endcall %}
+    </div>
+  </section>
+
+  <section aria-labelledby="guideFaq">
+    <h2 id="guideFaq">{{ t("常见问题", "Troubleshooting") }}</h2>
+    <div class="panel guide-rows">
+      {% call question("文件无法读取或所有数据都在同一列时，如何处理？", "Why does my file fail to load or appear as one column?", "upload", "返回文件上传区", "Return to file upload") %}
+        <p>{{ t("请先检查「每个文件上限」。抽样时仍需遵守该上限。Excel 工作簿解压后的大小限制默认为 1000 MiB。若超过限制，可将所需工作表另存为 CSV。", "Check Limit per file. The same limit applies when you sample rows. Excel workbooks have a separate size limit after unpacking, initially 1000 MiB. If a workbook exceeds it, save the sheet you need as CSV.") }}</p>
+        <p>{{ t("评估至少需要 1 个目标列、1 个特征列和 4 条有效记录。系统跳过目标值或所需划分列缺失的行。列名不能为空或重复，每行的字段数应与表头一致。", "Evaluation needs a target column, at least one input and four usable rows. Rows missing the target or a required split value are skipped. Use unique, nonempty column names and the same number of fields in each row.") }}</p>
+        <p>{{ t("Excel 应选择数据所在的工作表，首行需为列名。CSV 用逗号分隔，TSV 用制表符分隔。出现乱码时可另存为 UTF-8。JSON 使用对象数组，每个对象代表一行，不支持嵌套数组或对象。", "For Excel, choose the worksheet with the data and put column names in its first row. Use commas for CSV and tabs for TSV. If characters look wrong, try saving as UTF-8. For JSON, use an array of objects, one per row, with no nested arrays or objects.") }}</p>
+      {% endcall %}
+
+      {% call question("如何选择模型和版本？", "How do I choose a model and version?", "library", "打开模型库", "Open model library") %}
+        <p>{{ t("在模型库顶部选择基础模型、神经网络或传统方法。点击同一行中的版本或规格，查看对应的说明、本机状态和下载选项。✓ 表示该版本本次可用。", "Choose Foundation models, Neural networks or Classical methods at the top of the library. Select a version or size in a row to see its description, local status and download options. A check mark means that option is ready for this run.") }}</p>
+        <p>{{ t("要比较同一系列的两个版本，先将一个版本加入清单，再切换到另一个版本并加入。切换版本会保留已选模型。标为「未接入 TabCompass」的旧版仅提供发布方链接。", "To compare two versions, add one to your list, switch to the other and add it too. Switching keeps your selections. Releases marked “external only” link to the publisher and cannot be run in TabCompass.") }}</p>
+      {% endcall %}
+
+      {% call question("为什么有些模型无法选择？", "Why can’t I select a model in the library?", "library", "查看模型库", "Browse models") %}
+        <p>{{ t("「本次可用」按当前任务、设备和已知的数据规模限制筛选。部分限制需在数据划分后确认。按 CRPS 或分位数指标排名时，仅提供点预测的回归模型可参与适用的堆叠组合，但无法单独参与该指标排名。", "Ready now uses the current task, device and known size limits. Some limits can only be checked after the split. A model that predicts only a single numeric value can contribute to an eligible stack but cannot be ranked individually on CRPS or quantile metrics.") }}</p>
+        <p>{{ t("选择「全部状态」查看不可用原因，或选择「清空筛选」。在「更多筛选」中可按支持的任务查找。更改运行设备会同时影响本次实验。", "Select All statuses to see the reason or choose Clear filters. Use More filters to narrow the list by supported task. Changing the device also affects the current experiment.") }}</p>
+        <p>{{ t("「需要准备」列出当前设备上可安装或下载的模型。请核对操作系统、处理器架构、Python 版本及相关依赖。若模型要求未满足，可先使用默认的 CPU 模型。", "Setup needed lists models available for installation or download on this device. Check the operating system, processor architecture, Python version and dependencies. If the requirements are not met, you can start with the default CPU models.") }}</p>
+      {% endcall %}
+
+      {% call question("如何安装可选模型或使用已下载的官方文件？", "How do I install optional models or use files I already have?", "library", "打开模型库", "Open model library") %}
+        <p>{{ t("在「资源库 → 模型库」选择版本，查看支持的任务和使用条款，点击「安装模型」。如果分类和回归均可用，默认同时选中；只需要一项时，可取消另一项。", "In Library → Models, choose a version, review the tasks and terms, then select Set up model. When both classification and regression are available, both are selected by default. Uncheck either task to skip it.") }}</p>
+        <p>{{ t("自动下载：确认后，TabCompass 会复用本机文件，只从发布方下载缺少的权重。两个任务共用的文件只下载一次。已有官方文件时，也可选择「本地文件」。", "For automatic downloads, confirm your selection. TabCompass reuses local files and downloads only missing weights from the publisher. Shared files download once. If you already have the official files, choose Local files where available.") }}</p>
+        <p>{{ t("本机导入或需授权：请先按发布方要求取得使用权限并下载文件。「安装模型」会显示所需文件。按提示选择文件或文件夹，再确认导入。TabCompass 不会自动下载受限权重。", "For Local import or Access required, obtain permission and download the files from the publisher. Set up model shows which files you need. Select the files or folder and confirm the import. TabCompass does not download restricted weights.") }}</p>
+        <p>{{ t("分类和回归使用不同权重时，可分别选择文件。TabPFN 2.5 的两份文件可以一起选择；同名文件需按任务分别选择。TabPFN 3.5 的每个版本只需一份共用文件。", "When tasks need different weights, you can select files separately. You can select both TabPFN 2.5 files together. If file names match, select them separately for each task. Each TabPFN 3.5 variant uses one shared file.") }}</p>
+        <p>{{ t("TabCompass 会校验文件、安装缺少的依赖并在本机试运行。首次安装可能联网获取软件和公开辅助文件，例如文本编码器。只有通过验证的模型才会显示为就绪。", "TabCompass checks the files, installs missing dependencies and tests predictions locally. First setup may download software and public support files such as a text encoder. Only verified models are marked ready.") }}</p>
+        <p>{{ t("请保持页面打开。准备期间仍可评估或预测。模型就绪后，可从通知中添加，或在「本次可用」中选择。已开始的实验不会受到影响。", "Keep the page open. You can evaluate or predict while setup runs. Once ready, add a compatible model from the notification or find it under Ready now. Runs in progress stay unchanged.") }}</p>
+      {% endcall %}
+
+      {% call question("如何管理下载的模型和运行环境？", "How do I manage installed models and runtimes?", "library", "打开模型库", "Open model library") %}
+        <p>{{ t("在模型库中，点击模型所在行的「删除」查看影响范围和预计可释放空间。确认后会删除该目录中的分类与回归文件及专用依赖，保留共享依赖、原始文件和实验记录。可在「管理与删除本机模型」查看全部目录和运行环境。", "Select Delete in a model row to review files and estimated space savings. Confirming deletes classification and regression files in that location and dependencies used only by that model. Shared dependencies, original files and experiments are kept. Open Manage local models to review all locations and runtimes.") }}</p>
+        <p>{{ t("首次安装可能需要几分钟。进度条按当前阶段更新，下载文件时显示已接收的数据量。保持页面打开即可继续浏览资源库。", "First-time setup can take several minutes. The bar tracks the current step and shows transferred bytes during downloads. Keep this page open while browsing the library.") }}</p>
+        <p>{{ t("兼容的模型可共享数值库和 PyTorch。其他模型仍需的依赖会保留。移除整个 PyTorch 运行环境会影响同一设备上的多种模型。请先结束正在运行的任务。", "Compatible models can share numerical packages and PyTorch. Shared dependencies stay installed while needed. Removing an entire PyTorch runtime can affect multiple models on the same device. Finish active jobs first.") }}</p>
+      {% endcall %}
+
+      {% call question("模型运行超时如何处理？", "What should I do if a model times out?", "timeout", "调整运行时限", "Adjust the time limit") %}
+        <p>{{ t("在「模型评估 → 高级设置」中延长「单模型时限（秒）」，例如从 120 秒改为 180 秒。多轮评估时，每轮分别计时。启用堆叠后，各模型生成折外预测的过程另行计时，因此总用时可能超过单模型时限。", "In Evaluation → Advanced settings, increase the time limit per model, for example from 120 to 180 seconds. The limit applies separately on each split. Stacking has a separate time budget for each model’s out-of-fold predictions, so total runtime can exceed the per-model limit.") }}</p>
+        <p>{{ t("独立预测可在「预测设置」中调整时限。TabCUQ 和 Split Conformal 默认为每个模型与样本量组合留出 120 秒。超时后可延长时限，再重试失败项。", "For Prediction, change the limit in Prediction settings. TabCUQ and Split Conformal allow 120 seconds per model and size by default. Increase the limit and retry failed runs if needed.") }}</p>
+      {% endcall %}
+
+      {% call question("为什么有些指标显示为横线，或没有推荐模型？", "Why do I see dashes or no recommendation?", "metric", "查看排名指标", "Check ranking metrics") %}
+        <p>{{ t("横线表示该项没有可用数值。例如，Brier 分数需要类别概率，CRPS 和分位数损失需要预测分位数。请在表格中检查模型状态。回归任务可展开「选择对比指标」查看表格。", "A dash means the value is unavailable. Brier score requires class probabilities. CRPS and pinball losses require quantiles. Check each model’s status in the table. For regression, expand Choose metrics to see the table.") }}</p>
+        <p>{{ t("多轮评估中，模型须完成所有轮次且每轮的当前指标均有效，才能参与该项排名。堆叠与集成还要求各轮成员一致。可切换排名指标，或查看模型报错和超时提示。", "Models need a valid result on every split for the selected metric. Stacks and ensembles also need consistent members. Try a different ranking metric or check model errors and timeouts.") }}</p>
+      {% endcall %}
+    </div>
+  </section>
+</section>

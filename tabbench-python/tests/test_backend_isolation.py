@@ -7,8 +7,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tabbench import _runtime as runtime, _shared_deps as deps
-from tabbench._model_storage import removal_plan
+from tabcompass import _runtime as runtime, _shared_deps as deps
+from tabcompass._model_storage import removal_plan
 
 
 class BackendTests(unittest.TestCase):

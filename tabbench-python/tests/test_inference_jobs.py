@@ -3,8 +3,8 @@ import threading
 import time
 import unittest
 
-from tabbench._inference_jobs import InferenceJobs
-from tabbench.web import create_app
+from tabcompass._inference_jobs import InferenceJobs
+from tabcompass.web import create_app
 
 SETTINGS = dict(model="kernel", context_size=30, bootstrap=4, repetitions=2, seed=42,
                 device="auto", timeout_seconds=60, scenario="U8", confidence=.9)
@@ -45,7 +45,7 @@ class InferenceJobTest(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         app = create_app(history_dir=folder.name)
-        headers = {"X-TabBench": "1"}
+        headers = {"X-TabCompass": "1"}
         with app.test_client() as client:
             self.assertEqual(client.post("/inference/jobs", data={"scenario": "bad"}, headers=headers).status_code, 400)
             response = client.post("/inference/jobs", data=SETTINGS, headers=headers)

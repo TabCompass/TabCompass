@@ -23,7 +23,7 @@
 
 ## 3. Python 安装渠道
 
-[PyPI 上已有其他团队的 tabbench](https://pypi.org/project/tabbench/)。当前发行名为 `tabbench-local`，导入名和命令均为 `tabbench`。发布前核查发行名、导入名和命令是否冲突，并在独立环境实测安装、升级和卸载。
+当前发行名为 `tabcompass`，导入名和命令均为 `tabcompass`。发布前核查发行名、导入名和命令是否冲突，并在独立环境实测安装、升级和卸载。
 
 - [ ] 获准公开后再使用 [TestPyPI](https://packaging.python.org/en/latest/guides/using-testpypi/)。测试平台也会对外提供文件。
 - [ ] 在全新环境验证 wheel、源码包、依赖和启动命令。完成版本及账号审核后再发布至 PyPI。

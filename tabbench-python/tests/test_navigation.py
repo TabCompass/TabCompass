@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from html.parser import HTMLParser
 
-from tabbench.web import create_app
+from tabcompass.web import create_app
 
 
 class Workspace(HTMLParser):

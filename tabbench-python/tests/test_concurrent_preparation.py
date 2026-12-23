@@ -10,14 +10,14 @@ from threading import Event
 import unittest
 from unittest.mock import patch
 
-from tabbench import catalog_adapters, web
+from tabcompass import catalog_adapters, web
 
 
 class ConcurrentPreparationTest(unittest.TestCase):
     def test_inference_scope_only_probes_its_regression_backends(self):
         with TemporaryDirectory() as folder, patch.object(web.foundation, "foundation_status",
                 return_value={"ready": True, "device": "cpu"}) as status, \
-                patch("tabbench.platform_support.cpu_status", side_effect=AssertionError("Unrelated CPU probe")), \
+                patch("tabcompass.platform_support.cpu_status", side_effect=AssertionError("Unrelated CPU probe")), \
                 patch.object(catalog_adapters, "catalog_status", side_effect=AssertionError("Unrelated adapter")):
             app = web.create_app(history_dir=folder)
             response = app.test_client().get("/models?task=regression&device=auto&scope=inference")
@@ -30,9 +30,9 @@ class ConcurrentPreparationTest(unittest.TestCase):
         # No actual socket or browser. Both editions use the same web server.
         for edition in ("Python", "R"):
             with self.subTest(edition=edition), patch.object(
-                sys, "argv", ["tabbench", "--edition", edition, "--no-browser"]
+                sys, "argv", ["tabcompass", "--edition", edition, "--no-browser"]
             ), patch.object(web, "make_server") as serve, patch.object(web, "create_app") as create, patch("builtins.print"):
-                create.return_value.extensions["tabbench"].nonce = "a" * 32
+                create.return_value.extensions["tabcompass"].nonce = "a" * 32
                 web.main()
                 create.assert_called_once_with(edition)
                 self.assertIs(serve.call_args.kwargs["threaded"], True)
@@ -44,7 +44,7 @@ class ConcurrentPreparationTest(unittest.TestCase):
             ):
                 app = web.create_app(edition, history_dir=Path(folder) / "history")
                 started, release = Event(), Event()
-                headers = {"X-TabBench": "1"}
+                headers = {"X-TabCompass": "1"}
 
                 def prepare(model, task, device, weights_path):
                     started.set()

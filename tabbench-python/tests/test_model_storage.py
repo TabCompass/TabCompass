@@ -6,12 +6,12 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tabbench import model_storage, removal_plan, remove_model
-from tabbench import _shared_deps as shared
-from tabbench._foundation_weights import CHECKPOINTS, DPT_CHECKPOINT
-from tabbench._model_lock import model_access, ModelBusy
-from tabbench._runtime import setup_lock
-from tabbench.web import create_app
+from tabcompass import model_storage, removal_plan, remove_model
+from tabcompass import _shared_deps as shared
+from tabcompass._foundation_weights import CHECKPOINTS, DPT_CHECKPOINT
+from tabcompass._model_lock import model_access, ModelBusy
+from tabcompass._runtime import setup_lock
+from tabcompass.web import create_app
 
 
 class ManagedFilesTest(unittest.TestCase):
@@ -98,7 +98,7 @@ class ManagedFilesTest(unittest.TestCase):
             # Standard Windows users cannot create symlinks. Simulate the
             # reparse attribute returned by lstat on a directory junction.
             from types import SimpleNamespace
-            from tabbench._model_storage import _linked
+            from tabcompass._model_storage import _linked
             self.assertTrue(_linked(SimpleNamespace(st_mode=0, st_file_attributes=1024)))
             fake = self.write("weights/" + DPT_CHECKPOINT[0])
             original = Path.lstat
@@ -166,10 +166,10 @@ class ManagedFilesTest(unittest.TestCase):
                 client = app.test_client()
                 url = "/models/storage"
                 self.assertEqual(client.post(url, data={"action":"list"}).status_code, 403)
-                headers = {"X-TabBench":"1"}
+                headers = {"X-TabCompass":"1"}
                 def call(action, **params):
                     return client.post(url, data=dict(id="tabdpt", action=action, **params), headers=headers)
-                with patch("tabbench._model_storage._measure", side_effect=AssertionError("slow disk scan")):
+                with patch("tabcompass._model_storage._measure", side_effect=AssertionError("slow disk scan")):
                     self.assertEqual(call("entries").json, {"entries": ["tabdpt"]})
                 self.assertEqual(call("list").json["models"][0]["id"], "tabdpt")
                 self.assertEqual(call("remove").status_code, 400)

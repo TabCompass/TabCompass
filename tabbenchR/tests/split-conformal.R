@@ -1,4 +1,4 @@
-library(tabbenchR)
+library(tabcompass)
 
 if (nzchar(Sys.getenv("TABBENCH_WORKBENCH_PYTHON"))) {
   # The held-out rows are deliberately out of order, including missing outcomes.

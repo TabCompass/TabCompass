@@ -13,8 +13,8 @@ dist/
 *.npz
 *.pkl
 *.whl
-src/tabbench/data/tree_cover.csv
-src/tabbench/checkpoints/*-model-card.md
+src/tabcompass/data/tree_cover.csv
+src/tabcompass/checkpoints/*-model-card.md
 *.cpkt
 *.joblib
 *.pickle

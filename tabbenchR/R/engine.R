@@ -23,10 +23,10 @@ quickstart_engines <- function() {
   } else if (identical(Sys.info()[["sysname"]], "Darwin")) {
     path.expand("~/Library/Application Support/TabBench/quickstart")
   } else file.path(Sys.getenv("XDG_DATA_HOME", path.expand("~/.local/share")), "tabbench", "quickstart")
-  markers <- Sys.glob(file.path(home, "*", ".tabbench-wheel"))
+  markers <- Sys.glob(file.path(home, "*", ".tabcompass-wheel"))
   if (!nzchar(Sys.getenv("TABBENCH_LAUNCH_HOME"))) {
     bases <- if (nzchar(base)) file.path(base, "engine") else tools::R_user_dir("tabbenchR", "cache")
-    markers <- c(markers, Sys.glob(file.path(bases, "workbench-*", ".tabbench-wheel")))
+    markers <- c(markers, Sys.glob(file.path(bases, "workbench-*", ".tabcompass-wheel")))
   }
   if (!length(markers)) return(character())
   folders <- dirname(markers)
@@ -34,7 +34,7 @@ quickstart_engines <- function() {
 }
 
 engine_python <- function(required = TRUE) {
-  wheel <- system.file("python", "tabbench_local-1.0.0-py3-none-any.whl", package = "tabbenchR")
+  wheel <- system.file("python", "tabcompass-1.0.0-py3-none-any.whl", package = "tabcompass")
   local <- Sys.getenv("LOCALAPPDATA")
   deployed <- if (nzchar(local)) venv_python(file.path(local, "TabBench", "runtime", "Python"))
   candidates <- unique(c(Sys.getenv("TABBENCH_WORKBENCH_PYTHON"), 
@@ -46,12 +46,12 @@ engine_python <- function(required = TRUE) {
   for (exe in candidates) {
     test <- tryCatch(processx::run(exe, c("-c",
       paste("from importlib.metadata import version; import sys, pathlib, importlib.util;",
-            "spec = importlib.util.find_spec('tabbench');",
+            "spec = importlib.util.find_spec('tabcompass');",
             "pkg = pathlib.Path(spec.origin).parent if spec and spec.origin else None;",
             "project = pkg.parent.parent / 'pyproject.toml' if pkg and pkg.parent.name == 'src' else None;",
             # A checkout can contain stale generated egg-info from an older build.
             "matching = ('version = ' + chr(34) + '1.0.0' + chr(34) in project.read_text('utf8').splitlines()",
-            "if project and project.is_file() else version('tabbench-local') == '1.0.0');",
+            "if project and project.is_file() else version('tabcompass') == '1.0.0');",
             "invalid = (not matching or not pkg or not (pkg / '_session.py').is_file()",
             "or 'run_split_conformal' not in (pkg / '__init__.py').read_text(encoding='utf-8')",
             "or not (pkg / '_managed.py').is_file()",
@@ -60,11 +60,11 @@ engine_python <- function(required = TRUE) {
             # Internal 1.0 kits share a version. Require matching application files.
             "import zipfile; bundle = zipfile.ZipFile(sys.argv[1]) if sys.argv[1] else None;",
             "sys.exit(1 if invalid or bundle and any((pkg.parent / n).read_bytes() != bundle.read(n)",
-            "for n in bundle.namelist() if n.startswith('tabbench/') and not n.endswith('/')) else 0)"), wheel),
+            "for n in bundle.namelist() if n.startswith('tabcompass/') and not n.endswith('/')) else 0)"), wheel),
       error_on_status = FALSE, timeout = 8000), error = function(e) NULL)
     if (!is.null(test) && test$status == 0L) return(exe)
   }
-  if (required) stop("Run tabbenchR::setup_workbench() to install the matching Python engine.", call. = FALSE)
+  if (required) stop("Run tabcompass::setup_workbench() to install the matching Python engine.", call. = FALSE)
   NULL
 }
 
@@ -105,29 +105,29 @@ setup_workbench <- function(python = NULL) {
   ready <- engine_python(FALSE)
   if (!is.null(ready) && is.null(python)) return(invisible(ready))
   python <- setup_python(python)
-  wheel <- system.file("python", "tabbench_local-1.0.0-py3-none-any.whl", package = "tabbenchR", mustWork = TRUE)
+  wheel <- system.file("python", "tabcompass-1.0.0-py3-none-any.whl", package = "tabcompass", mustWork = TRUE)
   # The starter and command-line setup import this same standard-library installer.
   # The packaged wheel is local. Do not fetch model weights or write experiment data.
   script <- paste("import sys; sys.path.insert(0,sys.argv[1]);",
-                  "from tabbench._managed import setup_from_r;",
+                  "from tabcompass._managed import setup_from_r;",
                   "setup_from_r(sys.argv[1],sys.argv[2])")
   result <- processx::run(python, c("-I", "-X", "utf8", "-c", script, wheel, "1.0.0"),
                           echo = TRUE, encoding = "UTF-8")
   lines <- strsplit(trimws(result$stdout), "\\r?\\n")[[1L]]
   exe <- utils::tail(lines, 1L)
-  if (!length(exe) || !file.exists(exe)) stop("No verified TabBench engine returned.", call. = FALSE)
+  if (!length(exe) || !file.exists(exe)) stop("No verified TabCompass engine returned.", call. = FALSE)
   invisible(exe)
 }
 
 engine_call <- function(action, args = list()) {
-  folder <- tempfile("tabbench-r-")
+  folder <- tempfile("tabcompass-r-")
   dir.create(folder, mode = "0700")
   on.exit(unlink(folder, recursive = TRUE))
   input <- file.path(folder, "request.json")
   output <- file.path(folder, "result.json")
   jsonlite::write_json(args, input, dataframe = "columns", auto_unbox = TRUE,
                        digits = NA, na = "null", null = "null", factor = "string")
-  cmd <- processx::run(engine_python(), c("-m", "tabbench.rbridge", action, input, output),
+  cmd <- processx::run(engine_python(), c("-m", "tabcompass.rbridge", action, input, output),
                        error_on_status = FALSE, encoding = "UTF-8")
   if (cmd$status != 0L) stop(trimws(paste(cmd$stderr, cmd$stdout)), call. = FALSE)
   jsonlite::fromJSON(output)
@@ -164,13 +164,13 @@ run_benchmark <- function(data, target, task, models = c("linear", "tree", "knn"
 }
 
 source_positions <- function(data) {
-  rows <- attr(data, "tabbench_source_rows", exact = TRUE)
+  rows <- attr(data, "tabcompass_source_rows", exact = TRUE)
   if (is.null(rows)) return(NULL)
   index <- rows[row.names(data)]
   if (!anyNA(index)) I(unname(index)) else NULL
 }
 
-read_tabbench_table <- function(path, sheet = NULL, file_limit_mib = 200L,
+read_tabcompass_table <- function(path, sheet = NULL, file_limit_mib = 200L,
                                 sample_rows = NULL, sample_seed = 42L) {
   out <- engine_call("read_table", list(path = normalizePath(path, mustWork = TRUE), sheet = sheet,
                                         file_limit_mib = file_limit_mib, sample_rows = sample_rows,
@@ -180,7 +180,7 @@ read_tabbench_table <- function(path, sheet = NULL, file_limit_mib = 200L,
     row.names(data) <- as.character(out$source_rows + 1L)
     positions <- as.integer(out$source_rows)
     names(positions) <- row.names(data)
-    attr(data, "tabbench_source_rows") <- positions
+    attr(data, "tabcompass_source_rows") <- positions
   }
   data
 }

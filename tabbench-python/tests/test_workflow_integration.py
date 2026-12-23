@@ -8,7 +8,7 @@ import unittest
 
 import numpy as np
 
-from tabbench.web import create_app
+from tabcompass.web import create_app
 
 
 class StackWorkflowTest(unittest.TestCase):
@@ -19,7 +19,7 @@ class StackWorkflowTest(unittest.TestCase):
         self.client = create_app(history_dir=self.directory).test_client()
 
     def post(self, url, **fields):
-        response = self.client.post(url, data=fields, headers={"X-TabBench": "1", "X-TabBench-Language": "en"})
+        response = self.client.post(url, data=fields, headers={"X-TabCompass": "1", "X-TabCompass-Language": "en"})
         self.assertEqual(response.status_code, 200, response.data[:300])
         if url.endswith("/stream"):
             return [json.loads(line) for line in response.data.splitlines()]

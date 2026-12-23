@@ -1,6 +1,6 @@
 # 下载与许可 · Access and licences
 
-TabBench 1.0.0 · 2026-12-19 · 供已获授权的内部试用人员参考。本页记录当前目录及安装器的处理方式。实际授权以适用的法律、发布方协议及所选版本为准。
+TabCompass 1.0.0 · 2026-12-19 · 供已获授权的内部试用人员参考。本页记录当前目录及安装器的处理方式。实际授权以适用的法律、发布方协议及所选版本为准。
 
 ## 样本与评估 · Sample handling
 
@@ -18,13 +18,13 @@ TabBench 1.0.0 · 2026-12-19 · 供已获授权的内部试用人员参考。本
 - **导入本机文件。** 点击「安装模型」，按发布方要求取得权限，再选择所列文件或文件夹。导入会检查文件、安装缺少的软件并试跑。SAP 会按需获取公开文本编码器。请勿共享账号或受限文件。
 
 ```sh
-tabbench info tabicl
-tabbench network tabicl
-tabbench network xgboost
-tabbench install tabicl --dry-run
+tabcompass info tabicl
+tabcompass network tabicl
+tabcompass network xgboost
+tabcompass install tabicl --dry-run
 ```
 
-第一和第四条只查看本机安装计划。中间两条联网检查。R 可运行 `tabbenchR::check_model_network("tabicl")`，Python 可运行 `from tabbench import check_model_network; check_model_network("tabicl")`。
+第一和第四条只查看本机安装计划。中间两条联网检查。R 可运行 `tabcompass::check_model_network("tabicl")`，Python 可运行 `from tabcompass import check_model_network; check_model_network("tabicl")`。
 
 ### 是否需要 VPN
 
@@ -41,11 +41,11 @@ tabbench install tabicl --dry-run
 
 ### Getting started
 
-The core examples work locally once installed. Go to **Library → Models**, expand a group, and select a model. Read the requirements and terms. **Check download access** or `tabbench network MODEL` checks representative official endpoints using anonymous HTTPS HEAD requests. It sends no data table or model token, follows no redirects, and downloads no checkpoints. In the command block above, only the two network commands contact the publishers. R and Python share the local cache by default. The default setup covers both supported tasks. Shared files download once. UQ uses regression.
+The core examples work locally once installed. Go to **Library → Models**, expand a group, and select a model. Read the requirements and terms. **Check download access** or `tabcompass network MODEL` checks representative official endpoints using anonymous HTTPS HEAD requests. It sends no data table or model token, follows no redirects, and downloads no checkpoints. In the command block above, only the two network commands contact the publishers. R and Python share the local cache by default. The default setup covers both supported tasks. Shared files download once. UQ uses regression.
 
 A VPN is not a general prerequisite. Test the network and account that will actually be used. A reachable package index gives no assurance about checkpoint transfers, CDN redirects, gated access or local dependencies. A proxy can change these results. Follow the institution’s network policy, keep certificate verification enabled, and request access from the publisher when necessary. Import approved files via **Local files**. Software or support files may still require internet access.
 
-Only the eleven entries marked Publisher support automatic checkpoint downloads. For all other pretrained releases, choose **Set up model** and import the complete authorized file set. Web, CLI, R and Python follow the same policy. TabBench checks the files, prepares missing software and verifies predictions offline. SAP also uses a public text encoder. Review the terms for your intended use, including stacking and publication.
+Only the eleven entries marked Publisher support automatic checkpoint downloads. For all other pretrained releases, choose **Set up model** and import the complete authorized file set. Web, CLI, R and Python follow the same policy. TabCompass checks the files, prepares missing software and verifies predictions offline. SAP also uses a public text encoder. Review the terms for your intended use, including stacking and publication.
 
 ## 堆叠与输出使用 · Stacking and reuse of outputs
 
@@ -63,9 +63,9 @@ SAINT 按需获取[作者实现](https://github.com/somepago/saint/tree/e288e84c
 
 ## 模型目录 · Model directory
 
-表内 ID 可用于 `tabbench info MODEL`。文件数按两个任务合计并去重，包括配置文件，不含软件依赖。C 表示分类，R 表示回归。每个发布方链接对应所列任务。目录保留版本号，正式试验请另存安装计划中的精确修订号。
+表内 ID 可用于 `tabcompass info MODEL`。文件数按两个任务合计并去重，包括配置文件，不含软件依赖。C 表示分类，R 表示回归。每个发布方链接对应所列任务。目录保留版本号，正式试验请另存安装计划中的精确修订号。
 
-Use the ID with `tabbench info MODEL`. The file count includes configuration files, excludes software and deduplicates shared files. C means classification, R regression. Save the exact revision in the plan for reproducibility.
+Use the ID with `tabcompass info MODEL`. The file count includes configuration files, excludes software and deduplicates shared files. C means classification, R regression. Save the exact revision in the plan for reproducibility.
 
 - **发布方下载 / Publisher**　经用户选择后由本机直接获取。转交前检查原始许可、署名、修改记录和声明。[BSD 3-Clause](https://opensource.org/license/bsd-3-clause) · [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) · [OpenMDW 1.1](https://openmdw.ai/license/1-1/)
 - **文件导入 / Local import**　TabPFN 各版本和 Causilo 需本人核对资格、用途及输出限制，自行取得文件。Obtain authorized files yourself after checking version-specific user and output restrictions.
@@ -107,7 +107,7 @@ Use the ID with `tabbench info MODEL`. The file count includes configuration fil
 | Elastic Net · `elastic_net` | [R](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ElasticNet.html) | 基础安装 / Core | [软件 / Software](https://github.com/scikit-learn/scikit-learn/blob/main/COPYING) |
 | Extra Trees · `extra_trees` | [CR](https://scikit-learn.org/) | 基础安装 / Core | [软件 / Software](https://github.com/scikit-learn/scikit-learn/blob/main/COPYING) |
 | FT-Transformer / RTDL · `ft_transformer` | [CR](https://github.com/yandex-research/rtdl-revisiting-models) | 另装依赖 / Optional | [pytabkit](https://github.com/dholzmueller/pytabkit/blob/main/LICENSE.txt) |
-| Gaussian kernel (UQ) · `kernel` | R | 基础安装 / Core | TabBench · UQ |
+| Gaussian kernel (UQ) · `kernel` | R | 基础安装 / Core | TabCompass · UQ |
 | Kernel SVM (RBF) · `kernel_svm` | [CR](https://scikit-learn.org/stable/modules/svm.html) | 基础安装 / Core | [软件 / Software](https://github.com/scikit-learn/scikit-learn/blob/main/COPYING) |
 | K-Nearest Neighbors (KNN) · `knn` | [CR](https://scikit-learn.org/stable/modules/neighbors.html) | 基础安装 / Core | [软件 / Software](https://github.com/scikit-learn/scikit-learn/blob/main/COPYING) |
 | Lasso · `lasso` | [R](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html) | 基础安装 / Core | [软件 / Software](https://github.com/scikit-learn/scikit-learn/blob/main/COPYING) |
@@ -136,9 +136,9 @@ Use the ID with `tabbench info MODEL`. The file count includes configuration fil
 
 **按需下载 / On demand**　另外 63 份 UCI 数据均为 CC BY 4.0。点击「下载并使用」后从官方来源下载，并对照已核验文件检查 SHA-256。R 与 Python 使用同一存储位置时共用副本。「删除」仅移除该副本。超过 10 万行时，网页默认随机抽取 10,000 行，种子为 42，可调整或取消。
 
-Choose **Download & use** for the 63 reviewed UCI releases. TabBench verifies the publisher’s file by SHA-256. R and Python share one copy at the same storage location. **Delete** removes that copy only. For tables above 100,000 rows the UI initially samples 10,000 rows with seed 42. API calls read the full table unless sampling is requested.
+Choose **Download & use** for the 63 reviewed UCI releases. TabCompass verifies the publisher’s file by SHA-256. R and Python share one copy at the same storage location. **Delete** removes that copy only. For tables above 100,000 rows the UI initially samples 10,000 rows with seed 42. API calls read the full table unless sampling is requested.
 
-In R or Python, call `download_dataset("uci_1")`, then `tab_dataset("uci_1")`. To remove the verified download call `remove_dataset("uci_1")`. Only the 10 included examples ship with TabBench. A new release needs its own license and file review before automatic fetching is enabled. See the publisher links below for attribution and terms.
+In R or Python, call `download_dataset("uci_1")`, then `tab_dataset("uci_1")`. To remove the verified download call `remove_dataset("uci_1")`. Only the 10 included examples ship with TabCompass. A new release needs its own license and file review before automatic fetching is enabled. See the publisher links below for attribution and terms.
 
 The cached file is unchanged. When reading archives, the program labels the columns of Yacht and Poker Hand, joins the two Poker Hand files in training/test order, combines SML2010 parts in order and converts dates to ISO format, distinguishes five lags in Residential Building and reads only train.csv for Superconductivity. This does not enforce the publisher’s original train/test split. Review exclusions, splitting and sampling before publishing.
 
@@ -220,4 +220,4 @@ The cached file is unchanged. When reading archives, the program labels the colu
 | `uci_90` | [Soybean (Large)](https://archive.ics.uci.edu/dataset/90/soybean+large) | 外部 / External | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `uci_94` | [Spambase](https://archive.ics.uci.edu/dataset/94/spambase) | 外部 / External | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) |
 
-原始 TabBench 代码仅限已获授权的内部试用。第三方材料保留各自的权利。This internal evaluation build is not licensed for public distribution. Third-party materials retain their own terms. See [authorizations](authorizations.md).
+原始 TabCompass 代码仅限已获授权的内部试用。第三方材料保留各自的权利。This internal evaluation build is not licensed for public distribution. Third-party materials retain their own terms. See [authorizations](authorizations.md).

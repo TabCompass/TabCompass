@@ -1,7 +1,7 @@
 """Training-only comparison baselines on the held-out rows."""
 import unittest
 import numpy as np
-from tabbench.benchmark import _reference_predictions, _reference_summary
+from tabcompass.benchmark import _reference_predictions, _reference_summary
 
 
 class BaselineTest(unittest.TestCase):

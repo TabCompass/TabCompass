@@ -5,7 +5,7 @@ from time import monotonic, sleep
 import unittest
 from unittest.mock import patch
 
-from tabbench.web import create_app
+from tabcompass.web import create_app
 
 
 class IntervalReuseTest(unittest.TestCase):
@@ -30,12 +30,12 @@ class IntervalReuseTest(unittest.TestCase):
                     value["prediction"] = 1.5
             return dict(cfg, curve=values, evaluation="inference", nominal=cfg["confidence"], seconds=1)
 
-        mock = patch("tabbench.inference._run_one", side_effect=run)
+        mock = patch("tabcompass.inference._run_one", side_effect=run)
         mock.start()
         self.addCleanup(mock.stop)
 
     def post(self, **changes):
-        return self.client.post("/inference/jobs", headers={"X-TabBench": "1"},
+        return self.client.post("/inference/jobs", headers={"X-TabCompass": "1"},
                                 data=dict(self.args, **changes))
 
     def submit(self, **changes):

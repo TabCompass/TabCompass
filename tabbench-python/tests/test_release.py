@@ -8,28 +8,28 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-import tabbench
-from tabbench import _cli
+import tabcompass
+from tabcompass import _cli
 
 
 class ReleaseTest(unittest.TestCase):
     def test_commands_do_not_install_or_launch(self):
         with TemporaryDirectory() as d, patch.dict(os.environ, TABBENCHR_CACHE_DIR=str(Path(d)/"new")), \
-                patch("tabbench.web.main") as server, \
-                patch("tabbench.catalog_adapters.prepare_catalog_model") as setup:
+                patch("tabcompass.web.main") as server, \
+                patch("tabcompass.catalog_adapters.prepare_catalog_model") as setup:
             for argv in (["help"], ["help","install"], ["--help"], ["--version"]):
                 buf=io.StringIO()
                 with redirect_stdout(buf),self.assertRaises(SystemExit) as exit_:
                     _cli.main(argv)
                 self.assertEqual(exit_.exception.code,0)
-                self.assertIn("tabbench",buf.getvalue().lower())
+                self.assertIn("tabcompass",buf.getvalue().lower())
             for cmd in ("doctor","version","versions tabpfn","info tabpfn --device cpu"):
                 buf=io.StringIO()
                 with redirect_stdout(buf):
                     self.assertEqual(_cli.main(cmd.split()+["--json"]),0)
                 data=json.loads(buf.getvalue())
                 if cmd in ("doctor","version"):
-                    self.assertEqual(data["version"],tabbench.__version__)
+                    self.assertEqual(data["version"],tabcompass.__version__)
                     self.assertEqual(data["channel"],"internal")
                     self.assertRegex(data["catalog_sha256"],r"^[0-9a-f]{64}$")
                     if cmd=="doctor":

@@ -8,16 +8,16 @@ from unittest.mock import patch
 import numpy as np
 from importlib.util import find_spec
 
-from tabbench import run_benchmark, tab_dataset
-from tabbench.custom_fm import label_onnx
-from tabbench.web import create_app
+from tabcompass import run_benchmark, tab_dataset
+from tabcompass.custom_fm import label_onnx
+from tabcompass.web import create_app
 
 
 class ComparisonTest(unittest.TestCase):
     @unittest.skipUnless(find_spec("xgboost") and find_spec("catboost"), "Optional XGBoost and CatBoost")
     def test_stream_tuning_and_ensemble(self):
         client = create_app().test_client()
-        response = client.post("/run/stream", headers={"X-TabBench": "1"}, data={
+        response = client.post("/run/stream", headers={"X-TabCompass": "1"}, data={
             "model": ["xgboost", "catboost"], "dataset": "iris", "target": "Species",
             "task": "classification", "fraction": ".75", "seed": "42", "tune": "on", "ensemble": "on"})
         events = [json.loads(line) for line in response.data.splitlines()]
@@ -64,7 +64,7 @@ class ComparisonTest(unittest.TestCase):
             src, dest = Path(folder) / "original.onnx", Path(folder) / "trained.onnx"
             onnx.save(model, src)
             label_onnx(src, dest, task="regression", features=features)
-            client, headers = create_app().test_client(), {"X-TabBench": "1"}
+            client, headers = create_app().test_client(), {"X-TabCompass": "1"}
             upload = client.post("/weights?model=custom_fm", headers=headers,
                                  data={"weights": (io.BytesIO(dest.read_bytes()), "mine.onnx")})
             self.assertEqual(upload.status_code, 200, upload.data)

@@ -7,9 +7,9 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from tabbench import predict_new_data, run_benchmark
-from tabbench.benchmark import _design
-from tabbench.limits import check_model_limits, model_limits
+from tabcompass import predict_new_data, run_benchmark
+from tabcompass.benchmark import _design
+from tabcompass.limits import check_model_limits, model_limits
 
 
 class ModelLimitsTest(unittest.TestCase):
@@ -22,7 +22,7 @@ class ModelLimitsTest(unittest.TestCase):
             self.assertNotIn("catboost", bounds)
             check_model_limits("tabpfn_v2", "classification", "cpu", 1_000, 500, 10)
             check_model_limits("tabpfn_v2", "classification", "cuda", 10_000, 500, 10)
-            with patch("tabbench.limits.catalog_status", return_value={"device": "cpu"}):
+            with patch("tabcompass.limits.catalog_status", return_value={"device": "cpu"}):
                 with self.assertRaisesRegex(NotImplementedError, "1,000 training rows on CPU"):
                     check_model_limits("tabpfn_v2", "classification", "auto", 1_001, 500, 10)
             with self.assertRaisesRegex(NotImplementedError, "10 training classes"):
@@ -51,13 +51,13 @@ class ModelLimitsTest(unittest.TestCase):
         x = np.arange(1_200)
         data = pd.DataFrame(dict(x=x, y=x.astype(float)))
         with patch.dict(os.environ, TABPFN_ALLOW_CPU_LARGE_DATASET="0"):
-            with patch("tabbench.benchmark._run_model", return_value={
+            with patch("tabcompass.benchmark._run_model", return_value={
                     "predictions": [1.] * 300, "device": "cpu"}) as run:
                 result = run_benchmark(data, "y", "regression", models="tabpfn_v2", device="cpu")
                 self.assertEqual(result["scores"].status.tolist(), ["ok"])
                 run.assert_called_once()
             data.loc[1_000:, "y"] = np.nan
-            with patch("tabbench.prediction._run_model", return_value={
+            with patch("tabcompass.prediction._run_model", return_value={
                     "predictions": [1.] * len(data), "device": "cpu"}) as run:
                 result = predict_new_data(data, data[["x"]], "y", "regression", "tabpfn_v2", device="cpu")
                 self.assertEqual(result["models"][0]["status"], "ok")
@@ -67,12 +67,12 @@ class ModelLimitsTest(unittest.TestCase):
     def test_encoded_width_after_removing_constant_and_reference_levels(self):
         data = pd.DataFrame({f"x{i}": np.arange(90) for i in range(99)})
         data = data.assign(constant=1, group=["a", "b", "c"] * 30, y=["a", "b"] * 45)
-        with patch("tabbench.prediction._run_model") as run:
+        with patch("tabcompass.prediction._run_model") as run:
             output = predict_new_data(data, data.iloc[:3], "y", "classification", "tabforestpfn")
             self.assertEqual(output["models"][0]["status"], "unsupported")
             self.assertIn("101", output["models"][0]["message"])
             run.assert_not_called()
-        with patch("tabbench.prediction._run_model", return_value={
+        with patch("tabcompass.prediction._run_model", return_value={
                 "predictions": ["a"] * 3, "device": "cpu"}) as run:
             output = predict_new_data(data, data.iloc[:3], "y", "classification", "tabforestpfn",
                                       column_roles={"x0": "ignore"})
@@ -93,7 +93,7 @@ class ModelLimitsTest(unittest.TestCase):
         x, y = _design(groups, groups.iloc[:1])
         self.assertEqual(x.shape, (4, 2))
         np.testing.assert_allclose(x[:1], y)
-        with patch("tabbench.benchmark.psutil.virtual_memory") as memory:
+        with patch("tabcompass.benchmark.psutil.virtual_memory") as memory:
             memory.return_value.available = 100
             with self.assertRaisesRegex(ValueError, "memory"):
                 _design(groups, groups.iloc[:1])
@@ -101,7 +101,7 @@ class ModelLimitsTest(unittest.TestCase):
     def test_source_row_numbers_are_separate_from_local_fold_positions(self):
         x = np.arange(40)
         data = pd.DataFrame(dict(x=x, y=x), index=pd.Index(3 * x, name="__tabbench_source__"))
-        with patch("tabbench.benchmark._run_model", return_value={"predictions": [1.] * 10, "device": "cpu"}):
+        with patch("tabcompass.benchmark._run_model", return_value={"predictions": [1.] * 10, "device": "cpu"}):
             result = run_benchmark(data, "y", "regression", "linear")
             local = np.asarray(result["test_rows"])
             np.testing.assert_array_equal(result["folds"][0]["test_rows"], local)

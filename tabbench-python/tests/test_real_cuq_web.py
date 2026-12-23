@@ -5,7 +5,7 @@ import tempfile
 import time
 import unittest
 
-from tabbench.web import create_app
+from tabcompass.web import create_app
 
 
 class RealCuqWebTest(unittest.TestCase):
@@ -15,7 +15,7 @@ class RealCuqWebTest(unittest.TestCase):
         self.client = create_app(history_dir=temp.name).test_client()
 
     def post(self, path, **data):
-        return self.client.post(path, data=data, headers={"X-TabBench": "1"})
+        return self.client.post(path, data=data, headers={"X-TabCompass": "1"})
 
     def test_workbench_uses_the_dataset_picker_for_both_methods(self):
         page = self.client.get("/").get_data(as_text=True)

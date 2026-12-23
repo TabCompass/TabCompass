@@ -9,9 +9,9 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from tabbench import model_plan, prepare_model
-from tabbench import _model_plan as plans, catalog_adapters as catalog
-from tabbench.web import create_app
+from tabcompass import model_plan, prepare_model
+from tabcompass import _model_plan as plans, catalog_adapters as catalog
+from tabcompass.web import create_app
 
 BOTH = ["classification", "regression"]
 
@@ -23,9 +23,9 @@ class ModelPlanTest(unittest.TestCase):
         self.folder = Path(stack.enter_context(TemporaryDirectory()))
         self.cache = self.folder / "models"
         stack.enter_context(patch.dict(os.environ, TABBENCHR_CACHE_DIR=str(self.cache)))
-        stack.enter_context(patch("tabbench._runtime._installed_info", return_value={}))
+        stack.enter_context(patch("tabcompass._runtime._installed_info", return_value={}))
         self.client = create_app(history_dir=self.folder/"history").test_client()
-        self.headers = {"X-TabBench":"1", "X-TabBench-Language":"en"}
+        self.headers = {"X-TabCompass":"1", "X-TabCompass-Language":"en"}
 
     def test_offline_plan_both_shared_distinct_and_single_task(self):
         with patch.object(catalog, "prepare_catalog_model") as setup:

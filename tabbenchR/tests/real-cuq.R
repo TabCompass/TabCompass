@@ -1,9 +1,9 @@
-library(tabbenchR)
+library(tabcompass)
 
 if (nzchar(Sys.getenv("TABBENCH_WORKBENCH_PYTHON"))) {
   path <- tempfile(fileext = ".csv")
   write.csv(datasets::mtcars, path, row.names = FALSE)
-  cars <- read_tabbench_table(path, sample_rows = 24L, sample_seed = 0L)
+  cars <- read_tabcompass_table(path, sample_rows = 24L, sample_seed = 0L)
   unlink(path)
   ids <- as.integer(row.names(cars))
   cars$cyl <- factor(cars$cyl)

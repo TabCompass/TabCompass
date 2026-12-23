@@ -9,8 +9,8 @@ import numpy as np
 import pandas as pd
 from openpyxl import load_workbook
 
-from tabbench import predict_new_data
-from tabbench.web import create_app
+from tabcompass import predict_new_data
+from tabcompass.web import create_app
 
 
 class PredictionOutputsTest(unittest.TestCase):
@@ -41,7 +41,7 @@ class PredictionOutputsTest(unittest.TestCase):
     def test_quantile_interval_tracks_level_without_calibration(self):
         grid = np.tile(np.arange(1,200)/200, (3,1))
         for level,lo,hi in [(90,"5","95"),(95,"2.5","97.5"),(99,"0.5","99.5")]:
-            with self.subTest(level=level), patch("tabbench.prediction._run_model", return_value=dict(
+            with self.subTest(level=level), patch("tabcompass.prediction._run_model", return_value=dict(
                     predictions=np.zeros(3), quantiles=grid, device="cpu")):
                 res = predict_new_data(self.train,self.test,"y","regression",models="knn",
                                        outputs="quantiles",confidence=level/100)
@@ -58,7 +58,7 @@ class PredictionOutputsTest(unittest.TestCase):
         def mock_fit(work,job,timeout):
             # Permuted query rows simulate a predictor that always returns zero.
             return dict(predictions=np.zeros(22),device="cpu")
-        with patch("tabbench.prediction._run_model", side_effect=mock_fit):
+        with patch("tabcompass.prediction._run_model", side_effect=mock_fit):
             result = predict_new_data(self.train,self.test,"y","regression",seed=24,
                                       outputs="interval",calibration_size=19)
         cal = np.random.default_rng(24).permutation(90)[:19]
@@ -71,7 +71,7 @@ class PredictionOutputsTest(unittest.TestCase):
         test = self.test.assign(y=["A","B",None])
         def fit(work,job,timeout):
             return dict(predictions=["A"]*22, probabilities=[[.4,.6]]*22,classes=["B","A"],device="cpu")
-        with patch("tabbench.prediction._run_model", side_effect=fit):
+        with patch("tabcompass.prediction._run_model", side_effect=fit):
             res = predict_new_data(train,test,"y","classification",threshold=.7,positive_class="A",
                                    outputs="prediction_set",calibration_size=19)
         d = res["predictions"]
@@ -94,7 +94,7 @@ class PredictionOutputsTest(unittest.TestCase):
     def test_numeric_class_labels_in_string_test_file(self):
         train = self.train.assign(y=np.where(self.train.x%2,1.,0.))
         test = self.test.assign(y=["1","0",None])
-        with patch("tabbench.prediction._run_model", return_value=dict(
+        with patch("tabcompass.prediction._run_model", return_value=dict(
                 predictions=["1.0","0.0","1.0"],device="cpu")):
             output = predict_new_data(train,test,"y","classification",outputs="probabilities")
         self.assertEqual(output["models"][0]["accuracy"],1.)
@@ -102,7 +102,7 @@ class PredictionOutputsTest(unittest.TestCase):
         self.assertIn("no_probabilities",output["models"][0]["output_notes"])
 
     def test_optional_failure_keeps_points_and_output_names(self):
-        with patch("tabbench._prediction_outputs._run_one",side_effect=TimeoutError("CI timeout")):
+        with patch("tabcompass._prediction_outputs._run_one",side_effect=TimeoutError("CI timeout")):
             out = predict_new_data(self.train,self.test.assign(prediction_linear="kept"),"y","regression",
                                    outputs=["mean_ci","quantiles"],query_rows=2)
         self.assertEqual(out["models"][0]["status"],"ok")
@@ -114,7 +114,7 @@ class PredictionOutputsTest(unittest.TestCase):
     def test_excel_full_rows_and_no_formula_execution(self):
         with tempfile.TemporaryDirectory() as home:
             client=create_app(history_dir=home).test_client()
-            headers={"X-TabBench":"1"}
+            headers={"X-TabCompass":"1"}
             test=pd.DataFrame(dict(x=[f"{i:04d}" for i in range(112)],note=["=1+1"]*112))
             def csv_file(frame):
                 return io.BytesIO(frame.to_csv(index=False).encode()),"file.csv"

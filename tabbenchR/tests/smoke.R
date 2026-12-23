@@ -1,4 +1,4 @@
-library(tabbenchR)
+library(tabcompass)
 catalog <- tab_datasets()
 stopifnot(sum(catalog$access == "bundled") == 10L, !anyDuplicated(catalog$id),
           nrow(tab_datasets(TRUE)) == 73L, nrow(model_library()) == 42L, sum(model_library()$category == "foundation") == 19L)
@@ -15,8 +15,8 @@ stopifnot(identical(eval(formals(run_benchmark)$models), c("linear", "tree", "kn
           !any(model_library()$weights_bundled))
 # Package checks can run without Python. An explicit engine enables bridge tests.
 if (nzchar(Sys.getenv("TABBENCH_WORKBENCH_PYTHON"))) {
-  stopifnot(tabbench_version()$engine$version == as.character(packageVersion("tabbenchR")),
-            tabbench_doctor()$engine_available, tabbench_doctor()$diagnostics$ok)
+  stopifnot(tabcompass_version()$engine$version == as.character(packageVersion("tabcompass")),
+            tabcompass_doctor()$engine_available, tabcompass_doctor()$diagnostics$ok)
   overview <- model_plan("tabpfn", version = "3.5", device = "cpu")
   stopifnot(identical(overview$tasks$task, c("classification", "regression")),
             overview$shared_files == 1L, overview$files$size[[1]] > 0)

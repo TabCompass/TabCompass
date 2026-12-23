@@ -8,10 +8,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tabbench import _model_plan as plan, catalog_adapters as catalog, _storage_home as storage
-from tabbench._catalog_assets import prepare_assets
-from tabbench._weight_cache import cached_files
-from tabbench.web import create_app
+from tabcompass import _model_plan as plan, catalog_adapters as catalog, _storage_home as storage
+from tabcompass._catalog_assets import prepare_assets
+from tabcompass._weight_cache import cached_files
+from tabcompass.web import create_app
 
 
 class DualWeights(unittest.TestCase):
@@ -98,13 +98,13 @@ class DualWeights(unittest.TestCase):
             return {"ready":True}
         with patch.dict(catalog._weights()[model], regression=manifest), \
              patch.object(catalog,"prepare_catalog_model",side_effect=check) as prepare:
-            response = client.post("/prepare/regression?model="+model, headers={"X-TabBench":"1"},
+            response = client.post("/prepare/regression?model="+model, headers={"X-TabCompass":"1"},
                 data=dict(model=model,weights=(io.BytesIO(b"two"),"model.safetensors")))
             self.assertEqual(response.status_code,200,response.get_data())
             prepare.assert_called_once()
 
     def test_builtin_setup_uses_verified_hub_files_from_public_api(self):
-        from tabbench import foundation, kumo
+        from tabcompass import foundation, kumo
         for model, repo, revision, prefix, manifest in (
             ("tabicl", "jingang--TabICL", foundation.ICL_REV, "", foundation.CHECKPOINTS),
             ("kumo", "nvidia--Kumo-Tabular", kumo.REV, "small", kumo.FILES),

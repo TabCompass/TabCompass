@@ -5,7 +5,7 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from tabbench.data_checks import compare_data, inspect_data
+from tabcompass.data_checks import compare_data, inspect_data
 
 
 class DataChecksTest(unittest.TestCase):
@@ -39,7 +39,7 @@ class DataChecksTest(unittest.TestCase):
 
     def test_distinct_numeric_columns_do_not_need_full_column_hashes(self):
         frame = pd.DataFrame({f"v{i}": np.arange(10_000) + i for i in range(25)})
-        with patch("tabbench.data_checks.pd.util.hash_pandas_object",
+        with patch("tabcompass.data_checks.pd.util.hash_pandas_object",
                    side_effect=AssertionError("Unexpected full-column hash")):
             checks = inspect_data(frame)
         self.assertEqual(checks["duplicates"], 0)

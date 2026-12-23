@@ -1,5 +1,5 @@
 # Compare the same data and CPU models as quickstart.py.
-library(tabbenchR)
+library(tabcompass)
 
 species <- run_benchmark(
   tab_dataset("iris"), "Species", "classification",

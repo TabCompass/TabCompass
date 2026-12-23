@@ -2,8 +2,8 @@ import unittest
 
 import numpy as np
 
-from tabbench import run_tabcuq
-from tabbench._inference_worker import interval, mean_curve, predictor, simulate
+from tabcompass import run_tabcuq
+from tabcompass._inference_worker import interval, mean_curve, predictor, simulate
 
 
 class TabCUQTest(unittest.TestCase):

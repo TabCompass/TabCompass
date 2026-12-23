@@ -1,4 +1,4 @@
-// Run against an isolated TabBench test server with an empty history.
+// Run against an isolated TabCompass test server with an empty history.
 // node tests/test_outcomes.cjs http://127.0.0.1:PORT/ Python  (or R for Shiny)
 const {chromium} = require("playwright");
 const assert = require("node:assert/strict");
@@ -17,7 +17,7 @@ async function check() {
     host.on("pageerror", e => {errors.push(e.message);console.error(e.message);});
     await host.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort());
     await host.goto(url);
-    const p = edition === "R" ? await (await host.waitForSelector('iframe[title="TabBench R"]')).contentFrame() : host;
+    const p = edition === "R" ? await (await host.waitForSelector('iframe[title="TabCompass R"]')).contentFrame() : host;
     const shot = async name => {
       if (process.env.TB_WORK) await p.locator("#evaluationProgress").screenshot({
         path:path.join(process.env.TB_WORK, edition+"-"+name+".png")});

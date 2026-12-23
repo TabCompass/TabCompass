@@ -1,4 +1,4 @@
-# TabBench 1.0.0
+# TabCompass 1.0.0
 
 **内部试用 · Internal evaluation only**  仅限已获授权的试用人员。No public distribution licence has been granted.
 
@@ -8,9 +8,9 @@
 
 ## 直接使用 · Getting started
 
-下载并完整解压 `TabBench 1.0.zip`。常规 64 位 Python 3.12 是首选运行环境。需要 R 界面时请另装 R 4.1 或更高版本。首次使用需要网络。默认的三个方法可在核心依赖安装后直接运行。无需提前下载模型。
+下载并完整解压 `TabCompass 1.0.zip`。常规 64 位 Python 3.12 是首选运行环境。需要 R 界面时请另装 R 4.1 或更高版本。首次使用需要网络。默认的三个方法可在核心依赖安装后直接运行。无需提前下载模型。
 
-Extract `TabBench 1.0.zip`. Standard 64-bit Python 3.12 with pip and venv is recommended. The R edition additionally requires R 4.1 or newer. Initial setup downloads the core dependencies. Optional runtimes and weights are installed from the model library.
+Extract `TabCompass 1.0.zip`. Standard 64-bit Python 3.12 with pip and venv is recommended. The R edition additionally requires R 4.1 or newer. Initial setup downloads the core dependencies. Optional runtimes and weights are installed from the model library.
 
 | 系统或入口 / Entry point | 解压后运行 / From the extracted folder |
 | --- | --- |
@@ -34,7 +34,7 @@ Automatic stacking covers classical methods, foundation models and all eligible 
 
 在源码目录中阅读 `tabbench-python/README.md`、`tabbenchR/README.md` 和 `tabbench-python/docs/stacking.md`。轻量启动器位于 `TabBench-demo/lightweight/`。已生成的 R 源码包内嵌匹配的 Python wheel。测试截图展示的是测试机上已准备的模型，新环境中的可用模型取决于安装情况。
 
-For a source installation see the READMEs in `tabbench-python` and `tabbenchR`. The method note is in `tabbench-python/docs/stacking.md`. From the root of a source checkout, `python TabBench-demo/lightweight/build_release.py` rebuilds distributions into `dist/` with an installed R toolchain and Python build dependencies. Use `python -m unittest discover -s tabbench-python/tests` in a Python environment with the package installed. Set `TABBENCH_WORKBENCH_PYTHON` to that environment’s Python before running `R CMD check --no-manual` on the generated R archive to include the bridge tests.
+For a source installation see the READMEs in `tabbench-python` and `tabcompass`. The method note is in `tabbench-python/docs/stacking.md`. From the root of a source checkout, `python TabBench-demo/lightweight/build_release.py` rebuilds distributions into `dist/` with an installed R toolchain and Python build dependencies. Use `python -m unittest discover -s tabbench-python/tests` in a Python environment with the package installed. Set `TABBENCH_WORKBENCH_PYTHON` to that environment’s Python before running `R CMD check --no-manual` on the generated R archive to include the bridge tests.
 
 内部验收版。项目维护者尚需确定项目授权并补齐真实维护者资料。发布前请复核各上游数据、模型和依赖的授权与引用。此版本未上传公共平台。
 

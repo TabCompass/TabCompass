@@ -5,10 +5,10 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from tabbench import run_tabcuq
-from tabbench._inference_worker import _estimate, predictor
-from tabbench._tables import SOURCE_INDEX
-from tabbench.inference import _real_split, validate_real_data
+from tabcompass import run_tabcuq
+from tabcompass._inference_worker import _estimate, predictor
+from tabcompass._tables import SOURCE_INDEX
+from tabcompass.inference import _real_split, validate_real_data
 
 
 class RealTabCUQTest(unittest.TestCase):

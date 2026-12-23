@@ -3,7 +3,7 @@ requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tabbench-local"
+name = "tabcompass"
 version = "1.0.0"
 description = "A local workbench for comparing tabular foundation models and baselines"
 authors = [
@@ -15,7 +15,7 @@ authors = [
 ]
 maintainers = [{ name = "Yuebei Shi", email = "nofish@zju.edu.cn" }]
 readme = "README.md"
-license = "LicenseRef-TabBench-Internal"
+license = "LicenseRef-TabCompass-Internal"
 license-files = ["LICENSE"]
 classifiers = ["Private :: Do Not Upload"]
 requires-python = ">=3.10,<3.14"
@@ -25,13 +25,13 @@ dependencies = [
 ]
 
 [project.scripts]
-tabbench = "tabbench.__main__:main"
+tabcompass = "tabcompass.__main__:main"
 
 [tool.setuptools]
 include-package-data = false
 
 [tool.setuptools.package-data]
-tabbench = [
+tabcompass = [
     "data/catalog.csv", "data/model_library.json", "data/catalog_weights.json", "data/*.txt", "data/*.md",
     "data/iris.csv", "data/wine.csv", "data/digits.csv", "data/uci_144.csv", "data/uci_165.csv",
     "data/uci_17.csv", "data/uci_291.csv", "data/uci_9.csv", "data/palmer_penguins.csv", "data/uci_560.csv",

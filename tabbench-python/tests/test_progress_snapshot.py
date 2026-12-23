@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tabbench.web import create_app
+from tabcompass.web import create_app
 
 
 class ProgressSnapshotTest(unittest.TestCase):
@@ -22,16 +22,16 @@ class ProgressSnapshotTest(unittest.TestCase):
             finish.wait(10)
             raise RuntimeError("simulated failure")
 
-        with tempfile.TemporaryDirectory() as home, patch("tabbench.web.run_inference", work):
+        with tempfile.TemporaryDirectory() as home, patch("tabcompass.web.run_inference", work):
             app = create_app(history_dir=home)
             client = app.test_client()
-            headers = {"X-TabBench": "1", "X-TabBench-Page": "a" * 32, "X-TabBench-Progress": "c" * 32}
-            other = {**headers, "X-TabBench-Page": "b" * 32}
-            wrong = {**headers, "X-TabBench-Progress": "d" * 32}
+            headers = {"X-TabCompass": "1", "X-TabCompass-Page": "a" * 32, "X-TabCompass-Progress": "c" * 32}
+            other = {**headers, "X-TabCompass-Page": "b" * 32}
+            wrong = {**headers, "X-TabCompass-Progress": "d" * 32}
             path = "/_workspace?action=progress"
             for h in (headers, other):
                 self.assertEqual(client.post("/_workspace?action=open", headers=h).status_code, 200)
-            self.assertEqual(client.post(path, headers={"X-TabBench": "1"}).status_code, 400)
+            self.assertEqual(client.post(path, headers={"X-TabCompass": "1"}).status_code, 400)
             response = client.post("/run/stream", headers=headers, data={"evaluation": "inference"}, buffered=False)
             try:
                 self.assertTrue(ready.wait(5))

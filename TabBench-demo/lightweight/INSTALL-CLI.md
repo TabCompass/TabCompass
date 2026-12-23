@@ -1,10 +1,10 @@
-# TabBench 1.0.0 · 命令行安装 / Command-line installation
+# TabCompass 1.0.0 · 命令行安装 / Command-line installation
 
 **仅供已获授权的内部试用人员使用，请勿公开上传。** 请先阅读本目录的 LICENSE 和 authorizations.md。
 
 **For authorised internal evaluation only.** Read LICENSE and authorizations.md before use. Do not upload or redistribute this build.
 
-**双击启动**　启动器优先使用已有的兼容解释器。可在当前终端设置 `TABBENCH_PYTHON` 和 `TABBENCH_RSCRIPT`（均为可执行文件绝对路径）。缺少解释器时，按提示选择下载专用版本。已安装的系统解释器及个人库保持原样。两个入口共用 TabBench 管理的虚拟环境，R 启动器另设按平台与 R 版本区分的包库。Linux 系统 R 可能需要编译工具和开发库。
+**双击启动**　启动器优先使用已有的兼容解释器。可在当前终端设置 `TABBENCH_PYTHON` 和 `TABBENCH_RSCRIPT`（均为可执行文件绝对路径）。缺少解释器时，按提示选择下载专用版本。已安装的系统解释器及个人库保持原样。两个入口共用 TabCompass 管理的虚拟环境，R 启动器另设按平台与 R 版本区分的包库。Linux 系统 R 可能需要编译工具和开发库。
 
 **Double-click setup**　Compatible local interpreters are preferred. To select one, set `TABBENCH_PYTHON` or `TABBENCH_RSCRIPT` in this terminal to its absolute executable path. Both starters share a managed Python venv. R dependencies use a separate library per platform and R major/minor version. System R on Linux may need development libraries and a compiler.
 
@@ -22,13 +22,13 @@ Extract the archive and open a terminal in the folder containing this file. Use 
 
 ## 1. 本地安装或升级 / Local install or update
 
-同版本复测请使用新解压的目录。快捷启动器可识别上一份内部 1.0 安装并保留回退副本。若自行安装过 1.0，请在原虚拟环境中按第 5 节使用 --force-reinstall --no-deps 更新 wheel。手动安装 R 包时请重启 R 会话，重新安装本地 tar.gz 并运行 tabbenchR::setup_workbench()。
+请先解压到新文件夹。此次 Python 包、R 包和命令已统一改名为 `tabcompass`。首次使用新名称时，启动器会为主程序准备独立环境。兼容的模型、权重和历史实验继续从原路径读取。保留原来的存储环境变量。旧版命令不随本包安装。现有旧版程序不会被自动卸载。
 
-For this 1.0 retest, extract to a fresh folder. The launcher recognizes the previous internal kit and keeps a rollback copy. For a manual 1.0 installation with dependencies already present, update the wheel in the original virtual environment with --force-reinstall --no-deps as shown in section 5. For manual R installations, restart R, reinstall the local tar.gz and run tabbenchR::setup_workbench().
+Extract into a new folder. The Python package, R package and command share the name `tabcompass`. On first launch under this name, the starter prepares a separate application environment. Compatible model files and history stay at their original paths. Keep any previously configured storage variables. This package installs no legacy command and does not remove earlier installations.
 
-On macOS, preview XGBoost with tabbench info xgboost. If libomp is missing, check the architecture and environment of the selected Python. With matching Homebrew, run brew install libomp and retry. For Conda, check OpenMP in the environment that provides this interpreter. A successful model test confirms readiness.
+On macOS, preview XGBoost with tabcompass info xgboost. If libomp is missing, check the architecture and environment of the selected Python. With matching Homebrew, run brew install libomp and retry. For Conda, check OpenMP in the environment that provides this interpreter. A successful model test confirms readiness.
 
-在 macOS 上可用 tabbench info xgboost 检查 OpenMP。若缺少 libomp，请核对 Python 所在环境与架构。在同架构 Homebrew 环境中可运行 brew install libomp 后重试。若使用 Conda，请检查提供当前 Python 的环境。以模型试运行成功为准。
+在 macOS 上可用 tabcompass info xgboost 检查 OpenMP。若缺少 libomp，请核对 Python 所在环境与架构。在同架构 Homebrew 环境中可运行 brew install libomp 后重试。若使用 Conda，请检查提供当前 Python 的环境。以模型试运行成功为准。
 
 建议在解压后的 packages 目录运行。先保存临时预测结果，退出旧工作台。系统复用同一存储目录中兼容的 Python 环境。安装命令最后一行显示实际使用的 Python 路径。无需每次新建 .venv。
 
@@ -37,13 +37,13 @@ Run these commands in the extracted packages folder. Export temporary prediction
 Windows PowerShell
 
 ```powershell
-py -3.12 -I start_tabbench.py --setup
+py -3.12 -I start_tabcompass.py --setup
 ```
 
 macOS / Linux
 
 ```sh
-python3.12 -I start_tabbench.py --setup
+python3.12 -I start_tabcompass.py --setup
 ```
 
 ## 2. 启动或管理模型 / Start the workbench or manage models
@@ -51,22 +51,55 @@ python3.12 -I start_tabbench.py --setup
 Windows PowerShell
 
 ```powershell
-function tabbench { py -3.12 -I start_tabbench.py @args }
-tabbench version
-tabbench run
+function tabcompass { py -3.12 -I start_tabcompass.py @args }
+tabcompass version
+tabcompass run
 ```
 
 macOS / Linux
 
 ```sh
-tabbench() { python3.12 -I start_tabbench.py "$@"; }
-tabbench version
-tabbench run
+tabcompass() { python3.12 -I start_tabcompass.py "$@"; }
+tabcompass version
+tabcompass run
 ```
 
 以上函数仅在当前终端和当前目录有效。也可以直接用第 1 节的命令，将 `--setup` 换成 `run`、`models` 等。使用启动器运行 `run` 会重启空闲工作台。有任务运行时会拒绝重启。无法核实状态的旧版需先手动退出。
 
 These functions apply to this shell in the packages folder. Alternatively replace `--setup` with `run` or `models` in section 1. The launcher restarts idle sessions and refuses to interrupt active work. Exit older versions that cannot report activity before upgrading.
+
+### 命令行分析 / Command-line analysis
+
+以下示例在当前终端运行，无需打开网页。如果已用 pip 安装并激活相应环境，可直接使用 `tabcompass` 或 `python -m tabcompass`。
+
+These commands run without a browser. After pip installation, use `tabcompass` or `python -m tabcompass` in the activated environment.
+
+```sh
+tabcompass help evaluate
+tabcompass datasets
+tabcompass evaluate iris --models linear tree knn
+tabcompass uq uci_9 --method split-conformal --rows 1,3,7
+tabcompass uq uci_9 --method tabcuq --context-size 100 --bootstrap 20 --rows 1,3,7
+tabcompass history --limit 5
+```
+
+`datasets` 只列出本地可用的数据集。`datasets --all` 显示完整目录。需要外部数据时先核对来源和使用条件，然后用 `tabcompass download ID` 下载支持直接获取的数据集。TabCUQ 估计条件均值的置信区间。Split conformal 给出单个观测的预测区间。行号从 1 开始。
+
+`datasets` shows local data. Use `datasets --all` for the full catalog and `tabcompass download ID` for a supported external dataset after checking the source and terms. TabCUQ estimates confidence intervals for the conditional mean. Split conformal gives prediction intervals for individual outcomes. Rows are numbered from 1.
+
+用自己的文件时替换下例中的文件名和列名。evaluate 从一个文件划分训练集和测试集。predict 需要两个独立的文件，输出行号对应测试文件中的数据顺序。排除编号和预测时未知的列。可重复指定 `--ignore`。若使用启动器临时命令，请在 packages 目录下运行，或指定数据文件的绝对路径。
+
+Replace the file and column names with your own. Use evaluate for one file or predict for separate training and test files. Prediction rows follow the test file order. Repeat `--ignore` to exclude IDs and information unavailable at prediction time. When using the launcher function, run from the packages directory and use absolute paths for files elsewhere.
+
+```sh
+tabcompass inspect sales.csv
+tabcompass evaluate --file sales.csv --target price --task regression --ignore order_id --output results.json
+tabcompass predict --train train.csv --test test.csv --target price --task regression --output predictions.json
+```
+
+`--json` 将结果打印为 JSON。`--output` 只写入新文件。加 `--predictions` 会包含逐行测试结果，请留意隐私。评估默认随机划分训练集和测试集，训练占比为 75%。时间序列或分组数据请在工作台选择相应划分。单条命令不会自动写入工作台历史记录，`history` 仅查询已有记录。
+
+Use `--json` for JSON on stdout or `--output` to save to a new file. With `--predictions`, JSON contains individual held-out results which may be sensitive. Evaluation uses a random holdout with a 75% training fraction by default. Use the workbench for time-ordered or grouped data. CLI analyses do not automatically save experiments. The `history` command reads existing records.
 
 ## 3. 可选 R 版 / Optional R interface
 
@@ -76,7 +109,7 @@ For unattended setup, set TABBENCH_RSCRIPT to the absolute path of the Rscript e
 
 ```powershell
 $env:TABBENCH_RSCRIPT = "D:\Apps\R\R-4.3.0\bin\Rscript.exe"
-py -3.12 -I start_tabbench.py --r --setup
+py -3.12 -I start_tabcompass.py --r --setup
 ```
 
 在模型库中，百分比和预计时间只表示当前文件。依赖解析、安装和校验期间，进度条滚动表示暂时没有可用的字节总数。
@@ -88,13 +121,13 @@ In the model library, percentages and time estimates refer to the current file. 
 Install R 4.1 or later and run the following in the terminal from section 2. First setup may need CRAN.
 
 ```sh
-tabbench --r --setup
-tabbench --r
+tabcompass --r --setup
+tabcompass --r
 ```
 
-在已有 R 项目中也可用 `install.packages("tabbenchR_1.0.0.tar.gz", repos = NULL, type = "source")` 安装，前提是已有 jsonlite、processx、shiny（至少 1.8）。重启 R 后运行 `tabbenchR::setup_workbench()`。手动用 pip 或 R 安装到个人环境时，包管理器直接管理该环境，启动器的自动回退仅覆盖托管安装。
+在已有 R 项目中也可用 `install.packages("tabcompass_1.0.0.tar.gz", repos = NULL, type = "source")` 安装，前提是已有 jsonlite、processx、shiny（至少 1.8）。重启 R 后运行 `tabcompass::setup_workbench()`。手动用 pip 或 R 安装到个人环境时，包管理器直接管理该环境，启动器的自动回退仅覆盖托管安装。
 
-For a separate R project with jsonlite, processx and shiny (at least 1.8), install the local archive with `install.packages("tabbenchR_1.0.0.tar.gz", repos = NULL, type = "source")`. Restart R, then run `tabbenchR::setup_workbench()`. Manual pip or R installs into your own environment follow its package manager. Automatic rollback covers managed installations only.
+For a separate R project with jsonlite, processx and shiny (at least 1.8), install the local archive with `install.packages("tabcompass_1.0.0.tar.gz", repos = NULL, type = "source")`. Restart R, then run `tabcompass::setup_workbench()`. Manual pip or R installs into your own environment follow its package manager. Automatic rollback covers managed installations only.
 
 ## 4. 试用 / First checks
 
@@ -114,39 +147,39 @@ The Brier score averages the sum of squared errors across all classes. In binary
 Built-in methods are ready immediately. Pick only the commands you need. Run them before starting the workbench or in another terminal after repeating the first line in section 2. Installation covers supported tasks by default. Use `--task regression` for regression and UQ or `--task classification` for classification only.
 
 ```sh
-tabbench models --ready
-tabbench versions tabpfn
-tabbench info tabicl
-tabbench network tabicl
-tabbench update tabpfn --version 3.5 --dry-run
-tabbench install tabicl
-tabbench info tabpfn
-tabbench install tabdpt
-tabbench install lightgbm --task regression --device cpu
-tabbench install xgboost catboost
+tabcompass models --ready
+tabcompass versions tabpfn
+tabcompass info tabicl
+tabcompass network tabicl
+tabcompass update tabpfn --version 3.5 --dry-run
+tabcompass install tabicl
+tabcompass info tabpfn
+tabcompass install tabdpt
+tabcompass install lightgbm --task regression --device cpu
+tabcompass install xgboost catboost
 ```
 
-可先执行 `tabbench network tabicl` 或 `tabbench network xgboost`。此命令会联网检查官方来源的响应头，不下载模型。网络受限、账号授权和缺少系统依赖需要分别排查。详情见 [下载与许可](RESOURCE_ACCESS.md) 与 [设备要求](PLATFORM_SUPPORT.md)。
+可先执行 `tabcompass network tabicl` 或 `tabcompass network xgboost`。此命令会联网检查官方来源的响应头，不下载模型。网络受限、账号授权和缺少系统依赖需要分别排查。详情见 [下载与许可](RESOURCE_ACCESS.md) 与 [设备要求](PLATFORM_SUPPORT.md)。
 
-Use `tabbench network tabicl` or `tabbench network xgboost` to check publisher response headers without downloading a checkpoint. Check access rights and system requirements separately. See [access and licences](RESOURCE_ACCESS.md) and [device requirements](PLATFORM_SUPPORT.md).
+Use `tabcompass network tabicl` or `tabcompass network xgboost` to check publisher response headers without downloading a checkpoint. Check access rights and system requirements separately. See [access and licences](RESOURCE_ACCESS.md) and [device requirements](PLATFORM_SUPPORT.md).
 
-TabPFN 默认使用 3.5 标准版。可选 2、2.5、2.6、3、3.5、3.5-fast。所有版本均须自行取得授权文件。使用 --dry-run 查看所需文件名、发布页和预计大小，再通过 --weights 导入。TabBench 将准备依赖并验证预测，首次安装需要联网。
+TabPFN 默认使用 3.5 标准版。可选 2、2.5、2.6、3、3.5、3.5-fast。所有版本均须自行取得授权文件。使用 --dry-run 查看所需文件名、发布页和预计大小，再通过 --weights 导入。TabCompass 将准备依赖并验证预测，首次安装需要联网。
 
 TabPFN defaults to 3.5. All versions require authorized local files. Use --dry-run to see the filenames, publisher pages and estimated sizes. Import with --weights to prepare dependencies and verify predictions. First setup may need internet access.
 
 ```sh
-tabbench install tabpfn --task regression --dry-run
-tabbench install tabpfn --version 2.6 --task regression --weights "/path/to/tabpfn-v2.6-regressor-v2.6_default.ckpt"
-tabbench install tabpfn --version 3.5 --weights "/path/to/tabpfn-v3.5-20260909.safetensors"
+tabcompass install tabpfn --task regression --dry-run
+tabcompass install tabpfn --version 2.6 --task regression --weights "/path/to/tabpfn-v2.6-regressor-v2.6_default.ckpt"
+tabcompass install tabpfn --version 3.5 --weights "/path/to/tabpfn-v3.5-20260909.safetensors"
 ```
 
 TabPFN 3.5、3.5 Fast 和 TabDPT 的分类与回归共用各自的一个文件。用 `--weights` 指定对应版本的单个官方文件即可同时准备两项任务。TabICL 和较早的 TabPFN 版本分别使用两个文件，导入单个文件时请指定 `--task`。
 
 TabPFN 3.5, 3.5 Fast and TabDPT each use one file for both tasks. Pass the matching official file to `--weights` to prepare both. TabICL and earlier TabPFN releases use separate files. Specify `--task` when importing just one of those files.
 
-R 与 Python 使用同一存储目录时可以复用相同的模型。在独立 R 项目中也可调用 `tabbenchR::prepare_model("lightgbm", device = "cpu")`。
+R 与 Python 使用同一存储目录时可以复用相同的模型。在独立 R 项目中也可调用 `tabcompass::prepare_model("lightgbm", device = "cpu")`。
 
-R and Python can use the same models in the same storage location. In a standalone R project, you may also run `tabbenchR::prepare_model("lightgbm", device = "cpu")`.
+R and Python can use the same models in the same storage location. In a standalone R project, you may also run `tabcompass::prepare_model("lightgbm", device = "cpu")`.
 
 命令行列出 43 个可用于 TabCUQ 的回归选项，另有 2 个仅支持分类。TabPFN 提供 v2、2.5、2.6、3、3.5 和 3.5 Fast。其他系列默认展示目录中的新版，Kumo 有多种规模。区间估计默认给每个模型与样本量组合 120 秒，部分大型模型仍可能超时。建议先试一个模型和一种样本量，必要时延长每个组合的时限。EBM 在推断时使用加性模型，外层抽样 2 次，最多 300 轮。常规预测仍使用原参数。
 
@@ -158,27 +191,27 @@ The browser also defaults to both supported tasks. Ready tasks are reused and a 
 
 ### macOS 上的 TabICL 和 TabDPT / TabICL and TabDPT on macOS
 
-这两个模型共用一个本机 Python 环境。首次安装时，TabBench 会核对该环境的 Python 版本、处理器架构和实际依赖目录。已有环境可以运行时会直接复用。若更新 Python 后旧解释器已失效，TabBench 会保留旧目录，在同一缓存中创建一个可复用的替代环境。已通过校验的模型权重可以继续使用。
+这两个模型共用一个本机 Python 环境。首次安装时，TabCompass 会核对该环境的 Python 版本、处理器架构和实际依赖目录。已有环境可以运行时会直接复用。若更新 Python 后旧解释器已失效，TabCompass 会保留旧目录，在同一缓存中创建一个可复用的替代环境。已通过校验的模型权重可以继续使用。
 
 如果旧版显示 “Shared dependencies require a managed virtual environment”，请关闭旧工作台，从更新后的文件夹启动，在模型库重试安装。命令行用户请先在启动工作台所用的环境中更新本地 wheel，再运行以下命令。无需手动创建共享目录或删除缓存。
 
-TabICL and TabDPT share a local Python environment. TabBench checks the interpreter, architecture and library directory before setup. It reuses compatible installations. If a Python upgrade broke the old interpreter, TabBench preserves the old directory and creates one replacement in the same cache. Verified checkpoints are reused.
+TabICL and TabDPT share a local Python environment. TabCompass checks the interpreter, architecture and library directory before setup. It reuses compatible installations. If a Python upgrade broke the old interpreter, TabCompass preserves the old directory and creates one replacement in the same cache. Verified checkpoints are reused.
 
 If an earlier build reports “Shared dependencies require a managed virtual environment”, close the old workbench, start the updated copy and retry in the model library. For a CLI installation, run these commands from the directory containing the new wheel with the workbench environment activated. Keep the existing cache.
 
 ```sh
-python -m pip install --no-deps --force-reinstall ./tabbench_local-1.0.0-py3-none-any.whl
-tabbench doctor
-tabbench install tabicl tabdpt
+python -m pip install --no-deps --force-reinstall ./tabcompass-1.0.0-py3-none-any.whl
+tabcompass doctor
+tabcompass install tabicl tabdpt
 ```
 
 ## 6. 管理本机存储 / Manage local storage
 
 ```sh
-tabbench storage
-tabbench remove tabicl --dry-run
-tabbench remove tabicl
-tabbench remove tabpfn --version 2.6 --dry-run
+tabcompass storage
+tabcompass remove tabicl --dry-run
+tabcompass remove tabicl
+tabcompass remove tabpfn --version 2.6 --dry-run
 ```
 
 `storage` 显示模型目录、占用、共享依赖以及每项单独移除预计释放的空间。也可打开「资源库 → 模型库 → 管理与删除本机模型」。移除模型包括同一版本本机已安装的分类与回归文件，保留原始上传、自定义权重、实验历史及其他模型依赖。命令会询问是否确认。仅在已核对范围的脚本中使用 `--yes`。需要清理运行环境时，按 `storage` 列出的完整 ID 预览。`runtime-cpu` 和 `runtime-cuda` 可能影响多个模型，模型权重另外保留。请先完成当前任务。
@@ -195,13 +228,13 @@ Windows 首次启动时优先使用可写、至少有 20 GiB 空闲的内置 NTF
 
 Windows first looks for a writable internal NTFS data drive with at least 20 GiB free. It prefers D, then the qualifying non-system volume with the most free space. If no suitable drive can be detected, the user cache is used. macOS and Linux retain their user directory defaults. See Library → Models → Manage local models for the download folder and previous locations.
 
-如需指定其他位置，使用本人专用的绝对路径并重新启动 TabBench。下方示例适用于 Windows PowerShell。在 macOS 或 Linux 上可改用 `"$HOME/TabBench"`。
+如需指定其他位置，使用本人专用的绝对路径并重新启动 TabCompass。下方示例适用于 Windows PowerShell。在 macOS 或 Linux 上可改用 `"$HOME/TabCompass"`。
 
-To choose your own location, use an absolute, private directory and restart TabBench. The example uses Windows PowerShell. On macOS or Linux use `"$HOME/TabBench"` instead.
+To choose your own location, use an absolute, private directory and restart TabCompass. The example uses Windows PowerShell. On macOS or Linux use `"$HOME/TabCompass"` instead.
 
 ```powershell
-tabbench storage --set-home "D:\MyTabBench"
-tabbench storage
+tabcompass storage --set-home "D:\MyTabCompass"
+tabcompass storage
 ```
 
 该设置用于新模型、依赖、启动器创建的环境和下载临时文件。已验证的旧模型可继续使用。已有环境、权重、实验历史和手动创建的 .venv 不会移动。直接使用 pip 安装的包仍进入所选 Python 环境。环境变量 `TABBENCH_HOME` 可指定单次运行的独立根目录，`TABBENCHR_CACHE_DIR` 可单独覆盖模型目录。显式设置时不会自动搜索其他模型目录。`TABBENCH_LAUNCH_HOME` 可单独指定启动器目录。

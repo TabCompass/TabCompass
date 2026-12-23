@@ -10,7 +10,7 @@ about: Reproduce a problem using example data / 用示例数据复现问题
 **System and entry point / 系统和启动方式**
 
 - OS, CPU or GPU, Python and R versions
-- TabBench version or commit, Python or R, launcher or CLI
+- TabCompass version or commit, Python or R, launcher or CLI
 - Dataset name, task, model, split and seed
 
 **Redacted error / 脱敏后的错误信息**

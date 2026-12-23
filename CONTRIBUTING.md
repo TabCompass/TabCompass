@@ -1,4 +1,4 @@
-# Working on TabBench
+# Working on TabCompass
 
 Contributions are limited to the authorized evaluation group. Use an individual account and a topic branch. Describe the issue, tests and any differences across platforms. Keep rights confirmations and contact details outside the repository. Do not submit other people's code, data or weights without permission.
 
@@ -14,7 +14,7 @@ python TabBench-demo/lightweight/build_release.py --starter-only --draft --out d
 python tools/check_starter.py dist
 ```
 
-Use a fresh output directory. The check expects one `TabBench-*-Start.zip` there. Run it only on your own trusted build. It checks six launchers, unpacks the wheel in a temporary folder, installs the R package in a temporary library, and runs both scripts in [examples](examples). The examples compare CPU models on Iris and score a predictive distribution on Auto MPG. They need no optional weights.
+Use a fresh output directory. The check expects one `TabCompass-*-Start.zip` there. Run it only on your own trusted build. It checks six launchers, unpacks the wheel in a temporary folder, installs the R package in a temporary library, and runs both scripts in [examples](examples). The examples compare CPU models on Iris and score a predictive distribution on Auto MPG. They need no optional weights.
 
 The R archive in the extracted starter's `packages/` directory contains the matching wheel. See [R setup](tabbenchR/README.md). The Git checkout omits generated wheels and installers. Drafts are for local verification only. The build leaves the version ledger unchanged.
 

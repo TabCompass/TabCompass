@@ -7,8 +7,8 @@ from scipy.optimize import linprog
 from scipy.sparse import csr_matrix, eye, hstack, kron, vstack
 from sklearn.metrics import log_loss
 
-from tabbench._stack_math import MIN_WEIGHT, combine, fit_weights
-from tabbench.distribution import LEVELS, quantile_scores
+from tabcompass._stack_math import MIN_WEIGHT, combine, fit_weights
+from tabcompass.distribution import LEVELS, quantile_scores
 
 
 def _direct_quantile_lp(y, x):

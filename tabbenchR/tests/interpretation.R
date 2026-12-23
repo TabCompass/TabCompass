@@ -1,9 +1,9 @@
-library(tabbenchR)
+library(tabcompass)
 
 if (nzchar(Sys.getenv("TABBENCH_WORKBENCH_PYTHON"))) {
   path <- tempfile(fileext = ".csv")
   write.csv(data.frame(id = 100L + 1:32, x = 1:32, y = 2 * (1:32)), path, row.names = FALSE)
-  data <- read_tabbench_table(path)
+  data <- read_tabcompass_table(path)
   unlink(path)
   check <- inspect_data(data)
   shift <- compare_data(data[1:16, ], data[17:32, ], "x")

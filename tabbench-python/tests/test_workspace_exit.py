@@ -4,8 +4,8 @@ from threading import Event
 import unittest
 from unittest.mock import Mock, patch
 
-from tabbench._session import Activity, desktop_prompt
-from tabbench.web import create_app
+from tabcompass._session import Activity, desktop_prompt
+from tabcompass.web import create_app
 
 
 class WorkspaceExitTests(unittest.TestCase):
@@ -16,7 +16,7 @@ class WorkspaceExitTests(unittest.TestCase):
         self.page = self.activity.page_action
 
     def test_reload_and_other_pages_prevent_shutdown(self):
-        with patch("tabbench._session.time.monotonic", return_value=100) as now:
+        with patch("tabcompass._session.time.monotonic", return_value=100) as now:
             self.activity.last = 100
             self.page("one", "open")
             self.page("two", "open")
@@ -38,7 +38,7 @@ class WorkspaceExitTests(unittest.TestCase):
         stop = self.activity.page_stop("one")
         self.page("one", "leave")
         self.jobs.working = True
-        with patch("tabbench._session.time.monotonic", return_value=self.activity.last + 60):
+        with patch("tabcompass._session.time.monotonic", return_value=self.activity.last + 60):
             self.assertFalse(self.activity.expired(300))
             self.jobs.working = False
             with self.activity.task():
@@ -79,7 +79,7 @@ class WorkspaceExitTests(unittest.TestCase):
                     self.page("one", "leave", "zh")
                     self.assertFalse(self.activity.expired(300))
                     self.activity.ask.assert_not_called()
-                    with patch("tabbench._session.time.monotonic", return_value=self.activity.close_after + 1):
+                    with patch("tabcompass._session.time.monotonic", return_value=self.activity.close_after + 1):
                         self.assertFalse(self.activity.expired(300))
                         self.activity.dialog.join(timeout=2)
                         self.assertFalse(self.activity.dialog.is_alive())
@@ -89,8 +89,8 @@ class WorkspaceExitTests(unittest.TestCase):
                     self.assertEqual(self.jobs.cancel.call_count, 2 if choice == "stop" else 0)
 
     def test_macos_dialog_needs_explicit_stop(self):
-        with patch("tabbench._session.sys.platform", "darwin"), patch("tabbench._session.Path.is_file", return_value=True), \
-                patch("tabbench._session.subprocess.Popen") as launch:
+        with patch("tabcompass._session.sys.platform", "darwin"), patch("tabcompass._session.Path.is_file", return_value=True), \
+                patch("tabcompass._session.subprocess.Popen") as launch:
             process = launch.return_value.__enter__.return_value
             process.poll.return_value = 0
             ask = desktop_prompt()
@@ -114,12 +114,12 @@ class WorkspaceExitTests(unittest.TestCase):
                 raise
             raise AssertionError("expected stop at progress callback")
 
-        with tempfile.TemporaryDirectory() as home, patch("tabbench.web.run_inference", work):
+        with tempfile.TemporaryDirectory() as home, patch("tabcompass.web.run_inference", work):
             app = create_app(history_dir=home)
             client = app.test_client()
-            activity = app.extensions["tabbench"]
+            activity = app.extensions["tabcompass"]
             activity.ask = Mock(return_value=True)
-            headers = {"X-TabBench": "1", "X-TabBench-Page": "e" * 32}
+            headers = {"X-TabCompass": "1", "X-TabCompass-Page": "e" * 32}
             client.post("/_workspace?action=open", headers=headers)
             response = client.post("/run/stream", headers=headers, data={"evaluation": "inference"}, buffered=False)
             self.assertEqual(response.status_code, 200)
@@ -128,7 +128,7 @@ class WorkspaceExitTests(unittest.TestCase):
             try:
                 self.assertFalse(activity.expired(300))
                 activity.ask.assert_not_called()
-                with patch("tabbench._session.time.monotonic", return_value=activity.close_after + 1):
+                with patch("tabcompass._session.time.monotonic", return_value=activity.close_after + 1):
                     self.assertFalse(activity.expired(300))
                     activity.dialog.join(timeout=2)
                 activity.ask.assert_called_once()
@@ -139,7 +139,7 @@ class WorkspaceExitTests(unittest.TestCase):
     def test_session_actions_require_local_headers_and_a_registered_page(self):
         with tempfile.TemporaryDirectory() as home:
             client = create_app(history_dir=home).test_client()
-            headers = {"X-TabBench": "1", "X-TabBench-Page": "b" * 32}
+            headers = {"X-TabCompass": "1", "X-TabCompass-Page": "b" * 32}
             self.assertEqual(client.post("/_workspace?action=open").status_code, 403)
             self.assertEqual(client.post("/_workspace?action=open",
                 headers={**headers, "Origin": "https://example.com"}).status_code, 403)

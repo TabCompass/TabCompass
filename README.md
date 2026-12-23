@@ -1,4 +1,4 @@
-# TabBench 1.0
+# TabCompass 1.0
 
 [简体中文](README.zh-CN.md) · [Python](tabbench-python/README.md) · [R](tabbenchR/README.md) · [Changes](tabbench-python/docs/CHANGELOG.md)
 
@@ -13,14 +13,14 @@
 
 With an internal starter ZIP, extract the entire folder and open `Start Windows.cmd`, `Start macOS.command` or `Start Linux.sh`. For Shiny, use the matching launcher inside `R/`. The first launch needs internet access to install dependencies.
 
-**From this repository** use standard 64-bit CPython 3.10–3.13 with pip and venv. Python 3.12 is recommended. Run the commands from the root of the checkout. The [`tabbench` project on PyPI](https://pypi.org/project/tabbench/) is a different project. Install this repository by path in a dedicated environment.
+**From this repository** use standard 64-bit CPython 3.10–3.13 with pip and venv. Python 3.12 is recommended. Run the commands from the root of the checkout. Install this repository by path in a dedicated environment.
 
 **Windows PowerShell**
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install .\tabbench-python
-.\.venv\Scripts\python.exe -m tabbench run
+.\.venv\Scripts\python.exe -m tabcompass run
 ```
 
 **macOS and Linux**
@@ -28,12 +28,36 @@ py -3.12 -m venv .venv
 ```sh
 python3.12 -m venv .venv
 .venv/bin/python -m pip install ./tabbench-python
-.venv/bin/python -m tabbench run
+.venv/bin/python -m tabcompass run
 ```
 
 **R 4.1 or later** also requires Python. The [build instructions](CONTRIBUTING.md#build-and-test-both-packages) generate the R archive with its matching engine. Follow the [R installation guide](tabbenchR/README.md) once you have the archive.
 
 Choose **Iris species**, keep `Species` as the target and click **Run comparison**. The default methods work on CPU with no model download. Inspect a test row and compare the predicted species with the observed one. A single split illustrates the workflow. Reserve separate data for a final estimate after model selection.
+
+## Command-line analysis
+
+Activate the Python environment used for installation. If you have a starter ZIP, follow the [terminal setup instructions](TabBench-demo/lightweight/INSTALL-CLI.md) first.
+
+```sh
+tabcompass help evaluate
+tabcompass datasets
+tabcompass evaluate iris --models linear tree knn
+tabcompass uq uci_9 --method split-conformal --rows 1,3,7
+tabcompass uq uci_9 --method tabcuq --context-size 100 --bootstrap 20 --rows 1,3,7
+tabcompass history --limit 5
+```
+
+Run `tabcompass inspect sales.csv` to check your column names. Replace the file name, target and excluded column in this example. Use evaluate for a single file or predict for separate training and test files. For classification, use `--task classification`.
+
+```sh
+tabcompass evaluate --file sales.csv --target price --task regression --ignore order_id --predictions --output results.json
+tabcompass predict --train train.csv --test test.csv --target price --task regression --output predictions.json
+```
+
+Use `--json` for machine-readable stdout or `--output` for a new file. Adding `--predictions` includes individual test results in the JSON. CLI runs do not automatically enter workbench history. The `history` command is read-only.
+
+The Python import, R package and command are all named `tabcompass`. Existing storage settings, model paths and history remain in use. Keep any previously configured storage environment variables. Installing this package leaves other installations intact. Use local installation paths for this internal trial.
 
 ## Explore further
 
@@ -42,6 +66,6 @@ Choose **Iris species**, keep `Species` as the target and click **Run comparison
 | Compare classification or regression models | [Python example](examples/quickstart.py) · [R example](examples/quickstart.R) · [Stacking](tabbench-python/docs/stacking.md) |
 | Predict new rows | [Workbench guide](tabbench-python/docs/workbench.md) · [Import a model](tabbench-python/docs/custom-models.md) |
 | Quantify uncertainty | TabCUQ estimates a confidence interval for the conditional mean. Split conformal gives a prediction interval for a new outcome. |
-| Check availability | [Model access and downloads](tabbench-python/docs/RESOURCE_ACCESS.md) · [Supported platforms](tabbench-python/src/tabbench/data/PLATFORM_SUPPORT.md) |
+| Check availability | [Model access and downloads](tabbench-python/docs/RESOURCE_ACCESS.md) · [Supported platforms](tabbench-python/src/tabcompass/data/PLATFORM_SUPPORT.md) |
 
 The catalog lists 42 model entries including 19 foundation model versions, 10 bundled datasets and 63 external datasets. Optional model weights and external datasets are acquired separately under their own terms. See [third-party materials](THIRD_PARTY.md), [reporting guidance](SECURITY.md) and the [release checklist](docs/release-checklist.md).

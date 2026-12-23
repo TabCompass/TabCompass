@@ -12,8 +12,8 @@ from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import PolynomialFeatures, StandardScaler
 
-from tabbench import run_benchmark, tab_dataset
-from tabbench.custom_mlp import export_custom_mlp, import_custom_mlp, predict_custom_mlp
+from tabcompass import run_benchmark, tab_dataset
+from tabcompass.custom_mlp import export_custom_mlp, import_custom_mlp, predict_custom_mlp
 
 
 class PortableModelTest(unittest.TestCase):

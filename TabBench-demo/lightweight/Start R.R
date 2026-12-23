@@ -2,7 +2,7 @@
 # 在解压后的文件夹中用 R 4.1 或更高版本运行此文件。
 local({
   if (getRversion() < "4.1") stop("Please use R 4.1 or later.")
-  file <- "tabbenchR_1.0.0.tar.gz"
+  file <- "tabcompass_1.0.0.tar.gz"
   if (!file.exists(file)) {
     script <- grep("^--file=", commandArgs(), value = TRUE)
     if (length(script)) {
@@ -15,7 +15,7 @@ local({
   if (!file.exists(file)) stop("Open the extracted folder and run source('Start R.R') there.")
   # Direct Rscript/source calls use the same lock and recovery path as the shortcuts.
   if (!identical(Sys.getenv("TABBENCH_R_MANAGED"), "1")) {
-    launcher <- file.path(dirname(file), "start_tabbench.py")
+    launcher <- file.path(dirname(file), "start_tabcompass.py")
     # An R session already knows exactly which R to use, even outside PATH.
     start <- function() {
       win <- .Platform$OS.type == "windows"
@@ -38,7 +38,7 @@ local({
       system2(paths[[1L]], c(if (names(paths)[1L] == "py") "-3", "-I", shQuote(launcher), args))
     }
     status <- start()
-    if (status != 0L) stop("The local TabBench launcher could not finish. See the message above.")
+    if (status != 0L) stop("The local TabCompass launcher could not finish. See the message above.")
   } else {
   cache <- Sys.getenv("TABBENCH_LAUNCH_HOME")
   home <- Sys.getenv("TABBENCH_HOME")
@@ -47,12 +47,12 @@ local({
       file.path(Sys.getenv("LOCALAPPDATA"), "TabBench", "storage-home.txt")
     } else file.path(Sys.getenv("XDG_CONFIG_HOME", path.expand("~/.config")), "tabbench", "storage-home.txt")
     if (.Platform$OS.type == "windows" && !file.exists(path) && !nzchar(Sys.getenv("TABBENCH_WORKBENCH_PYTHON"))) {
-      bootstrap <- file.path(dirname(file), "start_tabbench.py")
+      bootstrap <- file.path(dirname(file), "start_tabcompass.py")
       py <- Sys.which(c("py", "python"))
       py <- py[nzchar(py)]
       if (file.exists(bootstrap) && length(py)) {
         rc <- system2(py[[1L]], c(if (names(py)[1L] == "py") "-3", "-I", shQuote(bootstrap), "--init-storage"))
-        if (rc != 0L) stop("Run the TabBench starter or set TABBENCH_HOME to a private directory.")
+        if (rc != 0L) stop("Run the TabCompass starter or set TABBENCH_HOME to a private directory.")
       }
     }
     if (file.exists(path)) home <- readLines(path, n = 1L, warn = FALSE, encoding = "UTF-8")[[1L]]
@@ -63,12 +63,12 @@ local({
                    paste0("R-", R.version$major, ".", strsplit(R.version$minor, ".", fixed=TRUE)[[1L]][1L]),
                    R.version$platform)
   dir.create(lib, recursive = TRUE, showWarnings = FALSE, mode = "0700")
-  if (!dir.exists(lib) || file.access(lib, 2L) != 0L) stop("TabBench cannot write its private R library.")
+  if (!dir.exists(lib) || file.access(lib, 2L) != 0L) stop("TabCompass cannot write its private R library.")
   lib <- normalizePath(lib, winslash = "/")
   # Also isolate R CMD INSTALL and child R sessions. .Library contains R itself.
   Sys.setenv(R_LIBS = lib, R_LIBS_USER = lib, R_LIBS_SITE = lib)
   .libPaths(lib, include.site = FALSE)
-  if (!identical(.libPaths()[[1L]], lib)) stop("Cannot activate the private TabBench R library.")
+  if (!identical(.libPaths()[[1L]], lib)) stop("Cannot activate the private TabCompass R library.")
   prepare <- function() {
     packages <- c("jsonlite", "processx", "shiny")
     # A private runtime already ships with matching Shiny dependencies.
@@ -90,7 +90,7 @@ local({
       setdiff(deps, c(rownames(owned), rownames(base)[base[, "Priority"] %in% c("base", "recommended")]))
     }
     if (length(missing) || length(external())) {
-      message("Preparing TabBench's private R packages… / 正在准备 TabBench 专用 R 依赖")
+      message("Preparing TabCompass's private R packages… / 正在准备 TabCompass 专用 R 依赖")
       options(timeout = max(300, getOption("timeout")))
       mirror <- "https://cloud.r-project.org"
       type <- .Platform$pkgType
@@ -103,33 +103,33 @@ local({
         !all(vapply(packages, requireNamespace, logical(1), quietly = TRUE, lib.loc = location)) ||
         packageVersion("shiny", lib.loc = location) < "1.8")
       stop("Cannot prepare private R packages. Check CRAN access and R version. On Linux check the build tools and system libraries. Library: ", lib)
-    target <- file.path(lib, "tabbenchR")
-    previous <- file.path(lib, ".tabbench-previous")
-    pending <- file.path(lib, ".tabbench-pending")
+    target <- file.path(lib, "tabcompass")
+    previous <- file.path(lib, ".tabcompass-previous")
+    pending <- file.path(lib, ".tabcompass-pending")
     if (dir.exists(pending)) {
       if (dir.exists(target) && !file.rename(target, tempfile(".interrupted-", tmpdir = lib)))
         stop("Cannot restore the interrupted R upgrade. Close existing R sessions first.")
       if (!file.rename(pending, target)) stop("Cannot restore the interrupted R installation.")
     }
-    marker <- file.path(target, ".tabbench-archive")
+    marker <- file.path(target, ".tabcompass-archive")
     digest <- unname(tools::md5sum(file))
     if (file.exists(marker) && identical(readLines(marker, warn = FALSE), digest) &&
-        as.character(packageVersion("tabbenchR", lib.loc = lib)) == "1.0.0") return(invisible(NULL))
-    if ("tabbenchR" %in% loadedNamespaces()) stop("Restart R before updating TabBench.")
-    if (dir.exists(target) && packageVersion("tabbenchR", lib.loc = lib) > "1.0.0")
+        as.character(packageVersion("tabcompass", lib.loc = lib)) == "1.0.0") return(invisible(NULL))
+    if ("tabcompass" %in% loadedNamespaces()) stop("Restart R before updating TabCompass.")
+    if (dir.exists(target) && packageVersion("tabcompass", lib.loc = lib) > "1.0.0")
       stop("A newer R package is installed. Use the newer launcher.")
-    stage <- tempfile(".tabbench-stage-", tmpdir = lib)
+    stage <- tempfile(".tabcompass-stage-", tmpdir = lib)
     if (!dir.create(stage)) stop("Cannot create the R staging directory.")
     on.exit(unlink(stage, recursive = TRUE), add = TRUE)
     install.packages(file, lib = stage, repos = NULL, type = "source")
-    dest <- file.path(stage, "tabbenchR")
+    dest <- file.path(stage, "tabcompass")
     if (!file.exists(file.path(dest, "DESCRIPTION")) ||
-        as.character(packageVersion("tabbenchR", lib.loc = stage)) != "1.0.0")
+        as.character(packageVersion("tabcompass", lib.loc = stage)) != "1.0.0")
       stop("R staging failed. The current installation is unchanged.")
-    writeLines(digest, file.path(dest, ".tabbench-archive"))
+    writeLines(digest, file.path(dest, ".tabcompass-archive"))
     if (dir.exists(previous)) {
       if (isTRUE(nzchar(Sys.readlink(previous), keepNA = TRUE)) || !file.exists(file.path(previous, "DESCRIPTION")) ||
-          read.dcf(file.path(previous, "DESCRIPTION"), fields = "Package")[1L] != "tabbenchR")
+          read.dcf(file.path(previous, "DESCRIPTION"), fields = "Package")[1L] != "tabcompass")
         stop("Unexpected backup directory. No files replaced.")
       unlink(previous, recursive = TRUE)
       if (dir.exists(previous)) stop("Cannot rotate the previous R application.")
@@ -146,24 +146,24 @@ local({
       }
     }, add = TRUE, after = FALSE)
     if (!file.rename(dest, target)) stop("Could not activate the staged R application.")
-    if (!requireNamespace("tabbenchR", lib.loc = lib, quietly = TRUE) ||
-        as.character(getNamespaceVersion("tabbenchR")) != "1.0.0")
+    if (!requireNamespace("tabcompass", lib.loc = lib, quietly = TRUE) ||
+        as.character(getNamespaceVersion("tabcompass")) != "1.0.0")
       stop("The R application could not load.")
-    verified <- get("engine_python", envir = asNamespace("tabbenchR"))()
+    verified <- get("engine_python", envir = asNamespace("tabcompass"))()
     if (normalizePath(verified) != normalizePath(Sys.getenv("TABBENCH_WORKBENCH_PYTHON")))
       stop("The selected R engine does not match the prepared Python environment.")
     if (dir.exists(pending) && !file.rename(pending, previous)) stop("R backup could not be retained.")
     success <- TRUE
   }
   if (!identical(Sys.getenv("TABBENCH_R_PREPARED"), "1")) prepare()
-  if (!requireNamespace("tabbenchR", quietly = TRUE) ||
-      as.character(getNamespaceVersion("tabbenchR")) != "1.0.0")
+  if (!requireNamespace("tabcompass", quietly = TRUE) ||
+      as.character(getNamespaceVersion("tabcompass")) != "1.0.0")
     stop("Restart R in a clean session and run this script again.")
   if (!identical(Sys.getenv("TABBENCH_SETUP_ONLY"), "1")) {
     args <- commandArgs(trailingOnly = TRUE)
     idx <- match("--idle-timeout", args)
     timeout <- if (is.na(idx)) 300L else as.integer(args[idx + 1L])
-    tabbenchR::run_app(launch.browser = !("--no-browser" %in% args), idle_timeout = timeout)
+    tabcompass::run_app(launch.browser = !("--no-browser" %in% args), idle_timeout = timeout)
   }
   }
 })

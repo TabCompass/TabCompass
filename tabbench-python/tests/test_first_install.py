@@ -7,13 +7,13 @@ import unittest
 from importlib.resources import files
 from unittest.mock import patch
 
-from tabbench import model_library, run_benchmark
-from tabbench.catalog_adapters import OPTIONAL, PACKAGES, catalog_status, prepare_catalog_model
+from tabcompass import model_library, run_benchmark
+from tabcompass.catalog_adapters import OPTIONAL, PACKAGES, catalog_status, prepare_catalog_model
 
 
 class FirstInstallTest(unittest.TestCase):
     def test_evaluation_defaults_match_the_workbench(self):
-        app = files("tabbench").joinpath("assets/app.js").read_text(encoding="utf-8")
+        app = files("tabcompass").joinpath("assets/app.js").read_text(encoding="utf-8")
         selected = json.loads(re.search(r"const defaultModels = (\[.*?\]);", app)[1])
         self.assertEqual(selected, ["linear", "tree", "knn"])
         self.assertEqual(tuple(selected), inspect.signature(run_benchmark).parameters["models"].default)
@@ -38,7 +38,7 @@ class FirstInstallTest(unittest.TestCase):
                             self.assertIn("/tree/", status["publisher_page"])
                             continue
                         self.assertRegex(resource["url"], r"^https://huggingface.co/.+/resolve/[0-9a-f]{40}/")
-            with patch("tabbench.catalog_adapters._invoke") as install:
+            with patch("tabcompass.catalog_adapters._invoke") as install:
                 with self.assertRaisesRegex(ValueError, "CUDA"):
                     prepare_catalog_model("firepfn", "classification", "cpu")
                 with self.assertRaisesRegex(ValueError, "Unsupported task"):

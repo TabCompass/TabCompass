@@ -1,21 +1,21 @@
-# TabBench 1.0.0 · 快速开始 / Quick start
+# TabCompass 1.0.0 · 快速开始 / Quick start
 
 **内部试用 · Internal evaluation only**  请先阅读 LICENSE 和 authorizations.md。Review LICENSE and authorizations.md before use.
 
 ## 中文
 
-解压整个文件夹，选择下列一个入口即可。启动器会查找已有的 64 位 [Python](https://www.python.org/downloads/) 3.10–3.13（含 venv、ensurepip）。找不到可用版本时，可按 Y 下载 TabBench 专用 Python 3.12。首次准备依赖需要联网，预训练模型按需另行下载。
+解压整个文件夹，选择下列一个入口即可。启动器会查找已有的 64 位 [Python](https://www.python.org/downloads/) 3.10–3.13（含 venv、ensurepip）。找不到可用版本时，可按 Y 下载 TabCompass 专用 Python 3.12。首次准备依赖需要联网，预训练模型按需另行下载。
 
 | 使用方式 | 操作 |
 | --- | --- |
 | Windows | 双击 `Start Windows.cmd`。若出现系统提示，请先确认文件来自可信来源。 |
 | macOS | 访达中双击 `Start macOS.command`。如果 macOS 拦截了来自网络的文件，请核实来源并参阅 [Apple 指引](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac)。 |
 | Linux | 选择在终端中运行 `Start Linux.sh`。若文件管理器只打开文本，在解压后的目录运行 `sh "Start Linux.sh"`。 |
-| R / RStudio | 打开 `R` 子目录，运行对应系统的启动文件。优先使用已有的 [R](https://cran.r-project.org/) 4.1 或更高版本。若未找到，输入 S 选择本机 Rscript，或输入 D 安装 TabBench 专用 R 和 Shiny（约数百 MB）。按回车取消。 |
+| R / RStudio | 打开 `R` 子目录，运行对应系统的启动文件。优先使用已有的 [R](https://cran.r-project.org/) 4.1 或更高版本。若未找到，输入 S 选择本机 Rscript，或输入 D 安装 TabCompass 专用 R 和 Shiny（约数百 MB）。按回车取消。 |
 
 同版本复测请解压到新目录，导出未保存的结果并退出旧工作台。若访达提示无法验证开发者，请先核实来源并阅读 Apple 指引。仅在确认可信后，才可在解压目录打开终端，运行 `/bin/sh "./Start macOS.command"`（Python）或 `/bin/sh "./R/Start macOS.command"`（R）。请保留系统安全设置。如果系统报告恶意软件或文件已损坏，请停止运行。
 
-两个入口共用 TabBench 专用 Python 虚拟环境。R 依赖按版本和平台单独存放，不写入个人包库。Linux 使用已有 R 时可能需要系统编译工具。请保留完整的解压目录。手动安装或指定解释器请参阅 [INSTALL-CLI.md](INSTALL-CLI.md)。
+两个入口共用 TabCompass 专用 Python 虚拟环境。R 依赖按版本和平台单独存放，不写入个人包库。Linux 使用已有 R 时可能需要系统编译工具。请保留完整的解压目录。手动安装或指定解释器请参阅 [INSTALL-CLI.md](INSTALL-CLI.md)。
 
 **追加模型**　评估完成后点击「添加模型」，保留已有选择并加入新模型。返回评估页，确认显示的复用数量。需要重新评估全部模型时取消勾选。再次打开软件后，从「历史实验」恢复设置，上传的数据需重新选择原文件。对相同数据、划分和模型设置，系统复用已保存的预测，更新排名和组合权重。首次开启堆叠可能需要补算折外预测。旧记录如只保存了单个模型的最终结果，可选择「仅比较单个模型」。历史记录中的实验保持不变。
 
@@ -35,16 +35,16 @@ TabCUQ 与预测评估共用资源库。可用于区间估计的回归模型标�
 
 ## English
 
-Extract the whole folder. TabBench checks for standard 64-bit [Python](https://www.python.org/downloads/) 3.10–3.13 with venv and ensurepip. If none is usable, press Y to install private Python 3.12. Initial setup needs internet access. Pretrained weights are optional.
+Extract the whole folder. TabCompass checks for standard 64-bit [Python](https://www.python.org/downloads/) 3.10–3.13 with venv and ensurepip. If none is usable, press Y to install private Python 3.12. Initial setup needs internet access. Pretrained weights are optional.
 
 - **Windows** — Open `Start Windows.cmd`.
 - **macOS** — Double-click `Start macOS.command` in Finder. If blocked, verify the source and review [Apple’s guidance](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac). For a retest, extract into a new folder, export unsaved results and quit the previous workbench. If Finder cannot verify the developer, verify the source and review Apple’s guidance. Only for a trusted copy, open Terminal in the extracted folder and run `/bin/sh "./Start macOS.command"` (Python) or `/bin/sh "./R/Start macOS.command"` (R). Keep system protections enabled. Stop if macOS reports malware or damage.
 - **Linux** — Choose Run in Terminal for `Start Linux.sh`. If your file manager opens it as text, use `sh "Start Linux.sh"` in the extracted folder.
-- **R or RStudio** — Open the corresponding launcher inside the `R` folder. TabBench looks for [R](https://cran.r-project.org/) 4.1 or newer. If needed, enter S to select an existing Rscript, D to install private R and Shiny (several hundred MB), or press Enter to cancel.
+- **R or RStudio** — Open the corresponding launcher inside the `R` folder. TabCompass looks for [R](https://cran.r-project.org/) 4.1 or newer. If needed, enter S to select an existing Rscript, D to install private R and Shiny (several hundred MB), or press Enter to cancel.
 
-Both launchers share a private Python virtual environment. R packages go into a TabBench library for the selected R version and platform. Linux builds may need system development tools. Keep the folder intact. See [INSTALL-CLI.md](INSTALL-CLI.md) for manual setup or custom interpreter paths.
+Both launchers share a private Python virtual environment. R packages go into a TabCompass library for the selected R version and platform. Linux builds may need system development tools. Keep the folder intact. See [INSTALL-CLI.md](INSTALL-CLI.md) for manual setup or custom interpreter paths.
 
-**Add another model** — Choose Add models in the results. Keep the original selection and add the new model. Check the reuse count before running, or uncheck the option for a fresh run. After restarting, restore the settings from Experiment history and reselect the original file for uploaded data. For compatible data, splits and model settings, TabBench reuses saved predictions and updates rankings and combination weights. Enabling stacking may require computing missing out-of-fold predictions. For older results with only final predictions, choose Compare individual models only. The original experiment stays in history.
+**Add another model** — Choose Add models in the results. Keep the original selection and add the new model. Check the reuse count before running, or uncheck the option for a fresh run. After restarting, restore the settings from Experiment history and reselect the original file for uploaded data. For compatible data, splits and model settings, TabCompass reuses saved predictions and updates rankings and combination weights. Enabling stacking may require computing missing out-of-fold predictions. For older results with only final predictions, choose Compare individual models only. The original experiment stays in history.
 
 Keep the terminal open. Starting again restarts an idle workbench. Wait for training, downloads and file writes to finish. If an older version cannot report its status, export temporary predictions and select Exit before updating. Saved experiments and downloaded models are kept.
 

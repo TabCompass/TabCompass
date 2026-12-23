@@ -9,11 +9,11 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from tabbench import run_split_conformal
-from tabbench._inference_worker import _conformal_bounds, _predict_intervals, _simulate_conformal
-from tabbench._tables import SOURCE_INDEX
-from tabbench.inference import _score_conformal, prepare_conformal
-from tabbench.web import create_app
+from tabcompass import run_split_conformal
+from tabcompass._inference_worker import _conformal_bounds, _predict_intervals, _simulate_conformal
+from tabcompass._tables import SOURCE_INDEX
+from tabcompass.inference import _score_conformal, prepare_conformal
+from tabcompass.web import create_app
 
 
 def table(n):
@@ -178,7 +178,7 @@ class ConformalWeb(unittest.TestCase):
         self.client = create_app("R", history_dir=temp.name).test_client()
 
     def post(self, path, **data):
-        return self.client.post(path, data=data, headers={"X-TabBench":"1"})
+        return self.client.post(path, data=data, headers={"X-TabCompass":"1"})
 
     def test_upload_queue_and_export(self):
         raw = "x,note,y\n" + "".join(f"{i},DO_NOT_PERSIST,{i*i if i else ''}\n" for i in range(40))

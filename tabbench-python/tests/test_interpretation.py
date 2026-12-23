@@ -5,8 +5,8 @@ from importlib.util import find_spec
 import numpy as np
 import pandas as pd
 
-from tabbench.interpretation import interpret_model
-from tabbench.prediction import make_recipe, predict_new_data
+from tabcompass.interpretation import interpret_model
+from tabcompass.prediction import make_recipe, predict_new_data
 
 
 def evaluated(task="regression"):

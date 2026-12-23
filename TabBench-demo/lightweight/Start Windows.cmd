@@ -5,7 +5,7 @@ if "%~1"=="" set "interactive=1"
 if "%~1"=="--r" if "%~2"=="" set "interactive=1"
 if defined TABBENCH_SETUP_ONLY set "interactive="
 pushd "%~dp0" || exit /b 1
-if exist "packages\start_tabbench.py" cd packages
+if exist "packages\start_tabcompass.py" cd packages
 set "python="
 set "check=import sys,sysconfig,venv,ensurepip,ssl;sys.exit(sys.implementation.name!='cpython' or sys.maxsize<2**32 or not (3,10)<=sys.version_info[:2]<=(3,13) or bool(sysconfig.get_config_var('Py_GIL_DISABLED')))"
 set "private=%LOCALAPPDATA%\TabBench"
@@ -33,7 +33,7 @@ set "PYTHON_MANAGER_AUTOMATIC_INSTALL=false"
 for %%V in (3.12 3.11 3.13 3.10) do (
     py -%%V -I -B -c "%check%" >nul 2>&1
     if not errorlevel 1 (
-        py -%%V -I -B "start_tabbench.py" %*
+        py -%%V -I -B "start_tabcompass.py" %*
         goto finish
     )
 )
@@ -69,12 +69,12 @@ if "%TABBENCH_INSTALL_MISSING%"=="1" goto download
 if "%TABBENCH_INSTALL_MISSING%"=="0" goto missing
 if not defined interactive goto missing
 echo Compatible Python with venv was not found.
-choice /c YN /n /m "Install private Python 3.12 for TabBench from Astral/GitHub (~22 MB)? [Y/N] "
+choice /c YN /n /m "Install private Python 3.12 for TabCompass from Astral/GitHub (~22 MB)? [Y/N] "
 if not "%errorlevel%"=="1" goto missing
 :download
 echo Downloading and verifying Python. No system installation is changed.
 "%ps%" -NoProfile -NonInteractive -Command ^
-  "$ErrorActionPreference='Stop'; $dest=$env:portable; if ($dest -notmatch '^[a-zA-Z]:\\' -or (Test-Path -LiteralPath $dest)) { throw 'Check the TabBench interpreter directory.' };" ^
+  "$ErrorActionPreference='Stop'; $dest=$env:portable; if ($dest -notmatch '^[a-zA-Z]:\\' -or (Test-Path -LiteralPath $dest)) { throw 'Check the TabCompass interpreter directory.' };" ^
   "$parent=Split-Path -Parent $dest; $stage=Join-Path $parent ([Guid]::NewGuid().ToString('N')); $null=[IO.Directory]::CreateDirectory($stage);" ^
   "try { $file=Join-Path $stage 'python.tar.gz'; $url='https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16+20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz';" ^
   "$curl=$env:SystemRoot+'\System32\curl.exe'; if (Test-Path -LiteralPath $curl) { & $curl --fail --proto '=https' --proto-redir '=https' --location --retry 2 --max-time 900 -o $file $url; if ($LASTEXITCODE) {throw 'Python download failed.'} } else { [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -TimeoutSec 900 -Uri $url -OutFile $file };" ^
@@ -86,7 +86,7 @@ echo Downloading and verifying Python. No system installation is changed.
 if errorlevel 1 goto missing
 set "python=%portable%\python.exe"
 :launch
-"%python%" -I -B "start_tabbench.py" %*
+"%python%" -I -B "start_tabcompass.py" %*
 :finish
 set "code=%errorlevel%"
 if not "%code%"=="0" if defined interactive pause

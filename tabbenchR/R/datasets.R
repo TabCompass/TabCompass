@@ -1,6 +1,6 @@
 #' Bundled examples are readable even when the local engine has not been installed.
 dataset_directory <- function() {
-  path <- system.file("extdata", "catalog.csv", package = "tabbenchR", mustWork = TRUE)
+  path <- system.file("extdata", "catalog.csv", package = "tabcompass", mustWork = TRUE)
   utils::read.csv(path, encoding = "UTF-8", stringsAsFactors = FALSE, na.strings = "")
 }
 
@@ -47,15 +47,15 @@ tab_dataset <- function(id, sample_rows = NULL, sample_seed = 42L) {
       row.names(data) <- as.character(out$source_rows + 1L)
       positions <- as.integer(out$source_rows)
       names(positions) <- row.names(data)
-      attr(data, "tabbench_source_rows") <- positions
+      attr(data, "tabcompass_source_rows") <- positions
     }
     return(data)
   }
-  path <- system.file("extdata", paste0(id, ".csv"), package = "tabbenchR", mustWork = TRUE)
+  path <- system.file("extdata", paste0(id, ".csv"), package = "tabcompass", mustWork = TRUE)
   utils::read.csv(path, check.names = FALSE, stringsAsFactors = FALSE, encoding = "UTF-8")
 }
 
 model_library <- function() {
-  path <- system.file("extdata", "model_library.json", package = "tabbenchR", mustWork = TRUE)
+  path <- system.file("extdata", "model_library.json", package = "tabcompass", mustWork = TRUE)
   jsonlite::fromJSON(path)
 }

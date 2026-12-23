@@ -30,6 +30,9 @@ def check(root=ROOT, public=False):
             issues.append(msg)
     desc, project = read(R / "DESCRIPTION"), read(PY / "pyproject.toml")
     require(f"Version: {v}" in desc.splitlines(), "R DESCRIPTION version mismatch")
+    # The checkout includes citation metadata. Standalone starter sources may omit it.
+    if (root / "CITATION.cff").is_file():
+        require(f'version: "{v}"' in read("CITATION.cff").splitlines(), "CITATION.cff version mismatch")
     for file in (R / "R/engine.R", R / "README.md", R / "LICENSE", PY / "README.md",
                  LIGHT / "start_tabcompass.py", LIGHT / "Start R.R", LIGHT / "INSTALL-CLI.md",
                  LIGHT / "START-HERE.md", LIGHT / "START-HERE.html", Path("TabBench-demo/README.md")):

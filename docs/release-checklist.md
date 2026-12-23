@@ -2,6 +2,13 @@
 
 当前版本为 1.0.0，限获准人员内部使用。以下步骤是团队建议的发布顺序，各平台可以独立使用。
 
+## 版本管理
+
+首个正式版本计划为 `1.0.0`，产品名称显示为 TabCompass 1.0。兼容性修复使用 `1.0.1`，新增兼容功能使用 `1.1.0`。Python、R 和引用信息使用相同的三段版本号。
+
+- [x] 保留旧 TabBench 的[原始记录](../TabBench-demo/lightweight/published.json)，为 TabCompass 建立[独立的发布记录](../TabBench-demo/lightweight/tabcompass-releases.json)。
+- [ ] 首次正式发布前保持新记录为空。内部验证使用 `--draft`。确认正式交付后按[构建说明](../tabbench-python/docs/release.md)使用 `--record-release` 登记版本及校验值，核对并提交记录。此命令不会上传文件或改变仓库可见性。
+
 ## 1. 私有 GitHub 仓库
 
 - [ ] 课题组确定组织名、联系邮箱和组织归属。代表学校或机构创建组织前先确认授权。个人账号可先托管私有仓库，待组织建好后再转移。

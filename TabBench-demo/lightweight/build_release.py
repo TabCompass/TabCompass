@@ -11,6 +11,7 @@ from io import BytesIO, StringIO
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -23,6 +24,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 from check_release import check, version
 VERSION = version(ROOT)
+# published.json is the original TabBench archive. Never reuse its version space.
+LEDGER = HERE / "tabcompass-releases.json"
 NAME = "TabCompass-" + VERSION
 WHEEL = f"tabcompass-{VERSION}-py3-none-any.whl"
 R_PACKAGE = f"tabcompass_{VERSION}.tar.gz"
@@ -69,7 +72,8 @@ def source_tree(stage):
     matches(R_ROOT / "tests", "*.R")
     include(R_ROOT / "inst", ["COPYRIGHTS"])
     include(R_ROOT / "inst/extdata", DATA_FILES | METADATA)
-    include(Path("TabBench-demo/lightweight"), LAUNCH + ("build_release.py", "check_release.py", "INSTALL-CLI.md", "published.json"))
+    include(Path("TabBench-demo/lightweight"), LAUNCH + (
+        "build_release.py", "check_release.py", "INSTALL-CLI.md", "published.json", LEDGER.name))
     include(Path("TabBench-demo"), ["README.md"])
     copy_checked(ROOT / "TabBench-demo/README.md", stage / "README.md")
     copy_checked(ROOT / R_ROOT / "LICENSE", stage / "LICENSE")
@@ -230,10 +234,23 @@ def build(stage, dist, starter, prebuilt, cli_only=False, starter_only=False):
 
 
 def check_next(ledger, version):
+    if ledger.resolve() == (HERE / "published.json").resolve():
+        raise ValueError("The legacy TabBench release ledger is read-only.")
     releases = json.loads(ledger.read_text("utf-8"))
-    numbers = lambda value: tuple(map(int, value.split(".")))
-    if any(numbers(version) <= numbers(previous) for previous in releases):
-        raise ValueError(f"Version {version} already released or superseded. Increase the patch version.")
+    if not isinstance(releases, dict) or any(
+        not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+        for digest in releases.values()
+    ):
+        raise ValueError("Invalid TabCompass release ledger. Check the recorded SHA-256 values.")
+
+    def numbers(value):
+        if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", value):
+            raise ValueError(f"Invalid release version {value!r}. Expected major.minor.patch.")
+        return tuple(map(int, value.split(".")))
+
+    current = numbers(version)
+    if any(current <= numbers(previous) for previous in releases):
+        raise ValueError(f"TabCompass {version} already released or superseded. Choose a newer version.")
     return releases
 
 
@@ -274,9 +291,8 @@ def main():
     args = parser.parse_args()
     if args.record_release and (args.draft or not args.starter_only or args.from_built):
         parser.error("--record-release requires --starter-only and a new build from source")
-    ledger = HERE / "published.json"
     if not args.draft:
-        check_next(ledger, VERSION)
+        check_next(LEDGER, VERSION)
     with TemporaryDirectory(prefix="tabcompass-build-") as folder:
         temp = Path(folder)
         (temp / "out").mkdir()
@@ -287,7 +303,7 @@ def main():
                     and (not args.starter_only or artifact.name == NAME + "-Start.zip")):
                 destination = args.out / ("TabCompass " + VERSION.removesuffix(".0") + ".zip" if args.record_release else artifact.name)
                 if args.record_release:
-                    record(ledger, VERSION, artifact, destination)
+                    record(LEDGER, VERSION, artifact, destination)
                 else:
                     with destination.open("xb") as output:
                         output.write(artifact.read_bytes())

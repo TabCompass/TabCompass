@@ -4,14 +4,15 @@ The current channel is internal. Do not publish the private checkout, old archiv
 
 ## Starter kit
 
-Use `python TabBench-demo/lightweight/build_release.py --starter-only --record-release --out <new-directory>` from a clean, matching checkout. This produces one ZIP with Windows, macOS and Linux launchers, R shortcuts, an offline quick-start page and both packages. The manual installation commands run from `packages/`. Use `--cli-only` when a distribution needs to omit the shortcuts.
+For internal verification, run `python TabBench-demo/lightweight/build_release.py --starter-only --draft --out <new-directory>` from a clean, matching checkout. This produces one ZIP with Windows, macOS and Linux launchers, R shortcuts, an offline quick-start page and both packages. The manual installation commands run from `packages/`. Use `--cli-only` for a kit without shortcuts.
 
 Before delivery, extract to a path with spaces, verify checksums, test a blank launch home, reopen while running, and confirm the service exits after inactivity. Test both entries on the target operating systems. Compare adding a model against a full run using identical data and settings. Check for unexpected downloads or surviving workers.
 
 ## Versions and evidence
 
-- Use the version from `tabbench-python/pyproject.toml`. Update the matching R DESCRIPTION, wheel lookup in `R/engine.R`, R wheel allowlist, starter scripts, notices and user guides. Check the packaged versions with `tabcompass version` and `tabcompass::tabcompass_version()`.
-- While the public API is still in 0.x, use a patch for fixes without intended interface changes and a minor release for new adapters or behavior. Document breaking changes. Use a stable package version, exact model ID, adapter pins, task, device, checkpoint revision and hashes in a study record. Save `tabcompass version --json`, `tabcompass info MODEL --json`, the experiment settings and the relevant dependency lock for the machine.
+- TabCompass 1.0 is the display name for the planned first release, `1.0.0`. Use `1.0.1` for a compatible fix and `1.1.0` for new compatible features. Document breaking changes and increase the major version for them.
+- Use the version from `tabbench-python/pyproject.toml`. Update the matching R DESCRIPTION, CITATION.cff, wheel lookup in `R/engine.R`, starter scripts, notices and user guides. Check the packaged versions with `tabcompass version` and `tabcompass::tabcompass_version()`.
+- Record the package version, exact model ID, adapter pins, task, device, checkpoint revision and hashes in a study record. Save `tabcompass version --json`, `tabcompass info MODEL --json`, the experiment settings and the relevant dependency lock for the machine.
 - The catalog digest identifies the local definitions used by this build. It is not a signature or proof that a GPL, MIT, bespoke or gated model may be redistributed. An older receipt with no release ID is explicitly marked in CLI inspection. Do not infer the exact old model solely from the app version.
 
 ## Registering a new foundation model
@@ -39,4 +40,6 @@ The first check validates internal metadata. The last must fail on an internal b
 
 Get approval from the owners of the original work, institutional collaborators and holders of incorporated material. Confirm author order, public email, repository, citation and contact details. Audit data, model terms and third-party notices. Choose a licence only after approval. Review the [Python packaging guide](https://packaging.python.org/en/latest/guides/writing-pyproject-toml/), [CRAN policy](https://cran.r-project.org/web/packages/policies.html) and the [JOSS submission requirements](https://joss.readthedocs.io/en/latest/submitting.html). Check the names on the intended registries before making any public claim. Evaluate a separate CRAN layout for source and installation requirements. A passing internal check is insufficient for a public release.
 
-Increment the patch version for every distribution. Keep the version ledger in TabBench-demo/lightweight/published.json under version control. The local recording command checks the previous versions, creates the archive exclusively and records its SHA-256. Use --draft without --record-release for isolated local tests. Do not send a draft. The build has no network publishing step.
+Keep both files under version control in `TabBench-demo/lightweight/`. The old TabBench ledger `published.json` is read-only. Only `tabcompass-releases.json` determines whether a TabCompass version has already been recorded. Leave it empty until the first approved release. Drafts do not reserve versions.
+
+For an approved final starter, replace `--draft` with `--record-release` in the starter command above. This creates the archive without overwriting a previous delivery and records its SHA-256 locally. Commit the updated TabCompass ledger with the release. Use a newer version for any later delivery. The build does not publish to a network service.

@@ -172,9 +172,9 @@
   vertical-align: middle;
 }
 .model-list th { background: #f5f8f6; font-size: 12px; color: var(--muted); }
-.model-list th:first-child { width: 45%; }
+.model-list th:first-child { width: 40%; }
 .model-list th:nth-child(2) { width: 20%; }
-.model-list th:nth-child(3) { width: 18%; }
+.model-list th:nth-child(3) { width: 17%; }
 .model-list th:last-child, .model-row td:last-child { text-align: right; }
 .model-row:hover, .model-row.expanded { background: #f6fbf8; }
 .model-row td:first-child { padding-top: 0; padding-bottom: 0; }
@@ -239,18 +239,25 @@
   order: 2; flex: 1 0 100%; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline;
   gap: 5px 10px; font-size: 13px; line-height: 1.45; font-variant-numeric: tabular-nums;
 }
-.setup-meter strong { font-weight: 500; }
+.setup-meter strong { font-weight: 600; }
 .setup-meter .setup-file {
   overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #456861;
   font-size: inherit; flex: 1 1 140px; min-width: 0;
 }
 .setup-meter b { margin-left: auto; font-weight: 600; }
-.setup-meter .setup-slow { color: #874800; font-size: 13px; }
+.setup-meter .setup-note { flex-basis: 100%; color: #48685e; font-size: 13px; }
 #modelSetupStatus progress {
-  flex: 1 0 100%; width: 100%; height: 9px; border: none; accent-color: #107960;
+  flex: 1 0 100%; width: 100%; height: 10px; border: none; accent-color: #107960;
   border-radius: 10px; overflow: hidden; background: #d3e6dd;
 }
-#modelSetupStatus progress[value] { appearance: none; }
+#modelSetupStatus progress { appearance: none; }
+#modelSetupStatus .setup-meter[data-phase="environment"] progress::-webkit-progress-value {
+  background: linear-gradient(100deg,#11735c 25%,#42a787 50%,#11735c 75%) 0 0/220% 100%;
+  animation: setup-wait 2.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  #modelSetupStatus .setup-meter[data-phase="environment"] progress::-webkit-progress-value { animation: none; }
+}
 #modelSetupStatus progress::-webkit-progress-bar { background: #d3e6dd; }
 #modelSetupStatus progress::-webkit-progress-value { background: #107960; border-radius: 10px; }
 #modelSetupStatus progress::-moz-progress-bar { background: #107960; border-radius: 10px; }
@@ -414,7 +421,7 @@
 }
 .local-model-tools { flex-wrap: wrap; }
 #openModelStorage { border-radius: 7px; padding: 8px 13px; }
-#storageDialog, #setupDialog {
+#storageDialog, #setupDialog, dialog#deleteDataDialog {
   color: var(--ink);
   background: #fff;
   width: min(570px, calc(100% - 26px));
@@ -426,7 +433,7 @@
   box-shadow: 0 18px 70px #0b292735;
   overscroll-behavior: contain;
 }
-#storageDialog::backdrop, #setupDialog::backdrop { background: rgb(15 37 32 / 36%); }
+#storageDialog::backdrop, #setupDialog::backdrop, #deleteDataDialog::backdrop { background: rgb(15 37 32 / 36%); }
 .storage-heading, .storage-total { justify-content: space-between; }
 .storage-heading {
   position: sticky;
@@ -462,8 +469,22 @@
 .storage-row span { font-variant-numeric: tabular-nums; color: var(--muted); }
 .storage-row strong, .storage-row small { overflow-wrap: anywhere; }
 .storage-row small { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); }
-#storageDialog .storage-remove { color: #a33b26; }
-#storageDialog .storage-confirm { color: #fff; background: #9c3525; border-color: #9c3525; }
+#library button.delete-local {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; vertical-align: middle;
+  font: inherit; font-size: 13px; font-weight: 600; line-height: 1.35; min-height: 33px;
+  padding: 6px 9px; border: 1px solid #e5bdb4; color: #983624; background: #fff9f7;
+  border-radius: 7px; white-space: nowrap; cursor: pointer;
+}
+#library button.delete-local::before {
+  content: ""; width: 14px; height: 14px; background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+#library button.delete-local:hover:not(:disabled) { background: #ffebe6; border-color: #bd604c; }
+#library button.delete-local:disabled { cursor: default; opacity: .55; }
+#models .model-delete { margin: 3px 0 3px 7px; }
+#models .model-row td:last-child { padding-inline: 6px 14px; }
+#modelRemovalNotice { background: #edf8f2; color: #116451; padding: 10px 14px; border-radius: 8px; }
+#storageDialog .storage-confirm, #deleteDataDialog .storage-confirm { color: #fff; background: #9c3525; border-color: #9c3525; }
 #storageDialog details { margin: 14px 0 16px; }
 #storageDialog summary { cursor: pointer; font-size: 13px; color: #286556; }
 #storageDialog code { display: block; padding-top: 6px; overflow-wrap: anywhere; font-size: 12px; }

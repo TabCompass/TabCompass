@@ -2,10 +2,20 @@
   <div class="dataset-intro">
     <p class="library-intro">{{ t("点击名称查看来源和许可。下载的数据仅保存在本机，R 和 Python 可共用。", "Select a name for sources and terms. R and Python share downloads on this computer.") }}</p>
     <div class="dataset-count">
+      <button type="button" id="localDownloads" class="small-button" aria-pressed="false" aria-controls="datasetCards"></button>
       <span id="dataCount" role="status"></span>
       <button type="button" id="resetDataFilters" class="link" hidden>{{ t("重置","Reset") }}</button>
     </div>
   </div>
+  <dialog id="deleteDataDialog" aria-labelledby="deleteDataTitle" aria-describedby="deleteDataInfo">
+    <h2 id="deleteDataTitle"></h2>
+    <p id="deleteDataInfo">{{ t("仅删除 R 与 Python 共用的本机下载副本。原始文件和实验记录会保留。再次使用时需要重新下载。",
+      "This deletes the local copy shared by R and Python. Your original files and experiment history stay intact. You can download the dataset again.") }}</p>
+    <div class="local-model-tools">
+      <button type="button" id="cancelDataRemoval" class="small-button" autofocus>{{ t("取消","Cancel") }}</button>
+      <button type="button" id="confirmDataRemoval" class="small-button storage-confirm">{{ t("确认删除","Confirm deletion") }}</button>
+    </div>
+  </dialog>
   <p id="datasetNotice" role="status" hidden></p>
   <div class="dataset-filters panel">
     <label for="dataDomain">{{ t("应用领域","Domain") }}

@@ -37,6 +37,11 @@ function setupUpdate(job, event) {
     job.rate = job.rate ? .35 * rate + .65 * job.rate : rate;
     job.sample = [sampled, event.received];
   }
+  if (!before || before.phase !== event.phase || before.task !== event.task ||
+      before.artifact !== event.artifact || before.attempt !== event.attempt) {
+    job.stageStarted = now;
+    job.stageKey = (job.stageKey || 0) + 1;
+  }
   if (!sameFile || event.received !== before.received) job.changedAt = now;
   job.step = event;
   paintSetup(job);
@@ -44,7 +49,7 @@ function setupUpdate(job, event) {
 
 function paintSetup(job) {
   if (!job.ui) return;
-  const {stage, file, amount, bar, hint} = job.ui, e = job.step || {};
+  const {stage, file, amount, hint, box} = job.ui, e = job.step || {};
   const phase = e.phase || (e.type === "prepared" ? "completed" : job.importing ? "importing" : "checking");
   const stages = {
     checking: tr("检查本机环境和已有文件", "Checking environment and local files"),
@@ -63,12 +68,36 @@ function paintSetup(job) {
     "/" + e.total + " · " + taskName(e.task) + " · " : "";
   const attempt = e.attempt > 1 ? tr(" · 第 " + e.attempt + " 次尝试", " · Attempt " + e.attempt) : "";
   stage.textContent = step + (stages[phase] || setupLabel(job.id)) + attempt;
-  file.textContent = e.artifact || "";
+  // A new transfer or phase has its own meter. Never carry a finished file's
+  // percentage over to the next package or the other task.
+  if (job.ui.key !== job.stageKey) {
+    job.ui.key = job.stageKey;
+    const fresh = el("progress");
+    job.ui.bar.replaceWith(fresh);
+    job.ui.bar = fresh;
+  }
+  const bar = job.ui.bar;
+  bar.setAttribute("aria-label", job.name + " · " + stage.textContent);
+  box.dataset.phase = phase;
+  const creating = phase === "environment" && Number.isInteger(e.env_step);
+  const milestones = [
+    tr("创建环境目录", "Creating environment folders"),
+    tr("配置 Python 解释器", "Setting up Python"),
+    tr("安装 pip", "Setting up pip"),
+    tr("完成环境配置", "Finishing environment setup"),
+    tr("环境已创建", "Environment created")
+  ];
+  file.textContent = creating ? milestones[e.env_step] : e.artifact || "";
   file.title = file.textContent;
+  file.hidden = !file.textContent;
   const bytes = Number.isFinite(e.received), known = bytes && e.expected > 0;
   const idle = (performance.now() - job.changedAt) / 1000;
   const pieces = [];
-  if (known) {
+  if (creating && e.env_step > 0) {
+    bar.max = 4;
+    bar.value = e.env_step;
+    pieces.push(tr("已完成 " + e.env_step + "/4 步", e.env_step + "/4 steps complete"));
+  } else if (known) {
     bar.max = e.expected;
     bar.value = Math.min(e.received,e.expected);
     pieces.push(Math.floor(bar.value * 100 / bar.max) + "%", storageBytes(e.received) + " / " + storageBytes(e.expected));
@@ -83,28 +112,26 @@ function paintSetup(job) {
       if (left > 0 && left < 86400) pieces.push(tr("本文件约剩\u00a0", "File ETA\u00a0") + runClock.duration(left, false));
     }
   }
-  amount.textContent = pieces.join(" · ");
-  const downloading = ["weights","package","assets","dependencies"].includes(phase);
-  hint.hidden = idle < 45;
-  if (!hint.hidden) {
-    const delay = runClock.duration(idle, false);
-    hint.textContent = downloading
-      ? tr("已 " + delay + " 未收到新进度。请检查网络或在模型库测试连接，无需重复提交。",
-           "No progress update for " + delay + ". Check your connection or test access in the model library. No need to resubmit.")
-      : tr("已 " + delay + " 未收到新进度。请保持页面打开，等待当前步骤结束。",
-           "No progress update for " + delay + ". Keep this page open while the current step runs.");
+  if (!known) {
+    const elapsed = runClock.duration((performance.now() - job.stageStarted) / 1000, false);
+    pieces.push(tr("本阶段 ", "Step time ") + elapsed);
   }
+  amount.textContent = pieces.join(" · ");
+  const background = ["environment", "checking", "installing", "dependencies", "verifying", "assets"].includes(phase);
+  hint.hidden = !background;
+  hint.textContent = background ? tr("首次安装可能需要几分钟。可以继续浏览资源库，请保持此页面打开。",
+    "First-time setup can take several minutes. You can browse the library while this page stays open.") : "";
 }
 
 function setupMeter(row, job) {
   const box = el("div", undefined, "setup-meter");
   const stage = el("strong"), file = el("small"), amount = el("b"), bar = el("progress"), hint = el("small");
-  bar.setAttribute("aria-label", job.name + tr(" · 当前文件进度", " · Current file progress"));
+  amount.setAttribute("aria-live", "off");
   file.className = "setup-file";
-  hint.className = "setup-slow";
+  hint.className = "setup-note";
   box.append(stage, file, amount, bar, hint);
   row.append(box);
-  job.ui = {stage, file, amount, bar, hint};
+  job.ui = {stage, file, amount, bar, hint, box, key:job.stageKey};
   paintSetup(job);
 }
 
@@ -175,12 +202,13 @@ function renderSetupStatus() {
 function queueSetup(card, task, device, start, tasks = [task]) {
   const job = {id:card.id, name:card.name, task, tasks, device, phase:"queued", importing:card.importing, origin:libraryOrigin,
     clock:runClock.start(0, true)};
+  $("modelRemovalNotice").hidden = true;
   modelSetups.set(card.id, job);
   async function execute() {
     if (job.cancelled) return;
     job.phase = "running";
     job.clock = runClock.start();
-    job.changedAt = performance.now();
+    job.stageStarted = job.changedAt = performance.now();
     const repaint = setInterval(() => paintSetup(job), 1000);
     renderSetupStatus();
     renderModelCards();
@@ -208,6 +236,7 @@ function queueSetup(card, task, device, start, tasks = [task]) {
     job.ui = null;
     runClock.stop(job.clock);
     renderSetupStatus();
+    if (!job.importing) refreshRemovalActions();
     if (job.phase === "failed") renderModelCards();
     syncPreparedModels();
   }
@@ -794,6 +823,7 @@ function modelRows(m, state, shape) {
       more.textContent = open ? tr("收起说明", "Hide details") : more.dataset.label;
     }
   }
+  attachRemovalAction(row);
   setOpen(expandedModels.has(id));
   return [row, detail];
 }

@@ -45,6 +45,7 @@ const renderDatasetCards = (() => {
       row.available = row.access === "bundled" || cached;
     }
     if (!changed) return;
+    if (!keys.size && $("dataAccess").value === "cached") $("dataAccess").value = "all";
     if (!keys.has($("dataset").dataset.beforeUq) &&
         catalog.some(d=>d.id===$("dataset").dataset.beforeUq && !d.available)) delete $("dataset").dataset.beforeUq;
     renderDatasetSelector();
@@ -62,11 +63,21 @@ const renderDatasetCards = (() => {
       if (generation === n && !busy && selectedSection === "datasets") refreshLocal(status.cached);
     } catch { /* A failed refresh must not invalidate a local selection. */ }
   }
+  function confirmDeletion(d) {
+    if (pending || busy || !d.cached) return;
+    const dialog = $("deleteDataDialog");
+    $("deleteDataTitle").textContent = tr("删除「" + local(d,"title") + "」的本机副本？",
+      "Delete the local copy of " + local(d,"title") + "?");
+    $("cancelDataRemoval").onclick = () => dialog.close();
+    $("confirmDataRemoval").onclick = () => {
+      dialog.close();
+      manage(d, true);
+    };
+    dialog.showModal();
+    $("cancelDataRemoval").focus();
+  }
   async function manage(d, remove) {
-    if (pending || busy || !d.can_download) return;
-    const title = local(d,"title");
-    if (remove && !window.confirm(tr("删除「"+title+"」的本机下载副本？原始文件和实验记录将保留。恢复实验时需重新下载。",
-      "Delete the local download of "+title+"? Original files and history stay intact. Download again to restore experiments."))) return;
+    if (pending || busy || !d.can_download || (remove && !d.cached)) return;
     pending = d.id;
     ++generation;
     const initial = $("dataset").value;
@@ -229,10 +240,10 @@ const renderDatasetCards = (() => {
     use.setAttribute("aria-label", label + " · " + title);
     controls.append(d.available || direct ? whenIdle(use) : use);
     if (d.cached) {
-      const del = action(tr("删除","Delete"),()=>manage(d,true),"link dataset-remove");
-      del.setAttribute("aria-label",tr("删除下载副本","Delete local download")+" · "+title);
-      del.disabled = !!pending;
-      controls.append(whenIdle(del));
+      const del = deleteLocalButton(tr("删除本机数据副本","Delete local dataset") + " · " + title,
+        () => confirmDeletion(d), "dataset-remove");
+      del.disabled ||= !!pending;
+      controls.append(del);
     }
     row.append(access, controls);
     const toggles = d.available || direct ? [toggle] : [toggle, use];
@@ -313,6 +324,13 @@ const renderDatasetCards = (() => {
         renderDatasetCards();
       };
     }
+    $("localDownloads").onclick = () => {
+      const showAll = $("dataAccess").value === "cached";
+      $("dataSearch").value = "";
+      for (const id of filters) $(id).value = "all";
+      if (!showAll) $("dataAccess").value = "cached";
+      renderDatasetCards();
+    };
     $("resetDataFilters").onclick = () => {
       $("dataSearch").value = "";
       for (const id of filters) $(id).value = "all";
@@ -357,6 +375,12 @@ const renderDatasetCards = (() => {
     $("dataSearch").placeholder = tr("名称、主题或目标列", "Name, topic or target");
     const query = normalize($("dataSearch").value.trim()).split(/\s+/).filter(Boolean);
     const [domain, task, size, access] = filters.map(id => $(id).value);
+    const localCount = catalog.filter(d => d.cached).length;
+    const downloads = $("localDownloads");
+    downloads.hidden = !localCount;
+    downloads.setAttribute("aria-pressed", String(access === "cached"));
+    downloads.textContent = access === "cached" ? tr("显示全部数据集", "Show all datasets") :
+      tr("管理已下载数据", "Manage downloads") + " (" + localCount + ")";
     const matches = catalog.filter(d =>
       (access === "all" || access === (d.cached ? "cached" : d.access)) &&
       (task === "all" || task === taskOf(d)) &&

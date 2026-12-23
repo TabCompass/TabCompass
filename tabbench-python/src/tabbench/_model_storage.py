@@ -221,7 +221,7 @@ class _Inventory:
                         shared.ready(layer) and layer not in self.layers):
                     self.add("unused-" + layer.name, layer, "unused")
 
-    def plan(self, key, *, fingerprint=False):
+    def _targets(self, key):
         if key not in self.kind:
             raise ValueError("No removable TabBench files for this entry.")
         paths = set(self.own[key])
@@ -247,6 +247,10 @@ class _Inventory:
                     peers.update(self.users[prefix] - {key})
         # Some legacy Microsoft checkpoints reside inside their environment.
         paths = {p for p in paths if not any(parent in paths for parent in p.parents)}
+        return paths, kept, peers
+
+    def plan(self, key, *, fingerprint=False):
+        paths, kept, peers = self._targets(key)
         size = count = 0
         items = []
         for path in sorted(paths):
@@ -284,6 +288,20 @@ class _Inventory:
                             if len(folders) > 1 or any(p in shared_files for p in folders))
         return dict(cache=str(self.root), bytes=total, models=rows,
                     shared_bytes=sum(self.measurements[p][0] for p in shared_files))
+
+
+def removable_models():
+    """Index removable entries without walking environments or hashing weights."""
+    root = _runtime.cache_root()
+    entries = []
+    for folder in read_roots(root):
+        if not folder.is_dir():
+            continue
+        with model_access(folder):
+            inventory = _Inventory(folder)
+            entries.extend(_tag(folder, root) + key for key, kind in inventory.kind.items()
+                           if kind == "model" and inventory._targets(key)[0])
+    return entries
 
 
 def model_storage():

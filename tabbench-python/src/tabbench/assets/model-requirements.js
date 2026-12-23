@@ -18,8 +18,8 @@ function renderModelPlatform(state) {
   ].filter(Boolean).join(" · ");
   const info = $("modelPlatformInfo");
   const installation = tr(
-    "选择模型名称查看来源、使用条件和本地文件导入选项。兼容模型共享数值库和 PyTorch，专用依赖独立安装。可在「本机存储」中查看和移除。",
-    "Select a model name for sources, requirements and local file options. Compatible models share numerical libraries and PyTorch. Model-specific dependencies stay separate. Open Local storage to review or remove files.");
+    "选择模型名称查看来源、使用条件和本地文件导入选项。兼容模型共享数值库和 PyTorch，专用依赖独立安装。可在「管理与删除本机模型」中查看和移除。",
+    "Select a model name for sources, requirements and local file options. Compatible models share numerical libraries and PyTorch. Model-specific dependencies stay separate. Open Manage local models to review or remove files.");
   const metal = state.devices.find(d => d.id === "mps");
   const hardware = gpu?.available ? tr("CUDA 已就绪", "CUDA ready") + " · " + gpu.detail :
     metal ? (metal.available ? tr("Apple GPU（MPS）已通过检查。","Apple GPU (MPS) check passed.") :

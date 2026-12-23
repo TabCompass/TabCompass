@@ -86,7 +86,8 @@ def _model_interpreter(cache, kind, python, *, model=None):
     env = installer_env(os.environ, [])
     subprocess.run([base, "-I", "-c", "import sys; assert (3,10)<=sys.version_info[:2]<=(3,13), "
                     "'Setup requires Python 3.10 through 3.13.'"], check=True, env=env)
-    subprocess.run([base, "-I", "-m", "venv", str(prefix)], check=True, env=env)
+    from ._setup_progress import run_setup
+    run_setup([base, "-I", "-m", "venv", str(prefix)], check=True, env=env)
     verify_environment(exe, cache)
     return exe
 

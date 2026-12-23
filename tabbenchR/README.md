@@ -27,9 +27,9 @@ Choose the task in Evaluation or Prediction, then open Library → Models → Im
 
 ## 模型与磁盘空间 / Models and disk usage
 
-在已激活、安装了 TabBench 的 Python 环境中执行以下命令。默认安装该模型支持的任务，使用 `--task regression` 可只准备回归及 UQ。R 和 Python 共用本机模型目录。图形界面的「模型库 → 本机存储」也可查看并移除本机文件。
+在已激活、安装了 TabBench 的 Python 环境中执行以下命令。默认安装该模型支持的任务，使用 `--task regression` 可只准备回归及 UQ。R 和 Python 共用本机模型目录。图形界面的「模型库 → 管理与删除本机模型」也可查看并移除本机文件。
 
-Use these commands in the activated Python environment containing TabBench. Install all supported tasks or specify `--task regression` for regression and UQ only. The R and Python workbenches share the model cache. Review and remove managed files under Models → Local storage.
+Use these commands in the activated Python environment containing TabBench. Install all supported tasks or specify `--task regression` for regression and UQ only. The R and Python workbenches share the model cache. Review and remove managed files under Models → Manage local models.
 
 ```sh
 tabbench help

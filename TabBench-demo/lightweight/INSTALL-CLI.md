@@ -181,9 +181,9 @@ tabbench remove tabicl
 tabbench remove tabpfn --version 2.6 --dry-run
 ```
 
-`storage` 显示模型目录、占用、共享依赖以及每项单独移除预计释放的空间。也可打开「资源库 → 模型库 → 本机存储」。移除模型包括同一版本本机已安装的分类与回归文件，保留原始上传、自定义权重、实验历史及其他模型依赖。命令会询问是否确认。仅在已核对范围的脚本中使用 `--yes`。需要清理运行环境时，按 `storage` 列出的完整 ID 预览。`runtime-cpu` 和 `runtime-cuda` 可能影响多个模型，模型权重另外保留。请先完成当前任务。
+`storage` 显示模型目录、占用、共享依赖以及每项单独移除预计释放的空间。也可打开「资源库 → 模型库 → 管理与删除本机模型」。移除模型包括同一版本本机已安装的分类与回归文件，保留原始上传、自定义权重、实验历史及其他模型依赖。命令会询问是否确认。仅在已核对范围的脚本中使用 `--yes`。需要清理运行环境时，按 `storage` 列出的完整 ID 预览。`runtime-cpu` 和 `runtime-cuda` 可能影响多个模型，模型权重另外保留。请先完成当前任务。
 
-Use `storage` or Library → Models → Local storage to inspect the cache, shared dependencies and estimated savings. Removing a model covers both tasks for that release. Originals, custom weights, experiments and files still needed by other models are kept. Confirm interactively or use `--yes` only in a reviewed script. Preview an entire runtime by the exact ID reported by `storage`. Removing `runtime-cpu` or `runtime-cuda` may affect several models and leaves their checkpoints in place. Finish active jobs first.
+Use `storage` or Library → Models → Manage local models to inspect the cache, shared dependencies and estimated savings. Removing a model covers both tasks for that release. Originals, custom weights, experiments and files still needed by other models are kept. Confirm interactively or use `--yes` only in a reviewed script. Preview an entire runtime by the exact ID reported by `storage`. Removing `runtime-cpu` or `runtime-cuda` may affect several models and leaves their checkpoints in place. Finish active jobs first.
 
 新安装优先共享相同 Python 版本与平台下的数值库。兼容的 PyTorch 版本和 CPU 或 CUDA 构建也可共享。模型专用依赖和版本冲突的包留在各自的环境中。AutoGluon 等特定运行环境单独管理。不会自动迁移或移除旧环境。R 与 Python 默认共用同一个模型目录。
 
@@ -191,9 +191,9 @@ New installations share numerical packages for matching Python and platform buil
 
 ### 下载位置 / Download location
 
-Windows 首次启动时优先使用可写、至少有 20 GiB 空闲的内置 NTFS 数据盘。D 盘优先，然后按剩余空间选择其他符合条件的非系统盘。找不到合适的盘或无法检查设备时，使用当前用户的默认缓存。macOS 和 Linux 默认沿用用户目录。在「模型库 → 本机存储」中可查看新下载和旧文件的位置。
+Windows 首次启动时优先使用可写、至少有 20 GiB 空闲的内置 NTFS 数据盘。D 盘优先，然后按剩余空间选择其他符合条件的非系统盘。找不到合适的盘或无法检查设备时，使用当前用户的默认缓存。macOS 和 Linux 默认沿用用户目录。在「模型库 → 管理与删除本机模型」中可查看新下载和旧文件的位置。
 
-Windows first looks for a writable internal NTFS data drive with at least 20 GiB free. It prefers D, then the qualifying non-system volume with the most free space. If no suitable drive can be detected, the user cache is used. macOS and Linux retain their user directory defaults. See Library → Models → Local storage for the download folder and previous locations.
+Windows first looks for a writable internal NTFS data drive with at least 20 GiB free. It prefers D, then the qualifying non-system volume with the most free space. If no suitable drive can be detected, the user cache is used. macOS and Linux retain their user directory defaults. See Library → Models → Manage local models for the download folder and previous locations.
 
 如需指定其他位置，使用本人专用的绝对路径并重新启动 TabBench。下方示例适用于 Windows PowerShell。在 macOS 或 Linux 上可改用 `"$HOME/TabBench"`。
 

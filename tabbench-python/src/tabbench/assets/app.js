@@ -373,7 +373,10 @@ function showSection(name) {
     e.setAttribute("aria-current", e.dataset.section === top ? "page" : "false");
   });
   if (changed && name === "predict") predictionPage.refreshModels();
-  if (changed && name === "models") refreshLibrary();
+  if (changed && name === "models") {
+    refreshRemovalActions();
+    refreshLibrary();
+  }
   if (changed && name === "datasets") window.dispatchEvent(new Event("tabbench:datasets"));
   if (changed && name === "workbench" && $("evaluation").value === "inference") {
     if (inferenceAvailability?.failed) inferenceAvailability = null;

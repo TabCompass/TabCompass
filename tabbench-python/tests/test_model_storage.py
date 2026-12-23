@@ -169,10 +169,13 @@ class ManagedFilesTest(unittest.TestCase):
                 headers = {"X-TabBench":"1"}
                 def call(action, **params):
                     return client.post(url, data=dict(id="tabdpt", action=action, **params), headers=headers)
+                with patch("tabbench._model_storage._measure", side_effect=AssertionError("slow disk scan")):
+                    self.assertEqual(call("entries").json, {"entries": ["tabdpt"]})
                 self.assertEqual(call("list").json["models"][0]["id"], "tabdpt")
                 self.assertEqual(call("remove").status_code, 400)
                 token = call("preview").json["token"]
                 self.assertEqual(call("remove", confirm="remove", token="fake").status_code, 409)
                 self.assertTrue(path.exists())
                 self.assertEqual(call("remove", confirm="remove", token=token).status_code, 200)
+                self.assertEqual(call("entries").json, {"entries": []})
                 self.assertFalse(path.exists())

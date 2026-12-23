@@ -68,6 +68,29 @@ class Discovery(unittest.TestCase):
 
 
 class SetupEvents(unittest.TestCase):
+    def test_environment_milestones_and_failure(self):
+        with TemporaryDirectory() as tmp:
+            prefix = Path(tmp) / "private-location"
+            tools = prefix / ("Scripts" if os.name == "nt" else "bin")
+            tools.mkdir(parents=True)
+            self.assertEqual(progress._environment_step(prefix), 0)
+            (prefix / "pyvenv.cfg").touch()
+            self.assertEqual(progress._environment_step(prefix), 1)
+            (tools / ("python.exe" if os.name == "nt" else "python")).touch()
+            self.assertEqual(progress._environment_step(prefix), 2)
+            (tools / ("pip.exe" if os.name == "nt" else "pip")).touch()
+            self.assertEqual(progress._environment_step(prefix), 3)
+            for status in [0, 1]:
+                events = []
+                with progress.tracking(lambda **event: events.append(event)):
+                    progress.run_setup([sys.executable, "-I", "-c", f"raise SystemExit({status})",
+                                        "venv", str(prefix)], env=os.environ.copy(), timeout=8)
+                steps = [e["env_step"] for e in events if e["phase"] == "environment"]
+                self.assertEqual(steps, sorted(set(steps)))
+                self.assertEqual(steps[0], 0)
+                self.assertEqual(steps[-1], 4 if status == 0 else 3)
+                self.assertNotIn("private-location", json.dumps(events))
+
     def test_real_child_output_and_failure(self):
         events = []
         script = ("print('Downloading https://example.invalid/private/torch-3.whl (4 MB)'); "
@@ -91,6 +114,7 @@ class SetupEvents(unittest.TestCase):
                 root = Path(tmp)/ed
                 app=create_app(ed,history_dir=root/"history")
                 def prepare(model,task,**kwargs):
+                    progress.report("environment", env_step=2)
                     dest=weights.download_weight(model,task,root)
                     self.assertEqual(dest.read_bytes(),body)
                     return dict(ready=True,device="cpu")
@@ -104,6 +128,8 @@ class SetupEvents(unittest.TestCase):
                         data=dict(model="tabicl",task="classification",device="cpu"))
                     events=[json.loads(line) for line in response.data.splitlines()]
                     self.assertTrue(events[-1]['result']['ready'])
+                    steps = [e.get("env_step") for e in events if e.get("phase") == "environment"]
+                    self.assertEqual(steps, [2])
                     reports=[e for e in events if e.get("phase")=="weights"]
                     self.assertEqual([e['attempt'] for e in reports if e['received']==0],[1,2])
                     self.assertEqual([e['received'] for e in reports[-2:]],[262144,len(body)])

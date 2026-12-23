@@ -415,11 +415,13 @@ def create_app(edition="Python", *, history_dir=None):
 
     @app.post("/models/storage")
     def storage():
-        from ._model_storage import model_storage, removal_plan, remove_model
+        from ._model_storage import model_storage, removal_plan, remove_model, removable_models
         from ._model_lock import ModelBusy
         action = request.form.get("action")
         key = request.form.get("id", "")
         try:
+            if action == "entries":
+                return jsonify(entries=removable_models())
             if action == "list":
                 return jsonify(model_storage())
             if action == "preview":
@@ -939,7 +941,7 @@ def create_app(edition="Python", *, history_dir=None):
                     event = dict(event, sequence=sequence, failures=failures, reused_steps=reused)
                     fields = ("type", "model", "task", "completed", "total", "phase", "status",
                               "reused", "sequence", "failures", "reused_steps", "device", "fold",
-                              "received", "expected", "artifact", "attempt", "setup_time")
+                              "received", "expected", "artifact", "attempt", "setup_time", "env_step")
                     with progress_lock:
                         latest_progress[key] = {name: event[name] for name in fields if name in event}
                 events.put(event)

@@ -118,8 +118,15 @@
 #datasetCards .dataset-size { width: 100px; text-align: right; }
 #datasetCards .dataset-features { width: 106px; text-align: right; }
 #datasetCards .dataset-access { width: 145px; padding-left: 27px; }
-#datasetCards .dataset-actions { width: 162px; text-align: center; }
-#datasetCards .dataset-remove { margin: 4px 0 4px 9px; font-size: 13px; color: #943b2d; }
+#datasetCards .dataset-actions { width: 220px; text-align: center; }
+#datasetCards .dataset-remove { margin: 3px 0 3px 6px; }
+#datasetCards .dataset-actions .small-button { vertical-align: middle; }
+#localDownloads { border-radius: 7px; border-color: #a1c8bb; color: #126653; }
+#localDownloads[aria-pressed=true] { background: #edf8f2; }
+#datasets #deleteDataDialog { padding: 22px; color: #163e38; }
+#deleteDataDialog h2 { font-size: 19px; margin: 0; overflow-wrap: anywhere; }
+#deleteDataDialog p { line-height: 1.6; font-size: 14px; margin: 12px 0 20px; }
+#deleteDataDialog .local-model-tools { justify-content: flex-end; }
 #datasetCards .dataset-download { white-space: normal; max-width: 100%; line-height: 1.35; }
 #datasetCards .dataset-download:disabled { opacity: .65; }
 #datasetNotice { padding: 10px 14px; background: #faf4e7; border-radius: 8px; overflow-wrap: anywhere; }

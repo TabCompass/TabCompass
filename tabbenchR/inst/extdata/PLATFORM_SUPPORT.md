@@ -20,11 +20,11 @@ The R and Python interfaces share a local Python engine. Standard 64-bit CPython
 
 ## 验证范围 / Scope of verification
 
-**旧版独立安装参考**　新版可通过「模型库 → 本机存储」查看本机实际占用。兼容的新安装共享数值库和 PyTorch，专用依赖保留在独立目录中。
+**旧版独立安装参考**　新版可通过「模型库 → 管理与删除本机模型」查看本机实际占用。兼容的新安装共享数值库和 PyTorch，专用依赖保留在独立目录中。
 
 Windows 11 x86_64、CPython 3.12.14。基础环境中未安装下表三项。每项在独立环境中安装后均通过本机 CPU 测试。下表体积包含各自的依赖，不含下载缓存。实际占用随平台和依赖版本变化。
 
-**Earlier standalone measurements**. Check Models → Local storage for current usage. Compatible new installs share numerical libraries and PyTorch while retaining private model-specific packages.
+**Earlier standalone measurements**. Check Models → Manage local models for current usage. Compatible new installs share numerical libraries and PyTorch while retaining private model-specific packages.
 
 Tested on Windows 11 x86_64 with CPython 3.12.14. Each runtime below was installed into a separate environment from a core installation without these packages. Sizes include each runtime’s dependencies and exclude download caches. Actual sizes vary.
 

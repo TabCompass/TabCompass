@@ -4,7 +4,7 @@
     <div class="local-model-tools">
     <button type="button" id="openModelStorage" class="small-button" aria-haspopup="dialog">
       <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M6 7.5h3M6 16.5h3"/></svg>
-      {{ t("本机存储","Local storage") }}
+      {{ t("管理与删除本机模型","Manage local models") }}
     </button>
     <button type="button" id="openModelImport" class="small-button" aria-controls="modelImport" aria-expanded="false">
       <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>
@@ -12,6 +12,7 @@
     </button>
     </div>
   </div>
+  <p id="modelRemovalNotice" role="status" hidden></p>
   <dialog id="setupDialog" aria-labelledby="setupTitle">
     <div class="storage-heading">
       <h2 id="setupTitle">{{t("安装模型","Set up model")}}</h2>
@@ -21,7 +22,7 @@
   </dialog>
   <dialog id="storageDialog" aria-labelledby="storageTitle">
     <div class="storage-heading">
-      <h2 id="storageTitle">{{t("本机模型存储","Local model storage")}}</h2>
+      <h2 id="storageTitle">{{t("管理与删除本机模型","Manage local models")}}</h2>
       <button type="button" id="closeStorage" class="link">{{t("关闭","Close")}} ×</button>
     </div>
     <div id="storageBody"></div>

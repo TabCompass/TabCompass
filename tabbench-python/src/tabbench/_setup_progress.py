@@ -114,12 +114,23 @@ def _pip_raw(exe, env):
         return False
 
 
+def _environment_step(prefix):
+    """Observe venv milestones without exposing the local directory or installer output."""
+    if not (prefix / "pyvenv.cfg").is_file():
+        return 0
+    tools = prefix / ("Scripts" if os.name == "nt" else "bin")
+    if not (tools / ("python.exe" if os.name == "nt" else "python")).is_file():
+        return 1
+    return 3 if (tools / ("pip.exe" if os.name == "nt" else "pip")).is_file() else 2
+
+
 def run_setup(args, *, env, cwd=None, timeout=None, check=False, stdout=None, **options):
     """Keep existing non-streaming behavior and deadlines. Never pipe stderr to the browser."""
     if not _sink.get():
         if stdout is not None:
             options["stdout"] = stdout
         return subprocess.run(args, env=env, cwd=cwd, timeout=timeout, check=check, **options)
+    prefix = None
     pip = "pip" in args and "install" in args
     if pip:
         report("dependencies")
@@ -128,7 +139,9 @@ def run_setup(args, *, env, cwd=None, timeout=None, check=False, stdout=None, **
     elif "verify" in args or "verify_mps" in args:
         report("verifying")
     elif "venv" in args:
-        report("environment")
+        prefix = Path(args[-1])
+        env_step = 0
+        report("environment", env_step=env_step)
     else:
         report("assets")
         env = dict(env, TABBENCH_TRANSFER_EVENTS="1")
@@ -142,6 +155,11 @@ def run_setup(args, *, env, cwd=None, timeout=None, check=False, stdout=None, **
             try:
                 while True:
                     finished = proc.poll() is not None
+                    if prefix is not None:
+                        step = 4 if finished and proc.returncode == 0 else _environment_step(prefix)
+                        if step > env_step:
+                            env_step = step
+                            report("environment", env_step=step)
                     chunk = reader.read(65536)
                     if chunk:
                         lines = (pending + chunk).split(b"\n")

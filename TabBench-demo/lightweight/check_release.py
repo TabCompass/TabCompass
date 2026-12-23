@@ -79,7 +79,7 @@ def check(root=ROOT, public=False):
                 require(not path.is_absolute() and ".." not in path.parts and "\\" not in str(path)
                     and ":" not in str(path) and item["size"] > 0
                     and re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", item["digest"])
-                    and (spec.get("repo") or (k == "tabforestpfn" and not item.get("url"))),
+                    and spec.get("repo"),
                     f"Check pinned file for {k} {task}")
     if public:
         require("example.invalid" not in desc, "Provide confirmed public R maintainer and email")

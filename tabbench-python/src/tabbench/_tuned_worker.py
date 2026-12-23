@@ -103,9 +103,9 @@ def materialize(job, folder):
     files = job["specs"]
     tensors, = [s for s in files if s["name"].endswith((".safetensors", ".ckpt", ".pt"))]
     root = folder / "model"
-    if job["model"] in ("sap_rpt_1_oss", "tabstar_v1_1"):
-        # Both libraries resolve a repository identifier even during offline inference.
-        # Their private Hub contains only the tuned head and the prepared text encoder.
+    if job["model"] == "sap_rpt_1_oss":
+        # SAP resolves a repository identifier even during offline inference.
+        # Its private Hub contains only the tuned head and the prepared text encoder.
         if __package__:
             from .model_access import ENCODERS
         else:
@@ -156,7 +156,7 @@ def main(folder):
         probe(job, folder)
         return
     work = Path(job["work"])
-    if job["model"] in ("tabstar_v1_1", "sap_rpt_1_oss"):
+    if job["model"] == "sap_rpt_1_oss":
         import pandas as pd
         train, test = [pd.read_json(work / f"catalog-{part}.json", orient="split", convert_dates=False, dtype=False)
                        for part in ("train", "test")]

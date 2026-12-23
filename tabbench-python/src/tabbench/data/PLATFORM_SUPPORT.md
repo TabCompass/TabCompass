@@ -57,7 +57,6 @@ Using CPython 3.12 target tags, pip resolved wheels for the core package, XGBoos
 | [TabPFN](https://pypi.org/project/tabpfn/10.3.0/) | CPU / CUDA | — | CPU, MPS³ · 14+ | glibc 2.28+ · CPU / CUDA² |
 | [TabDPT 1.3.2](https://pypi.org/project/tabdpt/1.3.2/) | CPU / CUDA | — | CPU · [14+](https://pypi.org/project/faiss-cpu/1.12.0/#files) | glibc 2.28+ · CPU / CUDA² |
 | [FirePFN](https://pypi.org/project/firepfn/0.0.4/) | — | — | — | CUDA² · Python 3.12–3.13 |
-| TabFlex | CUDA | — | — | CUDA² |
 
 ¹ 含 [scikit-learn](https://pypi.org/project/scikit-learn/1.7.2/#files) 等引擎依赖的要求。Includes engine requirements such as scikit-learn.
 

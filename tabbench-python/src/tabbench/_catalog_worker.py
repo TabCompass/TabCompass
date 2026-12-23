@@ -28,13 +28,11 @@ def run(job, train, target, test, work):
         from _catalog_estimators import predict
     classification = job["task"] == "classification"
     labels, y = np.unique(target, return_inverse=True) if classification else (None, target.astype(float))
-    if classification and job["model"] in ("sap_rpt_1_oss", "tabstar_v1_1"):
+    if classification and job["model"] == "sap_rpt_1_oss":
         y = target
     assets = job["assets"]
     if "hub" in assets:
         os.environ["HF_HUB_CACHE"] = assets["hub"]
-    if assets.get("restricted_load"):
-        os.environ["TORCH_FORCE_WEIGHTS_ONLY_LOAD"] = "1"
     if isinstance(train, np.ndarray):
         train, test = train.astype("float32"), test.astype("float32")
     values = predict(job, train, y, test, work)
@@ -72,7 +70,7 @@ def main(action, work):
     if action == "evaluate":
         sys.addaudithook(offline)
         job = json.loads((work / "catalog-job.json").read_text(encoding="utf-8"))
-        if job["model"] in ("sap_rpt_1_oss", "tabstar_v1_1"):
+        if job["model"] == "sap_rpt_1_oss":
             import pandas as pd
             frames = [pd.read_json(work / f"catalog-{part}.json", orient="split", convert_dates=False, dtype=False)
                       for part in ("train", "test")]

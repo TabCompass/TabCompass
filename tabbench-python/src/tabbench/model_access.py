@@ -16,9 +16,11 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener, getproxie
 # All other pretrained releases must come from the user or a verified local cache.
 LIMITED = frozenset({"tabpfn_2_5", "tabpfn_2_6", "tabpfn_3", "tabpfn_3_5",
                      "tabpfn_3_5_fast", "causilo_1_5"})
-MANUAL = LIMITED | {"tabpfn_v2", "sap_rpt_1_oss", "mothernet", "tabflex",
-                    "tabstar_v1_1", "tabforestpfn"}
+MANUAL = LIMITED | {"tabpfn_v2", "sap_rpt_1_oss"}
+# Output restrictions are independent of how weights are acquired.
+REVIEW_STACKING = frozenset(key for key in LIMITED if key.startswith("tabpfn_"))
 OPEN = {
+    "tabforestpfn":"MIT",
     "tabicl":"BSD-3-Clause", "tabdpt":"Apache-2.0",
     "kumo":"OpenMDW-1.1", "kumo_medium":"OpenMDW-1.1", "kumo_large":"OpenMDW-1.1",
     "lightpfn_2":"Apache-2.0", "tabsil_1_5":"Apache-2.0",
@@ -31,6 +33,7 @@ OPEN = {
 # or runtime dependency alone must never grant permission for a new checkpoint.
 _KUMO = {("nvidia/Kumo-Tabular", "c5893d418e162b9f841ae179dc767afefff73831")}
 _APPROVED = {
+    "tabforestpfn": {("FelixdenBreejen/TabForestPFN", "9c7138857460a25f86d20034cb034a7abf4230ac")},
     "kumo": _KUMO, "kumo_large": _KUMO, "kumo_medium": _KUMO,
     "tabicl": {("jingang/TabICL", "4dcd344ece2c00be9e831fdd35bed57b5ad83e19")},
     "tabdpt": {("Layer6/TabDPT", "a5ca6e01c0fa09ec68c73e958e5199d1932abb3a")},
@@ -75,12 +78,12 @@ if __package__:
 # Public text encoders only. Never warm the installed model against a network.
 ENCODERS = {
     "sap_rpt_1_oss": ("sentence-transformers/all-MiniLM-L6-v2", "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"),
-    "tabstar_v1_1": ("intfloat/e5-small-v2", "ffb93f3bd4047442299a41ebb6fa998a38507c52"),
 }
 
 
 def policy(model):
     """Describe the pinned weights separately from the adapter code."""
+    model = model.removeprefix("custom_")
     if model in OPEN:
         name = OPEN[model]
         mode, pair = "publisher", (
@@ -88,26 +91,22 @@ def policy(model):
             f"Weight terms · {name}. Download from the publisher to this computer. Check notices and attribution before redistribution.")
     elif model == "tabpfn_v2":
         mode, name = "manual", "Prior Labs 1.1"
-        pair = ("请从发布方获取对应任务的 v2 文件并导入。转交模型或衍生版本时请核对署名与命名要求。Built with PriorLabs-TabPFN.",
-                "Obtain the v2 files for this task from the publisher. Check attribution and naming requirements before sharing models or derivatives. Built with PriorLabs-TabPFN.")
+        pair = ("自行取得 v2 文件。仅内部评估免第 10 条署名。对外提供含原代码或权重的产品需附许可并显著标注 Built with PriorLabs-TabPFN。若用代码、权重或输出训练或改进模型并对外提供，模型名须以 TabPFN 开头。",
+                "Obtain v2 files from the publisher. Internal testing is exempt from §10 attribution. Include the license and display Built with PriorLabs-TabPFN when sharing products containing the code or weights. Prefix the name of a shared AI model trained or improved with the code, weights or outputs with TabPFN.")
     elif model in LIMITED:
         mode = "manual"
         if model.startswith("tabpfn_"):
             name = "Prior Labs · Non-Commercial"
-            pair = ("须符合专业用户资格，仅限条款允许的非商业、非生产用途。请先核对使用资格、输出再利用与堆叠限制，再从发布方获取文件。",
-                    "For eligible professional users only. Check the non-commercial, non-production and output restrictions, including stacking, before obtaining files from the publisher.")
+            pair = ("仅限符合条款的专业用户开展非商业、非生产测试或研究。不得用预测、概率等输出训练、微调或蒸馏竞争模型。默认不参与自动堆叠。商业、生产及对外托管服务（含免费 API）需另获许可。",
+                    "Eligible professional users only. Use for non-commercial, non-production evaluation or research. Do not train, fine-tune or distill competing models with outputs such as predictions or probabilities. Excluded from automatic stacking. Commercial use, production and hosted services including free APIs require separate permission.")
         else:
             name = "Causilo · Non-Commercial"
-            pair = ("请核对研究用途、输出使用和部署条件，再从发布方获取对应任务的完整文件。商业或生产用途需另获许可。",
-                    "Review research, output and deployment conditions before obtaining the files for this task. Commercial or production use requires separate permission.")
+            pair = ("仅限非商业研究和评估。可在学术交流中发表合规生成的结果。商业、生产、利用输出训练商用模型或对外托管服务（含免费 API）需另获许可。",
+                    "For non-commercial research and evaluation. Compliant outputs may be shared in scholarly work. Commercial use, production, training commercial models with outputs and hosted services including free APIs require separate permission.")
     elif model == "sap_rpt_1_oss":
         mode, name = "gated", "Apache-2.0 · gated"
         pair = ("发布页标为 Apache-2.0。请本人登录发布方平台申请访问，获准后下载并导入文件。",
                 "The publisher lists Apache-2.0. Sign in to request access, then download and import the approved files.")
-    elif model == "tabforestpfn":
-        mode, name = "manual", "Check checkpoint terms"
-        pair = ("暂停推荐。暂不提供权重下载链接。仅在已有该特定版本的使用许可时导入。请核对文件名、大小及校验值。",
-                "Recommendation suspended. No weight download link is provided. Import only if authorized for this exact release. Check its name, size and digest.")
     elif model in MANUAL:
         mode, name = "manual", "Check checkpoint terms"
         pair = ("当前权重的授权范围尚待确认。请先向发布方确认使用权限，再导入官方文件。代码许可与权重许可可能不同。",
@@ -121,6 +120,7 @@ def policy(model):
         pair = (pair[0] + f" 首次导入会按需获取公开文本编码器 {encoder} 和分词文件。",
                 pair[1] + f" First import may download the public {encoder} text encoder and tokenizer files.")
     return {"mode":mode, "license":name, "manual":model in MANUAL,
+            "auto_stack":model.removeprefix("custom_") not in REVIEW_STACKING,
             "encoder":("https://huggingface.co/" + ENCODERS[model][0]) if model in ENCODERS else None,
             "zh":pair[0], "en":pair[1]}
 
@@ -134,8 +134,7 @@ _WHEEL = ("https://files.pythonhosted.org/packages/7f/9c/34f6962f9b9e9c71f6e5ed8
           "03c9d1b0b2340088a0cf4bce09b18/flask-3.1.3-py3-none-any.whl")
 _HOSTS = frozenset({"pypi.org","files.pythonhosted.org","download.pytorch.org",
                     "github.com","raw.githubusercontent.com","codeload.github.com",
-                    "huggingface.co","drive.usercontent.google.com",
-                    "amuellermothernet.blob.core.windows.net"})
+                    "huggingface.co","drive.usercontent.google.com"})
 
 
 def _targets(plan):
@@ -151,10 +150,10 @@ def _targets(plan):
         flavor = ("cu130" if group == "causilo" else "cu128") if any(
             t["device"] == "cuda" for t in plan["tasks"]) else "cpu"
         targets[f"https://download.pytorch.org/whl/{flavor}/torch/"] = "torch"
-    if group in {"sap","ticl"}:
+    if group == "sap":
         targets["https://github.com/"] = "implementation"
         targets["https://codeload.github.com/"] = "implementation"
-    if key in {"saint","tabforestpfn"}:
+    if key == "saint":
         targets["https://raw.githubusercontent.com/"] = "implementation"
     if key == "mitra_v2" and any(t["task"]=="regression" for t in plan["tasks"]):
         targets["https://huggingface.co/autogluon/mitra-finetune"] = "implementation"

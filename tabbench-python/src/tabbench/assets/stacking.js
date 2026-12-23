@@ -21,7 +21,17 @@ function restoreStacking(cfg) {
     check.checked = !groups.length || groups.includes(check.value);
 }
 
+const stackReview = new Set(JSON.parse(document.getElementById("stackMode").dataset.review));
+function needsStackReview(id) {
+  return stackReview.has(fineTunes[id]?.base || id);
+}
+
+function stackCandidates(ids) {
+  return $("stackMode").value === "auto" ? ids.filter(id => !needsStackReview(id)) : ids;
+}
+
 function selectedStacks(ids) {
+  ids = stackCandidates(ids);
   const mode = $("stackMode").value;
   const result = [], seen = new Set();
   for (const check of document.querySelectorAll(".stack-scope")) {
@@ -44,6 +54,19 @@ function renderTuning() {
   const ids = [...form.querySelectorAll("input[name=model]:checked:not(:disabled)")].map(i => i.value);
   const stacks = selectedStacks(ids);
   const mode = $("stackMode").value;
+  const notice = $("stackPolicy");
+  const flagged = ids.filter(needsStackReview);
+  const review = mode === "auto" || stacks.includes("all") || stacks.includes("foundation");
+  notice.hidden = !review || !flagged.length;
+  if (!notice.hidden) {
+    const names = flagged.map(id => fineTunes[id] ? modelName(id, tasks()) :
+      catalogAdapters.get(id)?.name || modelName(id, tasks())).join(tr("、", ", "));
+    notice.textContent = mode === "auto"
+      ? tr(names + " 仍会单独评估。因权重或输出使用限制，自动堆叠将跳过这些模型。",
+           names + " will be evaluated individually. Automatic stacking skips these models due to weight or output terms.")
+      : tr("所选模型组包含 " + names + "。仅在已确认允许使用其输出训练组合模型时继续，详见模型库。",
+           "This stack includes " + names + ". Proceed only if training on their outputs is permitted. Check the terms in the model library.");
+  }
   const trees = ids.some(id => tunableTrees.has(id));
   $("stackGroups").hidden = mode !== "custom";
   $("tune").disabled = !trees;

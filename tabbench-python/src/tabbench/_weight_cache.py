@@ -92,9 +92,6 @@ def cached_files(model, task):
                 if "repo" not in manifest:
                     yield store / name
                 else:
-                    if model == "tabstar_v1_1":
-                        yield from _snapshots(store.parent / "classification/hub", manifest["repo"],
-                                              manifest["revision"], name, spec["digest"])
                     yield from _snapshots(store / "hub", manifest["repo"], manifest["revision"],
                                           name, spec["digest"])
         if "repo" in manifest:

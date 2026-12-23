@@ -43,8 +43,8 @@ class CLITest(unittest.TestCase):
             code, output = self.command("models", "--json")
             self.assertEqual(code, 0)
             result = json.loads(output)
-            self.assertEqual(len(result), 48)
-            self.assertEqual(sum(bool(row["uq"]) for row in result), 44)
+            self.assertEqual(len(result), 45)
+            self.assertEqual(sum(bool(row["uq"]) for row in result), 43)
             code, out = self.command("install", "TabICL", "tabpfn", "tabdpt", "--task", "regression", "--dry-run")
             self.assertEqual(code, 0)
             self.assertIn("tabpfn_3_5 / regression", out)
@@ -70,7 +70,9 @@ class CLITest(unittest.TestCase):
                 install.assert_called_once_with(key,"regression",device="auto",weights_path=local)
             install.reset_mock()
             self.assertNotEqual(self.command("install", "tabicl", "nonsense")[0],0)
-            self.assertNotEqual(self.command("install", "mothernet", "--task", "regression")[0],0)
+            self.assertNotEqual(self.command("install", "tabforestpfn", "--task", "regression")[0],0)
+            for retired in ("mothernet", "tabflex", "tabstar_v1_1"):
+                self.assertNotEqual(self.command("install", retired)[0],0)
             install.assert_not_called()
 
     def test_setup_failure_returns_nonzero_and_shows_next_step(self):

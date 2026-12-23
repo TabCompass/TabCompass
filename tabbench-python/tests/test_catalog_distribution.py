@@ -40,9 +40,9 @@ class CatalogDistributionTest(unittest.TestCase):
 
     def test_model_directory_maps_only_existing_adapters(self):
         entries = model_library()
-        self.assertEqual(len({m["id"] for m in entries}), 45)
+        self.assertEqual(len({m["id"] for m in entries}), 42)
         self.assertTrue(all(m["workbench_id"] in MODEL_IDS for m in entries))
-        self.assertEqual(len({m["workbench_id"] for m in entries}), 45)
+        self.assertEqual(len({m["workbench_id"] for m in entries}), 42)
         self.assertTrue(all(m["source"].startswith("https://") for m in entries))
         self.assertFalse(any("license_tier" in m or "local_weights" in m for m in entries))
         self.assertEqual({m["category"] for m in entries}, {"foundation", "neural", "traditional"})

@@ -33,7 +33,6 @@ def model_limits(task):
     if task == "classification":
         limits.update(
             tabforestpfn=dict(max_features=100, max_classes=10),
-            mothernet=dict(max_classes=10),
             tabpfnmix_1_0=dict(max_classes=10),
             mitra_v2=dict(max_classes=10),
         )

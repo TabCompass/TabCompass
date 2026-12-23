@@ -147,9 +147,9 @@ R 与 Python 使用同一存储目录时可以复用相同的模型。在独立 
 
 R and Python can use the same models in the same storage location. In a standalone R project, you may also run `tabbenchR::prepare_model("lightgbm", device = "cpu")`.
 
-模型库有 44 个可用于 TabCUQ 的回归选项，另有 4 个仅支持分类。TabPFN 提供 v2、2.5、2.6、3、3.5 和 3.5 Fast。其他系列默认展示目录中的新版，Kumo 有多种规模。区间估计默认给每个模型与样本量组合 120 秒，部分大型模型仍可能超时。建议先试一个模型和一种样本量，必要时延长每个组合的时限。EBM 在推断时使用加性模型，外层抽样 2 次，最多 300 轮。常规预测仍使用原参数。
+命令行列出 43 个可用于 TabCUQ 的回归选项，另有 2 个仅支持分类。TabPFN 提供 v2、2.5、2.6、3、3.5 和 3.5 Fast。其他系列默认展示目录中的新版，Kumo 有多种规模。区间估计默认给每个模型与样本量组合 120 秒，部分大型模型仍可能超时。建议先试一个模型和一种样本量，必要时延长每个组合的时限。EBM 在推断时使用加性模型，外层抽样 2 次，最多 300 轮。常规预测仍使用原参数。
 
-The library has 44 regression options for TabCUQ and four classification-only entries. TabPFN includes v2, 2.5, 2.6, 3, 3.5 and 3.5 Fast. Other families default to the current catalog version. Kumo offers multiple sizes. Interval estimation allows 120 seconds per model and sample size by default. Large models can take longer. Start with a single model and training size and increase the time per combination as needed. EBM uses main effects, 2 outer bags and up to 300 rounds for TabCUQ. Ordinary prediction retains its original settings.
+The CLI lists 43 regression options for TabCUQ and two classification-only entries. TabPFN includes v2, 2.5, 2.6, 3, 3.5 and 3.5 Fast. Other families default to the current catalog version. Kumo offers multiple sizes. Interval estimation allows 120 seconds per model and sample size by default. Large models can take longer. Start with a single model and training size and increase the time per combination as needed. EBM uses main effects, 2 outer bags and up to 300 rounds for TabCUQ. Ordinary prediction retains its original settings.
 
 网页默认同时准备分类和回归，可取消一项。已就绪的任务会跳过，若一项失败可单独重试。更新和版本切换示例见同目录的 model-updates.md。
 

@@ -76,7 +76,7 @@ const comparisonReuse = (() => {
       return {};
     }
     const groups = selectedStacks(next.models);
-    const stacked = old.filter(id => groups.includes("all") || groups.includes(categoryOf(id)));
+    const stacked = stackCandidates(old).filter(id => groups.includes("all") || groups.includes(categoryOf(id)));
     const missing = stacked.filter(id => !result.reuse?.oof_available?.includes(id));
     const legacyGroup = legacy ? old : old.filter(id => result.reuse?.summaries?.includes(id));
     const blocked = legacyGroup.some(id => $("ensemble").checked || stacked.includes(id));

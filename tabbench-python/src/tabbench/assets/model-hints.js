@@ -19,11 +19,8 @@ const modelHints = {
   tabpfn_3_5_fast: ["文件比标准版小，可对比两者的耗时和误差。", "A smaller download to compare with the standard version."],
   tabpfnmix_1_0: ["通过 AutoGluon 直接使用预训练模型，分类最多 10 类。", "Use a pretrained AutoGluon model with up to 10 classes."],
   mitra_v2: ["参考已有样本直接预测，分类最多支持 10 类。", "Predict from labeled examples with up to 10 classes."],
-  tabforestpfn: ["暂停推荐，仅支持已获授权的本机文件。", "Recommendation suspended. Authorized local files only."],
+  tabforestpfn: ["分类专用，最多 10 类。使用作者发布的 MIT 权重和实验性推理适配器。", "Classification up to 10 classes. MIT weights with an experimental inference adapter."],
   sap_rpt_1_oss: ["使用原始列名和已有记录预测，需先申请访问权限。", "Uses original column names and examples. Request access first."],
-  tabstar_v1_1: ["适合同时含有文字类别和数值的表格。", "Try tables that mix text categories and numbers."],
-  mothernet: ["根据训练样本生成分类器，最多支持 10 类。", "Build a classifier from training examples for up to 10 classes."],
-  tabflex: ["微软的分类模型，需要支持 CUDA 的显卡。", "A classifier from Microsoft that requires a CUDA GPU."],
 
   tabm: ["多个网络共享部分参数，合并各自的预测。", "Combine predictions from networks that share some weights."],
   mlp: ["使用本机数据训练，可作为神经网络基线。", "A neural network baseline trained locally on your data."],

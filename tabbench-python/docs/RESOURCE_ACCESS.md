@@ -12,10 +12,10 @@ TabBench 1.0.0 · 2026-12-19 · 供已获授权的内部试用人员参考。本
 ## 初次使用
 
 - **先试本机方法。** 完成基础安装后，鸢尾花、线性模型和决策树无需访问模型网站。R 和 Python 默认共用本机模型缓存。
-- **先看需要什么。** 打开「资源库 → 模型库」并点击名称，查看任务、来源和许可。10 个版本可从发布方直接下载。其余 12 个版本只能导入已获准的本机文件。UQ 使用回归模型。
+- **先看需要什么。** 打开「资源库 → 模型库」并点击名称，查看任务、来源和许可。11 个版本可从发布方直接下载。其余 8 个版本只能导入已获准的本机文件。UQ 使用回归模型。
 - **检查连接。** 在安装确认框或模型说明里点击「检查下载连接」。命令行可将下方的 tabicl 换为采用的模型 ID。检查由本机发起，不上传表格，不带模型账号凭据，不跟随跳转，不下载权重。打开程序或浏览目录不会触发此检查。
 - **确认用途。** 软件、权重和输出的条款可能不同。特别是涉及企业研究、训练其他模型、堆叠或公开结果时，请先核对许可。所有入口遵循同一获取规则。
-- **导入本机文件。** 点击「安装模型」，按发布方要求取得权限，再选择所列文件或文件夹。导入会检查文件、安装缺少的软件并试跑。SAP 和 TabSTAR 会按需获取各自的公开文本编码器。请勿共享账号或受限文件。
+- **导入本机文件。** 点击「安装模型」，按发布方要求取得权限，再选择所列文件或文件夹。导入会检查文件、安装缺少的软件并试跑。SAP 会按需获取公开文本编码器。请勿共享账号或受限文件。
 
 ```sh
 tabbench info tabicl
@@ -45,7 +45,21 @@ The core examples work locally once installed. Go to **Library → Models**, exp
 
 A VPN is not a general prerequisite. Test the network and account that will actually be used. A reachable package index gives no assurance about checkpoint transfers, CDN redirects, gated access or local dependencies. A proxy can change these results. Follow the institution’s network policy, keep certificate verification enabled, and request access from the publisher when necessary. Import approved files via **Local files**. Software or support files may still require internet access.
 
-Only the ten entries marked Publisher support automatic checkpoint downloads. For all other pretrained releases, choose **Set up model** and import the complete authorized file set. Web, CLI, R and Python follow the same policy. TabBench checks the files, prepares missing software and verifies predictions offline. SAP and TabSTAR also use separate public text encoders. Review the terms for your intended use, including stacking and publication.
+Only the eleven entries marked Publisher support automatic checkpoint downloads. For all other pretrained releases, choose **Set up model** and import the complete authorized file set. Web, CLI, R and Python follow the same policy. TabBench checks the files, prepares missing software and verifies predictions offline. SAP also uses a public text encoder. Review the terms for your intended use, including stacking and publication.
+
+## 堆叠与输出使用 · Stacking and reuse of outputs
+
+手动导入只说明如何取得权重。自动堆叠使用折外预测训练组合模型，默认跳过 TabPFN 2.5、2.6、3、3.5、3.5 Fast（含对应微调版本）。这五个版本仅限符合资格的专业用户开展非商业、非生产研究或评估，禁止用输出训练、微调或蒸馏竞争模型。此默认设置不影响单独评估。指定模型组前，请确认每个成员允许将输出用于本次训练。少于两个合适成员时不自动堆叠。
+
+Manual import describes how to obtain weights. Automatic stacking fits a model to out-of-fold predictions. It skips TabPFN 2.5, 2.6, 3, 3.5 and 3.5 Fast because their terms prohibit training competing models with outputs. This includes their fine-tunes. Individual evaluation remains available subject to the license. Check output rights for every member before explicitly selecting a group. Automatic groups need two eligible members.
+
+- TabPFN v2 的内部测试与对外提供模型适用不同署名要求。使用其输出训练并对外提供的 AI 模型，名称须以 TabPFN 开头。See §10 of the v2 license for external sharing, including the TabPFN name prefix and the Built with PriorLabs-TabPFN notice where applicable.
+- Causilo 1.5 可在许可范围内开展非商业研究并发表结果。它和上述非商业版 TabPFN 的商业、生产或对外托管服务（包括免费 API）需要另行许可。Causilo permits scholarly communication of compliant results. Commercial use, production and hosted services including free APIs require separate permission for Causilo and the non-commercial TabPFN versions.
+- TabForestPFN 仅支持分类。使用作者发布的 tabforestpfn.pt 和实验性 Pre-LN 适配器，旧版同名文件不兼容。The pinned Hugging Face checkpoint contains trained final normalization parameters absent from the older GitHub implementation. The local pre-norm adapter loads all tensors strictly. Equivalence to the author's training implementation is unconfirmed.
+
+### 辅助代码 · Additional runtime code
+
+SAINT 按需获取[作者实现](https://github.com/somepago/saint/tree/e288e84c77a54cfd2ffb55a53678fb7cbbb16630/models)，见[该版本许可](https://github.com/somepago/saint/blob/e288e84c77a54cfd2ffb55a53678fb7cbbb16630/LICENSE)。Mitra 回归使用[补丁及版本声明](https://huggingface.co/autogluon/mitra-finetune/blob/b4701e8148dc33b00ed15d7086ff59816957cde4/README.md)。SAINT and Mitra regression fetch their pinned helper code on demand. TabForestPFN now uses the local adapter and no longer fetches third-party Python files.
 
 ## 模型目录 · Model directory
 
@@ -62,27 +76,24 @@ Use the ID with `tabbench info MODEL`. The file count includes configuration fil
 | 模型 / ID | 任务与来源 / Source | 文件 / Files | 获取 / Access | 权重条款 / Terms |
 |---|---|---|---|---|
 | FirePFN (v0.0.4) · `firepfn` | [C](https://huggingface.co/LUHAI/FirePFN) | 1 | 发布方 / Publisher | [BSD-3-Clause + OpenMDW-1.1](https://huggingface.co/LUHAI/FirePFN/blob/c8316693a5d194eed061b16795769a60e4581ee7/LICENSE.md) |
-| Kumo Tabular Small · `kumo` | [CR](https://huggingface.co/nvidia/Kumo-Tabular) | 2 分开 / separate | 发布方 / Publisher | [OpenMDW-1.1](https://huggingface.co/nvidia/Kumo-Tabular/blob/main/LICENSE) |
+| Kumo Tabular Small · `kumo` | [CR](https://huggingface.co/nvidia/Kumo-Tabular) | 2 分开 / separate | 发布方 / Publisher | [OpenMDW-1.1](https://huggingface.co/nvidia/Kumo-Tabular/blob/c5893d418e162b9f841ae179dc767afefff73831/LICENSE) |
 | Kumo Tabular Large · `kumo_large` | [CR](https://huggingface.co/nvidia/Kumo-Tabular) | 2 分开 / separate | 发布方 / Publisher | [OpenMDW-1.1](https://huggingface.co/nvidia/Kumo-Tabular/blob/c5893d418e162b9f841ae179dc767afefff73831/LICENSE) |
 | Kumo Tabular Medium · `kumo_medium` | [CR](https://huggingface.co/nvidia/Kumo-Tabular) | 2 分开 / separate | 发布方 / Publisher | [OpenMDW-1.1](https://huggingface.co/nvidia/Kumo-Tabular/blob/c5893d418e162b9f841ae179dc767afefff73831/LICENSE) |
 | LightPFN-2 (v2.0.1) · `lightpfn_2` | [CR](https://huggingface.co/ueuegio/LightPFN) | 4 分开 / separate | 发布方 / Publisher | [Apache-2.0](https://huggingface.co/ueuegio/LightPFN/blob/9bada8372358f06ff6db9a4e283f59c6928929ba/LICENSE) |
 | Mitra v2 · `mitra_v2` | [C](https://huggingface.co/autogluon/mitra-classifier-2) · [R](https://huggingface.co/autogluon/mitra-regressor-2) | 4 分开 / separate | 发布方 / Publisher | [Apache-2.0](https://huggingface.co/autogluon/mitra-classifier-2) |
-| TabDPT v1.3 · `tabdpt` | [CR](https://huggingface.co/Layer6/TabDPT) | 1 共用 / shared | 发布方 / Publisher | [Apache-2.0](https://huggingface.co/Layer6/TabDPT/blob/main/LICENSE) |
-| TabICL v2 · `tabicl` | [CR](https://huggingface.co/jingang/TabICL) | 2 分开 / separate | 发布方 / Publisher | [BSD-3-Clause](https://huggingface.co/jingang/TabICL/blob/main/README.md) |
+| TabDPT v1.3 · `tabdpt` | [CR](https://huggingface.co/Layer6/TabDPT) | 1 共用 / shared | 发布方 / Publisher | [Apache-2.0](https://huggingface.co/Layer6/TabDPT/blob/a5ca6e01c0fa09ec68c73e958e5199d1932abb3a/LICENSE) |
+| TabICL v2 · `tabicl` | [CR](https://huggingface.co/jingang/TabICL) | 2 分开 / separate | 发布方 / Publisher | [BSD-3-Clause](https://huggingface.co/jingang/TabICL/blob/4dcd344ece2c00be9e831fdd35bed57b5ad83e19/README.md) |
 | TabPFNMix 1.0 · `tabpfnmix_1_0` | [C](https://huggingface.co/autogluon/tabpfn-mix-1.0-classifier) · [R](https://huggingface.co/autogluon/tabpfn-mix-1.0-regressor) | 4 分开 / separate | 发布方 / Publisher | [Apache-2.0](https://huggingface.co/autogluon/tabpfn-mix-1.0-classifier) |
 | TabSil 1.5 · `tabsil_1_5` | [CR](https://huggingface.co/aiden-jeon/tabsil-1-5) | 2 共用 / shared | 发布方 / Publisher | [Apache-2.0](https://huggingface.co/aiden-jeon/tabsil-1-5#license) |
-| TabPFN v2 · `tabpfn_v2` | [C](https://huggingface.co/Prior-Labs/TabPFN-v2-clf) · [R](https://huggingface.co/Prior-Labs/TabPFN-v2-reg) | 2 分开 / separate | 手动导入 / Import | [Prior Labs 1.1](https://huggingface.co/Prior-Labs/TabPFN-v2-clf/blob/main/LICENSE.txt) |
+| TabPFN v2 · `tabpfn_v2` | [C](https://huggingface.co/Prior-Labs/TabPFN-v2-clf) · [R](https://huggingface.co/Prior-Labs/TabPFN-v2-reg) | 2 分开 / separate | 手动导入 / Import | [Prior Labs 1.1](https://huggingface.co/Prior-Labs/TabPFN-v2-clf/blob/275f19d2add9c2c0de38f9ebaded3856599fa2e7/LICENSE.txt) |
 | Causilo 1.5 · `causilo_1_5` | [CR](https://huggingface.co/nums-ai/causilo-1.5) | 4 分开 / separate | 手动导入 / Import | [Causilo · Non-Commercial](https://huggingface.co/nums-ai/causilo-1.5/blob/669e341ffaaa1c0d2373aa952dd514ecce23516f/LICENSE) |
-| TabPFN 2.5 · `tabpfn_2_5` | [CR](https://huggingface.co/Prior-Labs/tabpfn_2_5) | 2 分开 / separate | 手动导入 / Import | [Prior Labs · Non-Commercial](https://huggingface.co/Prior-Labs/tabpfn_2_5/blob/main/LICENSE) |
-| TabPFN 2.6 · `tabpfn_2_6` | [CR](https://huggingface.co/Prior-Labs/tabpfn_2_6) | 2 分开 / separate | 手动导入 / Import | [Prior Labs · Non-Commercial](https://huggingface.co/Prior-Labs/tabpfn_2_6/blob/main/LICENSE) |
-| TabPFN 3 · `tabpfn_3` | [CR](https://huggingface.co/Prior-Labs/tabpfn_3) | 2 分开 / separate | 手动导入 / Import | [Prior Labs · Non-Commercial](https://huggingface.co/Prior-Labs/tabpfn_3/blob/main/LICENSE) |
-| TabPFN 3.5 · `tabpfn_3_5` | [CR](https://huggingface.co/Prior-Labs/tabpfn_3_5) | 1 共用 / shared | 手动导入 / Import | [Prior Labs · Non-Commercial](https://huggingface.co/Prior-Labs/tabpfn_3_5/blob/main/LICENSE) |
+| TabPFN 2.5 · `tabpfn_2_5` | [CR](https://huggingface.co/Prior-Labs/tabpfn_2_5) | 2 分开 / separate | 手动导入 / Import | [Prior Labs · Non-Commercial](https://huggingface.co/Prior-Labs/tabpfn_2_5/blob/6c45f3a6d0d07c6c5f62572e04a0c2929de91b8b/LICENSE) |
+| TabPFN 2.6 · `tabpfn_2_6` | [CR](https://huggingface.co/Prior-Labs/tabpfn_2_6) | 2 分开 / separate | 手动导入 / Import | [Prior Labs · Non-Commercial](https://huggingface.co/Prior-Labs/tabpfn_2_6/blob/24148873a9a5992b429833d07363690dcffd02a8/LICENSE) |
+| TabPFN 3 · `tabpfn_3` | [CR](https://huggingface.co/Prior-Labs/tabpfn_3) | 2 分开 / separate | 手动导入 / Import | [Prior Labs · Non-Commercial](https://huggingface.co/Prior-Labs/tabpfn_3/blob/24a16a89d245878b846555110985634aa2e656d7/LICENSE) |
+| TabPFN 3.5 · `tabpfn_3_5` | [CR](https://huggingface.co/Prior-Labs/tabpfn_3_5) | 1 共用 / shared | 手动导入 / Import | [Prior Labs · Non-Commercial](https://huggingface.co/Prior-Labs/tabpfn_3_5/blob/06bf2ba35c80a92a3b9abb436b99cf49e7a0365e/LICENSE) |
 | TabPFN 3.5 Fast · `tabpfn_3_5_fast` | [CR](https://huggingface.co/Prior-Labs/tabpfn_3_5) | 1 共用 / shared | 手动导入 / Import | [Prior Labs · Non-Commercial](https://huggingface.co/Prior-Labs/tabpfn_3_5/blob/06bf2ba35c80a92a3b9abb436b99cf49e7a0365e/LICENSE) |
 | SAP-RPT-1-OSS / ConTextTab · `sap_rpt_1_oss` | [CR](https://huggingface.co/SAP/sap-rpt-1-oss) | 1 共用 / shared | 本人申请 / Approval | [Apache-2.0 · gated](https://huggingface.co/SAP/sap-rpt-1-oss) |
-| MotherNet · `mothernet` | [C](https://huggingface.co/microsoft/mothernet) | 1 | 手动导入 / Import | [Check checkpoint terms](https://huggingface.co/microsoft/mothernet) |
-| TabFlex · `tabflex` | [C](https://github.com/microsoft/ticl) | 3 | 手动导入 / Import | [Code license only](https://github.com/microsoft/ticl/blob/4d60af2dcec2182b389d24bc889a0a32b7984e37/LICENSE.txt) |
-| TabForestPFN · `tabforestpfn` | C | 1 | 暂停推荐 / Recommendation suspended | 仅限已授权的兼容文件 / Local authorized file only |
-| TabSTAR v1.1 · `tabstar_v1_1` | [C](https://huggingface.co/alana89/TabSTAR-v1.1-cls-20261011) · [R](https://huggingface.co/alana89/TabSTAR-v1.1-reg-20261009) | 4 分开 / separate | 手动导入 / Import | [Check checkpoint terms](https://huggingface.co/alana89/TabSTAR-v1.1-cls-20261011) |
+| TabForestPFN · `tabforestpfn` | [C](https://huggingface.co/FelixdenBreejen/TabForestPFN/tree/9c7138857460a25f86d20034cb034a7abf4230ac) | 1 | 发布方 / Publisher | [MIT](https://huggingface.co/FelixdenBreejen/TabForestPFN/blob/9c7138857460a25f86d20034cb034a7abf4230ac/README.md) |
 
 ### 在本机训练 · Local fitting
 
@@ -95,7 +106,7 @@ Use the ID with `tabbench info MODEL`. The file count includes configuration fil
 | EBM (InterpretML) · `ebm` | [CR](https://github.com/interpretml/interpret) | 另装依赖 / Optional | [软件 / Software](https://github.com/interpretml/interpret/blob/develop/LICENSE) |
 | Elastic Net · `elastic_net` | [R](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ElasticNet.html) | 基础安装 / Core | [软件 / Software](https://github.com/scikit-learn/scikit-learn/blob/main/COPYING) |
 | Extra Trees · `extra_trees` | [CR](https://scikit-learn.org/) | 基础安装 / Core | [软件 / Software](https://github.com/scikit-learn/scikit-learn/blob/main/COPYING) |
-| FT-Transformer / RTDL · `ft_transformer` | [CR](https://github.com/yandex-research/rtdl-revisiting-models) | 另装依赖 / Optional | [软件 / Software](https://github.com/yandex-research/rtdl-revisiting-models/blob/main/LICENSE) |
+| FT-Transformer / RTDL · `ft_transformer` | [CR](https://github.com/yandex-research/rtdl-revisiting-models) | 另装依赖 / Optional | [pytabkit](https://github.com/dholzmueller/pytabkit/blob/main/LICENSE.txt) |
 | Gaussian kernel (UQ) · `kernel` | R | 基础安装 / Core | TabBench · UQ |
 | Kernel SVM (RBF) · `kernel_svm` | [CR](https://scikit-learn.org/stable/modules/svm.html) | 基础安装 / Core | [软件 / Software](https://github.com/scikit-learn/scikit-learn/blob/main/COPYING) |
 | K-Nearest Neighbors (KNN) · `knn` | [CR](https://scikit-learn.org/stable/modules/neighbors.html) | 基础安装 / Core | [软件 / Software](https://github.com/scikit-learn/scikit-learn/blob/main/COPYING) |
@@ -105,15 +116,15 @@ Use the ID with `tabbench info MODEL`. The file count includes configuration fil
 | Ridge regression · `logistic_ridge` | [CR](https://scikit-learn.org/) | 基础安装 / Core | [软件 / Software](https://github.com/scikit-learn/scikit-learn/blob/main/COPYING) |
 | Tabular ResNet · `mlp` | [CR](https://pytorch.org/) | 另装依赖 / Optional | [软件 / Software](https://github.com/pytorch/pytorch/blob/main/LICENSE) |
 | NGBoost · `ngboost` | [CR](https://github.com/stanfordmlgroup/ngboost) | 另装依赖 / Optional | [软件 / Software](https://github.com/stanfordmlgroup/ngboost/blob/master/LICENSE) |
-| NODE · `node` | [CR](https://github.com/Qwicen/node) | 另装依赖 / Optional | [软件 / Software](https://github.com/Qwicen/node/blob/master/LICENSE.md) |
+| NODE · `node` | [CR](https://github.com/Qwicen/node) | 另装依赖 / Optional | [pytorch-tabular](https://github.com/manujosephv/pytorch_tabular/blob/main/LICENSE) |
 | Random Forest · `random_forest` | [CR](https://scikit-learn.org/) | 基础安装 / Core | [软件 / Software](https://github.com/scikit-learn/scikit-learn/blob/main/COPYING) |
 | RealMLP / PyTabKit · `realmlp` | [CR](https://github.com/dholzmueller/pytabkit) | 另装依赖 / Optional | [软件 / Software](https://github.com/dholzmueller/pytabkit/blob/main/LICENSE.txt) |
-| RTDL ResNet · `rtdl_resnet` | [CR](https://github.com/yandex-research/rtdl-revisiting-models) | 另装依赖 / Optional | [软件 / Software](https://github.com/yandex-research/rtdl-revisiting-models/blob/main/LICENSE) |
-| SAINT · `saint` | [CR](https://github.com/somepago/saint) | 另装依赖 / Optional | [软件 / Software](https://github.com/somepago/saint/blob/main/LICENSE) |
+| RTDL ResNet · `rtdl_resnet` | [CR](https://github.com/yandex-research/rtdl-revisiting-models) | 另装依赖 / Optional | [pytabkit](https://github.com/dholzmueller/pytabkit/blob/main/LICENSE.txt) |
+| SAINT · `saint` | [CR](https://github.com/somepago/saint) | 另装依赖 / Optional | [软件 / Software](https://github.com/somepago/saint/blob/e288e84c77a54cfd2ffb55a53678fb7cbbb16630/LICENSE) |
 | MLP (scikit-learn) · `sklearn_mlp` | [CR](https://scikit-learn.org/) | 基础安装 / Core | [软件 / Software](https://github.com/scikit-learn/scikit-learn/blob/main/COPYING) |
 | TabM · `tabm` | [CR](https://github.com/yandex-research/tabm) | 另装依赖 / Optional | [软件 / Software](https://github.com/yandex-research/tabm/blob/main/LICENSE) |
 | TabNet / DreamQuark · `tabnet` | [CR](https://github.com/dreamquark-ai/tabnet) | 另装依赖 / Optional | [软件 / Software](https://github.com/dreamquark-ai/tabnet/blob/develop/LICENSE) |
-| TabR · `tabr` | [CR](https://github.com/yandex-research/tabular-dl-tabr) | 另装依赖 / Optional | [软件 / Software](https://github.com/yandex-research/tabular-dl-tabr/blob/main/LICENSE) |
+| TabR · `tabr` | [CR](https://github.com/yandex-research/tabular-dl-tabr) | 另装依赖 / Optional | [pytabkit](https://github.com/dholzmueller/pytabkit/blob/main/LICENSE.txt) |
 | Decision Tree · `tree` | [CR](https://scikit-learn.org/stable/modules/tree.html) | 基础安装 / Core | [软件 / Software](https://github.com/scikit-learn/scikit-learn/blob/main/COPYING) |
 | XGBoost · `xgboost` | [CR](https://github.com/dmlc/xgboost) | 另装依赖 / Optional | [软件 / Software](https://github.com/dmlc/xgboost/blob/master/LICENSE) |
 

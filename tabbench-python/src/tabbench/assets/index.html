@@ -138,6 +138,7 @@
   <fieldset><legend>{{t("选择要比较的模型","Models to compare")}}</legend><button type="button" id="foldEvaluationModels" class="link selection-fold" aria-controls="modelChoices" hidden></button>
   <div id="modelChoices" class="modelChoices"></div>
   <a class="link manage" href="#models">{{t("从模型库添加模型","Add models from the library")}} →</a></fieldset>
+  <small id="stackPolicy" role="status" hidden></small>
   <div class="tuning-wrap">
   {{info("tuningSummary tuningOverview","调参与堆叠说明","About tuning and stacking")}}
   <span id="tuningOverview" hidden>{{t("调参在训练数据中选择树深度。堆叠根据折外预测学习模型权重。展开可修改设置。","Tuning selects tree depth on training data. Stacking learns model weights from out-of-fold predictions. Expand to adjust settings.")}}</span>
@@ -146,7 +147,7 @@
     <div class="help-heading"><label class="check"><input type="checkbox" name="tune" id="tune" value="auto" checked>{{t("自动选择树深度","Tune tree depth automatically")}}</label>{{info("tuneHelp","调参说明","About tuning")}}</div>
     <small hidden id="tuneHelp"></small>
     <div class="help-heading"><label for="stackMode">{{t("线性堆叠","Linear stacking")}}</label>{{info("stackHelp","堆叠说明","About stacking")}}</div>
-    <select id="stackMode">{{opt("auto","自动","Automatic")}}{{opt("custom","指定模型组","Choose model groups")}}{{opt("off","关闭","Off")}}</select>
+    <select id="stackMode" data-review="{{ review_stacking|tojson|forceescape }}">{{opt("auto","自动","Automatic")}}{{opt("custom","指定模型组","Choose model groups")}}{{opt("off","关闭","Off")}}</select>
     <div id="stackGroups" hidden>
       {% for key,zh,en in [("traditional","传统方法","Classical methods"),("foundation","基础模型","Foundation models"),("all","全部模型","All models")] %}
       <label class="check"><input type="checkbox" value="{{key}}" class="stack-scope" checked>{{t(zh,en)}}<small id="stackCount-{{key}}"></small></label>

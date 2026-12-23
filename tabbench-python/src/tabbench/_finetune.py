@@ -12,7 +12,7 @@ from ._model_lock import using_models
 BASES = ("tabicl", "tabpfn_v2", "tabpfn_2_5", "tabpfn_2_6", "tabpfn_3",
          "tabpfn_3_5", "tabpfn_3_5_fast", "kumo", "kumo_medium", "kumo_large",
          "lightpfn_2", "tabsil_1_5", "causilo_1_5", "mitra_v2", "tabpfnmix_1_0",
-         "tabforestpfn", "tabstar_v1_1", "sap_rpt_1_oss", "firepfn")
+         "tabforestpfn", "sap_rpt_1_oss", "firepfn")
 TUNED = {"custom_" + key: key for key in BASES}
 MAX_BYTES = 1536 * 1024**2
 

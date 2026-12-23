@@ -20,7 +20,7 @@ class FirstInstallTest(unittest.TestCase):
 
     def test_optional_checkpoints_have_task_specific_pinned_links(self):
         records = {m["workbench_id"]: m for m in model_library() if m["category"] == "foundation"}
-        self.assertEqual(len(records), 22)
+        self.assertEqual(len(records), 19)
         self.assertFalse(any(row["weights_bundled"] for row in records.values()))
         with tempfile.TemporaryDirectory() as cache, patch.dict(os.environ, TABBENCHR_CACHE_DIR=cache):
             for model in ("firepfn", "kumo_medium", "kumo_large", "tabsil_1_5", "causilo_1_5",

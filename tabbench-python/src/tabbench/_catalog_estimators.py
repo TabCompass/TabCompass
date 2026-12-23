@@ -74,21 +74,62 @@ def torch_network(model, device, seed, train, y, test, cls, assets):
 
 
 def forest(assets, device, train, y, test):
+    """Pre-norm adapter for the author's pinned HF release, not the Drive file."""
     import torch
-    sys.path.insert(0, assets["implementation"])
-    from tabularbench.models.foundation.foundation_transformer import FoundationTransformer
-    k = len(np.unique(y))
-    if train.shape[1] > 100 or k > 10:
+    from torch import nn
+    from torch.nn.functional import gelu
+
+    k, p = len(np.unique(y)), train.shape[1]
+    if p > 100 or k > 10:
         raise ValueError("TabForestPFN supports up to 100 encoded features and 10 classes.")
-    net = FoundationTransformer(100, 10, 512, 12, 4, 0., True, False, assets["file"])
-    net.load_state_dict(torch.load(assets["file"], weights_only=True, map_location="cpu"))
+
+    # The newer weights include a trained final normalization. The old upstream
+    # post-norm forward is incompatible. Require an exact match for every tensor.
+    dim = 512
+    net = nn.Module()
+    net.x_embedding = nn.ModuleDict({"x_embedding": nn.Linear(100, dim)})
+    net.y_embedding = nn.ModuleDict({"y_embedding": nn.Linear(1, dim)})
+    net.layers = nn.ModuleList(nn.ModuleDict({
+        "layer_norm1": nn.LayerNorm(dim),
+        "attention": nn.ModuleDict({"att": nn.MultiheadAttention(dim, 4, batch_first=True)}),
+        "layer_norm2": nn.LayerNorm(dim),
+        "linear1": nn.Linear(dim, 4 * dim),
+        "linear2": nn.Linear(4 * dim, dim),
+    }) for _ in range(12))
+    net.final_layer_norm = nn.LayerNorm(dim)
+    net.final_layer1 = nn.Linear(dim, 4 * dim)
+    net.final_layer2 = nn.Linear(4 * dim, 10)
+    net.load_state_dict(torch.load(assets["file"], weights_only=True, map_location="cpu"), strict=True)
     net.to(device).eval()
-    def tensor(x):
-        return torch.as_tensor(np.pad(x, ((0, 0), (0, 100 - x.shape[1]))), device=device)[None]
-    features, labels = tensor(train), torch.as_tensor(y, device=device)[None]
+
+    # Only the context sets the scale. Query rows never attend to one another.
+    center, scale = train.mean(0), train.std(0)
+    scale[scale < 1e-6] = 1
+    def embed(x):
+        z = np.clip((x - center) / scale, -10, 10) * (100 / max(p, 1)) ** 0.5
+        features = torch.as_tensor(z, dtype=torch.float32, device=device)
+        return net.x_embedding.x_embedding(nn.functional.pad(features, (0, 100 - p)))[None]
+
     with torch.inference_mode():
-        return torch.cat([net(features, labels, q)[0, :, :k].softmax(-1)
-                          for q in tensor(test).split(128, dim=1)]).cpu().numpy()
+        labels = torch.as_tensor(y, dtype=torch.float32, device=device).reshape(1, -1, 1)
+        context = embed(train) + net.y_embedding.y_embedding(labels)
+        # Reuse support keys across query batches and bound attention memory.
+        keys = []
+        def block(layer, x, support):
+            q = layer.layer_norm1(x)
+            x = x + layer.attention.att(q, support, support, need_weights=False)[0]
+            return x + layer.linear2(gelu(layer.linear1(layer.layer_norm2(x))))
+        for layer in net.layers:
+            keys.append(layer.layer_norm1(context))
+            context = block(layer, context, keys[-1])
+        outputs = []
+        for start in range(0, len(test), 128):
+            x = embed(test[start:start + 128])
+            for layer, support in zip(net.layers, keys):
+                x = block(layer, x, support)
+            logits = net.final_layer2(gelu(net.final_layer1(net.final_layer_norm(x))))
+            outputs.append(logits[0, :, :k].softmax(-1).cpu())
+        return torch.cat(outputs).numpy()
 
 
 def predict(job, train, y, test, work):
@@ -164,12 +205,6 @@ def predict(job, train, y, test, work):
         batch = min(len(train), 128)
         return fit_predict(fit, train, y if cls else y.astype("float32")[:, None], test, cls,
                            max_epochs=15, batch_size=batch, virtual_batch_size=batch, drop_last=len(train) % batch == 1)
-    elif model == "mothernet":
-        from ticl.prediction.mothernet import MotherNetClassifier
-        fit = MotherNetClassifier(path=assets["file"], device=device, inference_device=device)
-    elif model == "tabflex":
-        from ticl.prediction.tabflex import TabFlex
-        return TabFlex().fit(train, y).model.predict_proba(test)
     else:
         import pandas as pd
         if not isinstance(train, pd.DataFrame):
@@ -197,11 +232,6 @@ def predict(job, train, y, test, work):
         elif model == "sap_rpt_1_oss":
             from sap_rpt_oss import SAP_RPT_OSS_Classifier, SAP_RPT_OSS_Regressor
             fit = (SAP_RPT_OSS_Classifier if cls else SAP_RPT_OSS_Regressor)(bagging=1)
-        elif model == "tabstar_v1_1":
-            import torch
-            from tabstar.tabstarv1p1_model import TabSTARv1p1Classifier, TabSTARv1p1Regressor
-            fit = (TabSTARv1p1Classifier if cls else TabSTARv1p1Regressor)(device=torch.device(device), random_state=seed,
-                      pretrain_dataset_or_path=assets["repo"], max_epochs=2, output_dir=str(work / "tabstar"))
         else:
             raise ValueError("Unsupported model: " + model)
     return fit_predict(fit, train, y, test, cls)

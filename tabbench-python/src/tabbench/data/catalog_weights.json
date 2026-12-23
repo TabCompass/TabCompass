@@ -211,47 +211,15 @@
       ]
     }
   },
-  "tabstar_v1_1": {
-    "classification": {
-      "repo": "alana89/TabSTAR-v1.1-cls-20261011",
-      "revision": "4480a25fea83029b02b07c10b9f03a376481daaf",
-      "files": [
-        {
-          "name": "config.json",
-          "size": 307,
-          "digest": "a838df2508fffd6d5328d335083d7c644684e025"
-        },
-        {
-          "name": "model.safetensors",
-          "size": 185609732,
-          "digest": "32e2318efdb8e5f6c1664daa33398c6f6b632ffba42840a489689ad8134460d6"
-        }
-      ]
-    },
-    "regression": {
-      "repo": "alana89/TabSTAR-v1.1-reg-20261009",
-      "revision": "076160ddcfe71faa98841df274bc0ebdc5d2c093",
-      "files": [
-        {
-          "name": "config.json",
-          "size": 307,
-          "digest": "a838df2508fffd6d5328d335083d7c644684e025"
-        },
-        {
-          "name": "model.safetensors",
-          "size": 185609732,
-          "digest": "2b2beefb2cf5ea2d07bebea8c2aea503343abd9c10de8c5db1d5f371368bce7f"
-        }
-      ]
-    }
-  },
   "tabforestpfn": {
     "classification": {
+      "repo": "FelixdenBreejen/TabForestPFN",
+      "revision": "9c7138857460a25f86d20034cb034a7abf4230ac",
       "files": [
         {
           "name": "tabforestpfn.pt",
-          "size": 155862106,
-          "digest": "2ee2684b9e193f03c0a4f1579bf7b8cddc3b82ec3a2f8fb1b160d7eff79b33e0"
+          "size": 155866764,
+          "digest": "a2969acf2eaee33e92496bb03acd07a84c8f8a5f517aeb6508a1f3dfbb8c4229"
         }
       ]
     }

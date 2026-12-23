@@ -24,7 +24,7 @@ def catalog_predictor(cfg, work):
 
     def predict(x, y, query):
         previous = Path.cwd()
-        # AutoGluon and TabSTAR save checkpoints by default. Never let another
+        # AutoGluon saves checkpoints by default. Never let another
         # fold or another wild draw read these files or retain B copies.
         with TemporaryDirectory(dir=work, prefix="fit-") as directory:
             try:

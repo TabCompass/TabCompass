@@ -11,9 +11,13 @@
 
 ## 2. 准备公开 GitHub
 
-- [ ] 和导师、学校或单位、代码贡献者及其他权利人逐一确认源码和材料的归属、公开范围、署名与许可选择。确认能否公开示例、截图、评估结果和下载入口。保留书面记录。MIT 仍是备选。
+- [x] TabCompass 计划采用 MIT 许可。当前内部试用版的许可保持不变。
+- [x] 已按团队提供的顺序填写 [软件引用信息](../CITATION.cff)、Python 和 R 包的作者与维护者。
+- [x] 版权署名采用 `Copyright (c) 2026 TabCompass Contributors`。保留第三方材料的原始声明。
+- [ ] 按项目协议核实实际权利人、集体署名与 MIT 公开授权范围，保留书面记录。
+- [ ] 确认示例、截图、评估结果和下载入口的公开范围。
 - [ ] 逐项核对[第三方材料](../THIRD_PARTY.md)。分别检查代码、数据、模型权重、依赖、标识与引用。没有再分发授权的材料留在上游，确认下载流程遵守相应条款。
-- [ ] 确定公开维护者姓名、邮箱、项目地址、反馈渠道和引用作者次序。更新 CITATION.cff、R DESCRIPTION、Python 元数据、三个 LICENSE 及内部版本标记。不要提前移除发布保护。
+- [ ] 确定项目地址和反馈渠道。获授权后更新三个 LICENSE、R 和 Python 的许可字段及内部版本标记。不要提前移除发布保护。
 - [ ] 运行 `python TabBench-demo/lightweight/check_release.py --public` 查看待办。通过此检查仍需权利人批准。当前构建器仅接受内部标记，获批后再增加正式构建流程。
 - [ ] 审核 Git 历史、附件和日志，必要时从审查过的源码另建公开仓库。确认版本号与既有登记不冲突，再制作校验值、标签及 [GitHub Release](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)。同时提供含 R、Python 及三系统启动器的压缩包。
 

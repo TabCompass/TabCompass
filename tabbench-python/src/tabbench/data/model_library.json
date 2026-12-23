@@ -273,7 +273,7 @@
     "files": [
       "https://huggingface.co/jingang/TabICL/tree/main"
     ],
-    "terms": "https://huggingface.co/jingang/TabICL/blob/main/README.md",
+    "terms": "https://huggingface.co/jingang/TabICL/blob/4dcd344ece2c00be9e831fdd35bed57b5ad83e19/README.md",
     "workbench_id": "tabicl",
     "category": "foundation",
     "weights_bundled": false
@@ -310,7 +310,7 @@
     "files": [
       "https://huggingface.co/Layer6/TabDPT/tree/main"
     ],
-    "terms": "https://huggingface.co/Layer6/TabDPT/blob/main/LICENSE",
+    "terms": "https://huggingface.co/Layer6/TabDPT/blob/a5ca6e01c0fa09ec68c73e958e5199d1932abb3a/LICENSE",
     "workbench_id": "tabdpt",
     "category": "foundation",
     "weights_bundled": false
@@ -329,7 +329,7 @@
     "files": [
       "https://huggingface.co/nvidia/Kumo-Tabular/tree/main"
     ],
-    "terms": "https://huggingface.co/nvidia/Kumo-Tabular/blob/main/LICENSE",
+    "terms": "https://huggingface.co/nvidia/Kumo-Tabular/blob/c5893d418e162b9f841ae179dc767afefff73831/LICENSE",
     "workbench_id": "kumo",
     "category": "foundation",
     "weights_bundled": false
@@ -472,7 +472,7 @@
       "https://huggingface.co/autogluon/tabpfn-mix-1.0-classifier/tree/main",
       "https://huggingface.co/autogluon/tabpfn-mix-1.0-regressor/tree/main"
     ],
-    "terms": "https://huggingface.co/autogluon/tabpfn-mix-1.0-classifier",
+    "terms": "https://huggingface.co/autogluon/tabpfn-mix-1.0-classifier/blob/80a938af912a56967e8a62b8d36efba98adc116c/README.md",
     "workbench_id": "tabpfnmix_1_0",
     "category": "foundation",
     "weights_bundled": false,
@@ -493,7 +493,7 @@
       "https://huggingface.co/autogluon/mitra-classifier-2/tree/main",
       "https://huggingface.co/autogluon/mitra-regressor-2/tree/main"
     ],
-    "terms": "https://huggingface.co/autogluon/mitra-classifier-2",
+    "terms": "https://huggingface.co/autogluon/mitra-classifier-2/blob/edada0d20759c58ada8c8605c25f22f6e98ea5f0/README.md",
     "workbench_id": "mitra_v2",
     "category": "foundation",
     "weights_bundled": false,
@@ -506,11 +506,13 @@
     "tasks": [
       "classification"
     ],
-    "description": "仅兼容指定版本的本机分类权重。当前暂停推荐，未提供下载地址。",
-    "description_en": "Only the previously supported local classifier file is compatible. Recommendation suspended. No download link is provided.",
-    "source": "https://github.com/FelixdenBreejen/TabForestPFN",
-    "files": [],
-    "terms": "https://github.com/FelixdenBreejen/TabForestPFN",
+    "description": "仅用于分类，最多支持 100 个编码后特征和 10 个类别。按需下载作者发布的 MIT 权重，使用实验性 Pre-LN 推理适配器。旧版文件需更新。",
+    "description_en": "Classification only, up to 100 encoded features and 10 classes. Uses the author's MIT weights with an experimental pre-norm adapter. Older checkpoints need an update.",
+    "source": "https://huggingface.co/FelixdenBreejen/TabForestPFN",
+    "files": [
+      "https://huggingface.co/FelixdenBreejen/TabForestPFN/resolve/9c7138857460a25f86d20034cb034a7abf4230ac/tabforestpfn.pt"
+    ],
+    "terms": "https://huggingface.co/FelixdenBreejen/TabForestPFN/blob/9c7138857460a25f86d20034cb034a7abf4230ac/README.md",
     "workbench_id": "tabforestpfn",
     "category": "foundation",
     "weights_bundled": false,
@@ -625,58 +627,6 @@
     "adapter": "optional"
   },
   {
-    "id": "tabstar_v1_1",
-    "name": "TabSTAR v1.1",
-    "family": "foundation",
-    "tasks": [
-      "classification",
-      "regression"
-    ],
-    "description": "面向混合类型表格的 TabSTAR 预训练模型。",
-    "description_en": "TabSTAR pretrained models for heterogeneous tables.",
-    "source": "https://huggingface.co/alana89/TabSTAR-v1.1-cls-20261011",
-    "files": [],
-    "terms": "https://huggingface.co/alana89/TabSTAR-v1.1-cls-20261011",
-    "workbench_id": "tabstar_v1_1",
-    "category": "foundation",
-    "weights_bundled": false,
-    "adapter": "optional"
-  },
-  {
-    "id": "mothernet",
-    "name": "MotherNet",
-    "family": "foundation",
-    "tasks": [
-      "classification"
-    ],
-    "description": "从数据集生成分类器参数的预训练网络。",
-    "description_en": "A pretrained network that generates classifier parameters from a dataset.",
-    "source": "https://huggingface.co/microsoft/mothernet",
-    "files": [],
-    "terms": "https://huggingface.co/microsoft/mothernet",
-    "workbench_id": "mothernet",
-    "category": "foundation",
-    "weights_bundled": false,
-    "adapter": "optional"
-  },
-  {
-    "id": "tabflex",
-    "name": "TabFlex",
-    "family": "foundation",
-    "tasks": [
-      "classification"
-    ],
-    "description": "Microsoft TiCL 项目中的表格分类方法。",
-    "description_en": "Tabular classification method from Microsoft's TiCL project.",
-    "source": "https://github.com/microsoft/ticl",
-    "files": [],
-    "terms": "https://github.com/microsoft/ticl/blob/4d60af2dcec2182b389d24bc889a0a32b7984e37/LICENSE.txt",
-    "workbench_id": "tabflex",
-    "category": "foundation",
-    "weights_bundled": false,
-    "adapter": "optional"
-  },
-  {
     "id": "tabm",
     "name": "TabM",
     "family": "neural",
@@ -723,11 +673,12 @@
     "description_en": "Reference residual-network architecture for tabular data.",
     "source": "https://github.com/yandex-research/rtdl-revisiting-models",
     "files": [],
-    "terms": "https://github.com/yandex-research/rtdl-revisiting-models/blob/main/LICENSE",
+    "terms": "https://github.com/dholzmueller/pytabkit/blob/main/LICENSE.txt",
     "workbench_id": "rtdl_resnet",
     "category": "neural",
     "weights_bundled": false,
-    "adapter": "optional"
+    "adapter": "optional",
+    "implementation": "pytabkit"
   },
   {
     "id": "ft_transformer",
@@ -741,11 +692,12 @@
     "description_en": "Tokenizes features and models their interactions with a Transformer.",
     "source": "https://github.com/yandex-research/rtdl-revisiting-models",
     "files": [],
-    "terms": "https://github.com/yandex-research/rtdl-revisiting-models/blob/main/LICENSE",
+    "terms": "https://github.com/dholzmueller/pytabkit/blob/main/LICENSE.txt",
     "workbench_id": "ft_transformer",
     "category": "neural",
     "weights_bundled": false,
-    "adapter": "optional"
+    "adapter": "optional",
+    "implementation": "pytabkit"
   },
   {
     "id": "tabr",
@@ -759,11 +711,12 @@
     "description_en": "Retrieval-augmented network using related training examples.",
     "source": "https://github.com/yandex-research/tabular-dl-tabr",
     "files": [],
-    "terms": "https://github.com/yandex-research/tabular-dl-tabr/blob/main/LICENSE",
+    "terms": "https://github.com/dholzmueller/pytabkit/blob/main/LICENSE.txt",
     "workbench_id": "tabr",
     "category": "neural",
     "weights_bundled": false,
-    "adapter": "optional"
+    "adapter": "optional",
+    "implementation": "pytabkit"
   },
   {
     "id": "tabnet",
@@ -795,11 +748,12 @@
     "description_en": "Neural oblivious decision ensembles for tabular prediction.",
     "source": "https://github.com/Qwicen/node",
     "files": [],
-    "terms": "https://github.com/Qwicen/node/blob/master/LICENSE.md",
+    "terms": "https://github.com/manujosephv/pytorch_tabular/blob/main/LICENSE",
     "workbench_id": "node",
     "category": "neural",
     "weights_bundled": false,
-    "adapter": "optional"
+    "adapter": "optional",
+    "implementation": "pytorch-tabular"
   },
   {
     "id": "saint",
@@ -813,7 +767,7 @@
     "description_en": "Tabular attention over features and observations.",
     "source": "https://github.com/somepago/saint",
     "files": [],
-    "terms": "https://github.com/somepago/saint/blob/main/LICENSE",
+    "terms": "https://github.com/somepago/saint/blob/e288e84c77a54cfd2ffb55a53678fb7cbbb16630/LICENSE",
     "workbench_id": "saint",
     "category": "neural",
     "weights_bundled": false,

@@ -1,7 +1,7 @@
 library(tabbenchR)
 catalog <- tab_datasets()
 stopifnot(sum(catalog$access == "bundled") == 10L, !anyDuplicated(catalog$id),
-          nrow(tab_datasets(TRUE)) == 73L, nrow(model_library()) == 45L)
+          nrow(tab_datasets(TRUE)) == 73L, nrow(model_library()) == 42L, sum(model_library()$category == "foundation") == 19L)
 stopifnot(!("tree_cover" %in% catalog$id), sum(tab_datasets(TRUE)$access == "external") == 63L)
 # Only the package examples have all input columns preselected.
 catalog <- subset(catalog, access == "bundled")

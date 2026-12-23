@@ -2,7 +2,13 @@ Package: tabbenchR
 Type: Package
 Title: Local Evaluation of Tabular Foundation Models and Baselines
 Version: 1.0.0
-Authors@R: person("TabBench", "Contributors", email = "maintainer@example.invalid", role = c("aut", "cre"))
+Authors@R: c(
+    person("Qi", "Zhou", role = "aut"),
+    person("Yunhao", "Su", role = "aut"),
+    person("Yuebei", "Shi", email = "nofish@zju.edu.cn", role = c("aut", "cre")),
+    person("Zijian", "Guo", role = "aut"),
+    person("Peter", "Bühlmann", role = "aut")
+    )
 Description: Evaluate tabular models with reproducible data splits, nested
     tuning, linear stacking and probabilistic scoring. A local Shiny workbench
     and shared Python engine support uploaded tables, example datasets,

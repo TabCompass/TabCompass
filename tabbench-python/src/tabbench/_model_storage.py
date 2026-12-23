@@ -15,7 +15,6 @@ import sys
 import tempfile
 
 from . import _runtime, _shared_deps as shared, platform_support as platform
-from ._catalog_assets import MICROSOFT
 from ._foundation_weights import CHECKPOINTS, DPT_CHECKPOINT
 from ._model_lock import ModelBusy, model_access
 from ._storage_home import read_roots
@@ -189,11 +188,6 @@ class _Inventory:
                         if _exists(root, receipt):
                             self.add(key, receipt)
                             owners.add(key)
-                    for name in MICROSOFT.get(key, ()):
-                        checkpoint = shared.site(prefix) / "ticl" / "models_diff" / name
-                        if _exists(root, checkpoint):
-                            self.add(key, checkpoint)
-                            owners.add(key)
                 # A failed setup can leave an environment without receipts.
                 # Count the runtime once and expose it separately for cleanup.
                 self.environment(prefix, owners, "runtime-" + stem, lock)
@@ -245,7 +239,7 @@ class _Inventory:
                 kept.add(layer)
                 for prefix in folders:
                     peers.update(self.users[prefix] - {key})
-        # Some legacy Microsoft checkpoints reside inside their environment.
+        # Count nested files only once when removing an entire directory.
         paths = {p for p in paths if not any(parent in paths for parent in p.parents)}
         return paths, kept, peers
 

@@ -62,6 +62,8 @@ def _print_plan(plan):
         if t["ready"] and t.get("version_tracked") is False:
             status = "ready (legacy verification, release ID not recorded)"
         print(f"  {plan['id']} / {t['task']} / {t['device']}  {status}")
+        if t.get("terms") and t["terms"] != plan.get("terms"):
+            print("    Task terms:", t["terms"])
         if t["source"]:
             print("    " + t["source"] + ("  @ " + t["revision"] if t["revision"] else ""))
     if plan["shared_files"]:

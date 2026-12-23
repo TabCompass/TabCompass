@@ -44,4 +44,4 @@ Choose **Iris species**, keep `Species` as the target and click **Run comparison
 | Quantify uncertainty | TabCUQ estimates a confidence interval for the conditional mean. Split conformal gives a prediction interval for a new outcome. |
 | Check availability | [Model access and downloads](tabbench-python/docs/RESOURCE_ACCESS.md) · [Supported platforms](tabbench-python/src/tabbench/data/PLATFORM_SUPPORT.md) |
 
-The catalog lists 45 model entries including versions, 10 bundled datasets and 63 external datasets. Optional model weights and external datasets are acquired separately under their own terms. See [third-party materials](THIRD_PARTY.md), [reporting guidance](SECURITY.md) and the [release checklist](docs/release-checklist.md).
+The catalog lists 42 model entries including 19 foundation model versions, 10 bundled datasets and 63 external datasets. Optional model weights and external datasets are acquired separately under their own terms. See [third-party materials](THIRD_PARTY.md), [reporting guidance](SECURITY.md) and the [release checklist](docs/release-checklist.md).

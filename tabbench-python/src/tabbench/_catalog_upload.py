@@ -5,7 +5,7 @@ from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 from flask import Request, request
 
-from ._catalog_assets import MICROSOFT, copy_checked, valid
+from ._catalog_assets import copy_checked, valid
 from ._tables import MIB, _text
 
 
@@ -28,15 +28,11 @@ def configure_upload(model, task):
         from .foundation import official_file
         specs = [official_file(model, task)]
     elif model in OPTIONAL and supports_task(model, task):
-        if model in MICROSOFT:
-            specs = [dict(name=name) for name in MICROSOFT[model]]
-        else:
-            specs = _weights().get(model, {}).get(task, {}).get("files", [])
+        specs = _weights().get(model, {}).get(task, {}).get("files", [])
     if not specs:
         raise ValueError(_text("这个模型和任务不支持导入官方文件。", "This model and task do not accept local release files."))
     request.catalog_files = {Path(f["name"]).name: f for f in specs}
-    # Microsoft publishes no pinned sizes in our catalog. Bound each checkpoint.
-    request.max_content_length = sum(f.get("size", 1024 * MIB) for f in specs) + MIB
+    request.max_content_length = sum(f["size"] for f in specs) + MIB
     request.max_form_parts = len(specs) + 2
 
 
@@ -64,10 +60,7 @@ def prepare_selected(model, task, prepare):
             dest = Path(folder) / spec["name"]
             dest.parent.mkdir(parents=True, exist_ok=True)
             tmp.replace(dest)
-            # For unpinned Microsoft files the isolated worker verifies the
-            # publisher digest or uses restricted checkpoint loading.
-            if not 0 < dest.stat().st_size <= spec.get("size", 1024 * MIB) or (
-                    "digest" in spec and not valid(dest, spec)):
+            if not valid(dest, spec):
                 name = spec["name"]
                 raise ValueError(_text(f"{name} 与所选版本或任务不匹配，请核对已获准的文件。",
                                        f"{name} does not match this release or task. Check your authorized local file."))

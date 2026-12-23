@@ -277,7 +277,9 @@ def create_app(edition="Python", *, history_dir=None):
     @app.get("/")
     def index():
         from ._release import VERSION
-        return render_template("index.html", catalog=_records(tab_datasets(include_external=True)),
+        from .model_access import REVIEW_STACKING
+        return render_template("index.html", review_stacking=sorted(REVIEW_STACKING),
+                               catalog=_records(tab_datasets(include_external=True)),
                                model_library=model_library(), architectures=_finetune.architectures(),
                                quantile_models=QUANTILE_MODELS, uq_models=UQ_MODELS,
                                uq_accelerated=(*FOUNDATIONS, *NETWORKS,

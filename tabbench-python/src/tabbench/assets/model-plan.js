@@ -189,7 +189,12 @@ async function showModelPlan(card, device, origin, forFineTune = false) {
       const title = plan.tasks.every(t => t.source === item.source) ? "" : taskName(item.task) + " · ";
       appendLink(links,title + tr("发布方页面 ↗","Publisher ↗"),item.source);
     }
-    appendLink(links, tr("使用条款 ↗","Terms of use ↗"),plan.terms);
+    const termsTitle = plan.implementation ? plan.implementation + tr(" 实现许可 ↗"," implementation license ↗") :
+      tr("使用条款 ↗","Terms of use ↗");
+    const distinctTerms = new Set(plan.tasks.map(item => item.terms).filter(Boolean));
+    if (distinctTerms.size > 1) {
+      for (const item of plan.tasks) appendLink(links, taskName(item.task) + " · " + termsTitle, item.terms);
+    } else appendLink(links, termsTitle, plan.terms);
     if (plan.install_hint) {
       box.append(el("p", tr(plan.install_hint_zh || "若 macOS 提示缺少 libomp，请在终端运行 brew install libomp，然后重试。", plan.install_hint),
         plan.openmp === "found" ? "muted" : "weight-warning"));

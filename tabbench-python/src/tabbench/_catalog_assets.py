@@ -1,12 +1,10 @@
 """Materialize catalog assets in a user cache, outside the distribution."""
-import base64
 import hashlib
-import importlib.util
 from pathlib import Path
 import shutil
 import tempfile
 import time
-from urllib.request import Request, urlopen
+from urllib.request import urlopen
 from urllib.error import HTTPError, URLError
 
 if __package__:
@@ -15,19 +13,6 @@ else:
     from _setup_progress import hub_download
 
 
-AZURE = "https://amuellermothernet.blob.core.windows.net/models/"
-MICROSOFT = {
-    "mothernet": ["mn_Dclass_average_03_25_2024_17_14_32_epoch_3970.cpkt"],
-    "tabflex": [
-        "ssm_tabpfn_b4_maxnumclasses100_modellinear_attention_numfeatures1000_n1024_validdatanew_warm_08_23_2024_19_25_40_epoch_3140.cpkt",
-        "ssm_tabpfn_b4_largedatasetTrue_modellinear_attention_nsamples50000_08_01_2024_22_05_50_epoch_110.cpkt",
-        "ssm_tabpfn_modellinear_attention_08_28_2024_19_00_44_epoch_3110.cpkt",
-    ],
-}
-FOREST_FILES = {
-    "embedding.py": "ba444584108a164f0e8d1fa63cd93f85ddec48056cfafefe6729ff99064037e0",
-    "foundation_transformer.py": "e932c17122ad11d5a7d8cccda9cf65867cbf25671a8f350a41ac2eab53498855",
-}
 SAINT_FILES = {
     "model.py": "c13c8c2c031984f676ccf45bbc78d1f3ffe40c5a0d563acd8cc19f485127de8b",
     "pretrainmodel.py": "9901442fff7371c5fe551ba3e551c0aaa411309ce06decd535bb2d6ef5c5d3c0",
@@ -88,48 +73,10 @@ def copy_checked(dest, source, check):
         path.unlink(missing_ok=True)
 
 
-def microsoft(model, local):
-    root = Path(importlib.util.find_spec("ticl").origin).parent / "models_diff"
-    paths, restricted_load = [], False
-    for name in MICROSOFT[model]:
-        dest, url = root / name, AZURE + name
-        source = local_file(local, name, len(MICROSOFT[model]) == 1)
-        if source is None:
-            raise ValueError("Select all publisher-approved files before importing.")
-        try:
-            with urlopen(Request(url, method="HEAD"), timeout=30) as response:
-                size = int(response.headers["Content-Length"])
-                md5 = response.headers.get("Content-MD5")
-        except (URLError, TimeoutError) as exc:
-            if source is None:
-                raise ValueError("Could not reach the publisher. Download and select the official checkpoint: " + url) from exc
-            size, md5 = None, None
-        if source and not md5:
-            # Do not fetch a second copy when the user selected a checkpoint.
-            import torch
-            def safe_checkpoint(p):
-                if size is not None and p.stat().st_size != size:
-                    return False
-                state = torch.load(p, map_location="cpu", weights_only=True)
-                return isinstance(state, (dict, tuple, list)) and bool(state)
-            copy_checked(dest, source.open("rb"), safe_checkpoint)
-            restricted_load = True
-            paths.append(dest)
-            continue
-        if md5:
-            expected = base64.b64decode(md5).hex()
-            def check(p):
-                return p.stat().st_size == size and digest(p, "md5") == expected
-            copy_checked(dest, source.open("rb"), check)
-        paths.append(dest)
-    return paths, restricted_load
-
-
 def prepare_encoder(hub, repo, revision):
     """Only fetch the named encoder files, never the imported model itself."""
     if (repo, revision) not in {
         ("sentence-transformers/all-MiniLM-L6-v2", "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"),  # Apache-2.0
-        ("intfloat/e5-small-v2", "ffb93f3bd4047442299a41ebb6fa998a38507c52"),  # MIT
     }:
         raise ValueError("Text encoder revision not approved for automatic download.")
     directory = hub / ("models--" + repo.replace("/", "--"))
@@ -154,8 +101,7 @@ def prepare_assets(job):
     local = Path(job["local"]) if job.get("local") else None
     paths, assets = [], {}
     if manifest and "repo" in manifest:
-        # The two TabSTAR heads use the same external text encoder and tokenizer.
-        hub = (store.parent / "classification" if model == "tabstar_v1_1" else store) / "hub"
+        hub = store / "hub"
         repo = hub / ("models--" + manifest["repo"].replace("/", "--"))
         root = repo / "snapshots" / manifest["revision"]
         for spec in manifest["files"]:
@@ -164,9 +110,6 @@ def prepare_assets(job):
             source = local_file(local, name, len(manifest["files"]) == 1)
             if source is None and name in job.get("cached", {}):
                 source = Path(job["cached"][name])
-            previous = store / "hub" / dest.relative_to(hub)
-            if source is None and previous != dest and valid(previous, spec):
-                source = previous
             if source and not valid(source, spec):
                 raise ValueError("File differs from the official release: " + name)
             if not valid(dest, spec):
@@ -189,30 +132,13 @@ def prepare_assets(job):
         assets.update(root=str(root), hub=str(hub), repo=manifest["repo"], file=str(paths[0]))
         if model in ENCODERS:
             paths.extend(prepare_encoder(hub, *ENCODERS[model]))
-    if model == "tabforestpfn":
-        spec = manifest["files"][0]
-        dest = store / spec["name"]
-        manual = local_file(local, spec["name"], single=True)
-        if manual is None and spec["name"] in job.get("cached", {}):
-            manual = Path(job["cached"][spec["name"]])
-        if manual and not valid(manual, spec):
-            raise ValueError("File mismatch. Only the locally authorized release matching the displayed SHA-256 is accepted.")
-        if not valid(dest, spec):
-            if manual is None:
-                raise ValueError("Select the official file after confirming the checkpoint terms.")
-            copy_checked(dest, manual.open("rb"), lambda p: valid(p, spec))
-        paths.append(dest)
-        assets["file"] = str(dest)
     mitra_regression = model == "mitra_v2" and job["task"] == "regression"
-    if model in ("saint", "tabforestpfn") or mitra_regression:
+    if model == "saint" or mitra_regression:
         if model == "saint":
             base = "https://raw.githubusercontent.com/somepago/saint/e288e84c77a54cfd2ffb55a53678fb7cbbb16630/models/"
             folder, specs = "saint_upstream", SAINT_FILES
         elif mitra_regression:
             folder, specs = "mitra_upstream", {"patches.py": "863d41d1a8f5b93a57b219303b0ca54ef3ff698be15bb7f85dccb47fcbeeedfb"}
-        else:
-            base = "https://raw.githubusercontent.com/FelixdenBreejen/TabForestPFN/53114795d3c96f87348a7ccbb675665e9d3e5243/tabularbench/models/foundation/"
-            folder, specs = "tabularbench/models/foundation", FOREST_FILES
         for name, expected in specs.items():
             path = store / "implementation" / folder / name
             if not path.is_file() or digest(path, "sha256") != expected:
@@ -225,7 +151,4 @@ def prepare_assets(job):
                 copy_checked(path, source, lambda p: digest(p, "sha256") == expected)
             paths.append(path)
         assets["implementation"] = str(store / "implementation")
-    if model in MICROSOFT:
-        paths, assets["restricted_load"] = microsoft(model, local)
-        assets["file"] = str(paths[0])
     return {"assets": assets, "checked": [(str(p), p.stat().st_size, p.stat().st_mtime_ns) for p in paths]}

@@ -36,6 +36,9 @@ def stack_groups(requested, models, task, model_options=None):
     if not isinstance(requested, (list, tuple)) or any(g not in GROUPS for g in requested):
         raise ValueError("Use stacking='auto', False, or a selection of traditional, foundation and all.")
     unique = list(dict.fromkeys(models))
+    if auto:
+        from .model_access import REVIEW_STACKING
+        unique = [m for m in unique if m.removeprefix("custom_") not in REVIEW_STACKING]
     kinds = categories().copy()
     if "custom_mlp" in unique and model_options:
         from .custom_mlp import _read, _load

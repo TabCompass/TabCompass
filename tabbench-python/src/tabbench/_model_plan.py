@@ -151,7 +151,7 @@ def model_plan(model, task=None, device="auto", version=None, *, _lookup=None):
             url = state["files"][0].get("url", "")
             if "/resolve/" in url:
                 revision = url.split("/resolve/", 1)[1].split("/")[0]
-        checks.append(dict(task=t, ready=bool(state.get("ready")), device=requested, source=state.get("publisher_page") or source,
+        checks.append(dict(task=t, terms=state.get("task_terms") or meta.get("terms"), ready=bool(state.get("ready")), device=requested, source=state.get("publisher_page") or source,
                            revision=revision, requirement=requirement, needs_update=bool(state.get("needs_update")),
                            version_tracked=state.get("version_tracked"),
                            backend_ready=bool(state.get("backend_ready") or state.get("ready"))))
@@ -184,7 +184,7 @@ def model_plan(model, task=None, device="auto", version=None, *, _lookup=None):
                 terms=(state.get("task_terms") if len(tasks) == 1 else None) or meta.get("terms"), uq=key in UQ_MODELS, packages=packages,
                 ready=all(v["ready"] for v in checks), estimated_bytes=total,
                 separate_weights=separate_weights(key), shared_files=sum(len(f["tasks"])>1 for f in items),
-                access=policy(key), install_hint=hint, manual=key in MANUAL and bool(missing))
+                implementation=meta.get("implementation"), access=policy(key), install_hint=hint, manual=key in MANUAL and bool(missing))
     if key == "xgboost" and not plan["ready"]:
         from .platform_support import xgboost_preflight
         plan.update(xgboost_preflight())

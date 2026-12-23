@@ -14,6 +14,22 @@ from tabbench.benchmark import MODEL_IDS
 
 
 class StackTest(unittest.TestCase):
+    def test_output_terms_apply_to_automatic_stacks_and_fine_tunes(self):
+        review = ["tabpfn_2_5", "tabpfn_2_6",
+                  "tabpfn_3", "tabpfn_3_5", "tabpfn_3_5_fast", "custom_tabpfn_3_5", "custom_tabpfn_2_6"]
+        allowed = ["tabforestpfn", "tabpfn_v2", "sap_rpt_1_oss", "causilo_1_5", "tabicl"]
+        all_models = ["linear", "tree"] + review + allowed
+        old = all_models.copy()
+        for mode in (True, "auto"):
+            groups = stack_groups(mode, all_models, "classification")
+            self.assertEqual(groups["stack_foundation"], allowed)
+            self.assertEqual(groups["stack_all"], ["linear", "tree"] + allowed)
+            self.assertEqual(groups["stack_traditional"], ["linear", "tree"])
+            self.assertFalse(stack_groups(mode, review + ["linear"], "classification"))
+            self.assertFalse(stack_groups(mode, ["custom_tabpfn_3", "tabicl"], "regression"))
+        self.assertEqual(all_models, old)
+        self.assertEqual(stack_groups(["all"], all_models, "classification")["stack_all"], all_models)
+
     def test_scopes_and_aliases(self):
         self.assertEqual(set(categories()), set(MODEL_IDS))
         models = ["linear", "logistic_ridge", "custom_fm", "tabicl", "mlp", "tree"]

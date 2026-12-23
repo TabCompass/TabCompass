@@ -36,7 +36,7 @@ class Devices(unittest.TestCase):
                              cat._paths("tabpfn_3_5","regression","mps"))
             self.assertTrue(cat._tabpfn_metal("tabpfn_3_5"))
             self.assertFalse(cat._tabpfn_metal("firepfn"))
-            self.assertTrue(cat._platform_requirement("tabflex"))
+            self.assertTrue(cat._platform_requirement("firepfn"))
             self.assertEqual(ps._packages("xgboost",host()),["xgboost==3.4.1"])
             self.assertIsNone(ps.installer_requirement("xgboost",host=host()))
 

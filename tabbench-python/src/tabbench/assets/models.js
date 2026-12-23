@@ -689,8 +689,8 @@ function modelDetails(m, state) {
       }
       if (!manual || !status.publisher_page) appendLink(links, tr("项目来源 ↗", "Project ↗"), entry.source);
       const terms = status.task_terms || entry.terms;
-      const codeOnly = id === "tabflex";
-      if (terms && terms !== entry.source) appendLink(links, codeOnly ? tr("代码许可 ↗","Code license ↗") : tr("使用条款 ↗", "Terms ↗"), terms);
+      if (entry.implementation) appendLink(links, entry.implementation + tr(" 实现许可 ↗", " implementation license ↗"), terms);
+      else if (terms && terms !== entry.source) appendLink(links, tr("使用条款 ↗", "Terms ↗"), terms);
     }
     if (links.childElementCount) box.append(links);
     if (id in cpuSetupPages) {

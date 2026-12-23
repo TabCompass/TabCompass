@@ -6,6 +6,14 @@ build-backend = "setuptools.build_meta"
 name = "tabbench-local"
 version = "1.0.0"
 description = "A local workbench for comparing tabular foundation models and baselines"
+authors = [
+    { name = "Qi Zhou" },
+    { name = "Yunhao Su" },
+    { name = "Yuebei Shi" },
+    { name = "Zijian Guo" },
+    { name = "Peter Bühlmann" },
+]
+maintainers = [{ name = "Yuebei Shi", email = "nofish@zju.edu.cn" }]
 readme = "README.md"
 license = "LicenseRef-TabBench-Internal"
 license-files = ["LICENSE"]

@@ -37,14 +37,74 @@ class Access(unittest.TestCase):
                 if key in access.MANUAL:
                     self.assertTrue(all(not f.get("url") for f in plan["files"]))
                     self.assertFalse(any("resolve/" in url for _,url in access._targets(plan)))
-            self.assertEqual(len(access.OPEN), 10)
-            self.assertEqual(len(access.MANUAL), 12)
+            self.assertEqual(len(access.OPEN), 11)
+            self.assertEqual(len(access.MANUAL), 8)
             self.assertFalse(access.MANUAL.intersection(access.OPEN))
             self.assertTrue(set(access.LIMITED) <= access.MANUAL)
             for key in ("google_tabfm","limix","limix_2","limix_2_1016"):
                 with self.assertRaises(ValueError):
                     model_plan(key,device="cpu")
             self.assertFalse(access.check_model_network("linear",device="cpu")["checks"])
+
+    def test_forest_release_and_implementation_notices(self):
+        from tabbench._catalog_assets import prepare_assets
+        from tabbench.catalog_adapters import _weights
+        plan = model_plan("tabforestpfn", device="cpu")
+        self.assertEqual(plan["access"]["license"], "MIT")
+        self.assertFalse(plan["manual"])
+        self.assertEqual([t["task"] for t in plan["tasks"]], ["classification"])
+        item, = plan["files"]
+        self.assertEqual(item["size"], 155866764)
+        self.assertEqual(item["sha256"], "a2969acf2eaee33e92496bb03acd07a84c8f8a5f517aeb6508a1f3dfbb8c4229")
+        self.assertIn("/FelixdenBreejen/TabForestPFN/resolve/9c7138857460a25f86d20034cb034a7abf4230ac/tabforestpfn.pt", item["url"])
+        spec = _weights()["tabforestpfn"]["classification"]
+        job = dict(model="tabforestpfn", task="classification", store=str(self.home), manifest=dict(spec, revision="main"))
+        with self.assertRaisesRegex(ValueError, "publisher permission"):
+            prepare_assets(job)
+        old = self.home / "old.pt"
+        old.write_bytes(b"old checkpoint")
+        with self.assertRaisesRegex(ValueError, "differs"):
+            prepare_assets(dict(job, manifest=spec, local=str(old)))
+        self.assertEqual(old.read_bytes(), b"old checkpoint")
+        for key in ("rtdl_resnet", "ft_transformer", "tabr", "node"):
+            plan = model_plan(key, device="cpu")
+            self.assertIn("pytorch_tabular" if key == "node" else "pytabkit", plan["terms"])
+            self.assertNotEqual(plan["source"], plan["terms"])
+
+    def test_both_task_terms_and_output_notices(self):
+        for key in ("tabpfn_v2", "mitra_v2", "tabpfnmix_1_0"):
+            tasks = model_plan(key, device="cpu")["tasks"]
+            self.assertEqual(len({task["terms"] for task in tasks}), 2)
+            for task in tasks:
+                self.assertIn(task["revision"], task["terms"])
+        for key in access.LIMITED:
+            self.assertIn("商业", access.policy(key)["zh"])
+            self.assertIn("outputs", access.policy(key)["en"])
+        self.assertTrue(access.policy("custom_tabpfn_v2")["auto_stack"])
+        self.assertFalse(access.policy("custom_tabpfn_3_5")["auto_stack"])
+
+    def test_retired_models_have_no_entry_points(self):
+        from tabbench.benchmark import MODEL_IDS
+        from tabbench.inference import UQ_MODELS
+        from tabbench.catalog_adapters import OPTIONAL, _weights
+        from tabbench._finetune import TUNED
+        from tabbench._stacking import categories
+        retired = {"tabstar_v1_1", "mothernet", "tabflex", "custom_tabstar_v1_1"}
+        for table in (_registry(), _weights(), MODEL_IDS, UQ_MODELS, OPTIONAL, TUNED, categories(),
+                      access.OPEN, access.MANUAL, access.ENCODERS, access.REVIEW_STACKING):
+            self.assertTrue(retired.isdisjoint(table))
+        with patch("tabbench.catalog_adapters._invoke", side_effect=AssertionError("installer")):
+            for key in retired:
+                with self.assertRaises(ValueError):
+                    model_plan(key, device="cpu")
+            for edition in ("Python", "R"):
+                client = create_app(edition, history_dir=self.home/edition).test_client()
+                page = client.get("/").get_data(as_text=True).lower()
+                for key in retired:
+                    self.assertNotIn(key, page)
+                    result = client.post("/models/setup", data={"model":key, "device":"cpu"},
+                                         headers={"X-TabBench":"1"})
+                    self.assertEqual(result.status_code, 400, key)
 
     def test_manual_missing_is_blocked_before_creating_any_environments(self):
         with patch("tabbench.catalog_adapters._invoke", side_effect=AssertionError("installer")), \
@@ -99,7 +159,7 @@ class Access(unittest.TestCase):
                 send.assert_not_called()
                 out=client.post("/models/network",data=args,headers=headers)
                 self.assertGreater(len(out.get_json()["checks"]),1)
-                self.assertEqual(client.post("/models/setup",data={"model":"tabstar_v1_1","device":"cpu"},headers=headers).status_code,400)
+                self.assertEqual(client.post("/models/setup",data={"model":"sap_rpt_1_oss","device":"cpu"},headers=headers).status_code,400)
 
     def test_unclear_external_datasets_have_no_direct_link(self):
         path=Path(access.__file__).parent/"data/catalog.csv"
@@ -124,7 +184,13 @@ class Access(unittest.TestCase):
                     for endpoint in ["/models/setup", "/prepare/classification"]:
                         self.assertEqual(client.post(endpoint,data={"model":key,"device":"cpu"},
                                                      headers=headers).status_code,400,key)
-                self.assertNotIn("publisher_page",states["tabforestpfn"])
+                self.assertEqual(states["tabforestpfn"]["access"]["mode"], "publisher")
+                self.assertTrue(states["tabforestpfn"]["access"]["auto_stack"])
+                page = client.get("/").get_data(as_text=True)
+                self.assertIn('id="stackPolicy"', page)
+                self.assertIn('data-review=', page)
+                for model in access.REVIEW_STACKING:
+                    self.assertFalse(states[model]["access"]["auto_stack"])
                 self.assertIn("/tree/", states["tabpfn_3_5"]["publisher_page"])
 
     def test_import_can_fetch_only_allowlisted_encoder_files(self):
@@ -141,7 +207,7 @@ class Access(unittest.TestCase):
             path.write_bytes(b"encoder")
             return str(path)
         with patch.dict(sys.modules, huggingface_hub=SimpleNamespace(hf_hub_download=download)):
-            for key in access.MANUAL - {"mothernet","tabflex","tabforestpfn"}:
+            for key in access.MANUAL:
                 job = dict(model=key,task="classification",store=str(self.home/key),local=None,
                            manifest=_weights()[key]["classification"])
                 with self.assertRaisesRegex(ValueError, "import"):

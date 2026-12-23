@@ -10,7 +10,6 @@ import tempfile
 
 from ._model_lock import using_models
 from ._runtime import TABPFN_MPS, apple_silicon, cache_root, resolve_runtime, selected_device, setup_lock
-from ._catalog_assets import MICROSOFT
 from .model_access import OPEN, MANUAL, manual_message
 from .datasets import model_library
 from .platform_support import OPTIONAL_CPU_MODELS, installer_requirement, prepare_cpu
@@ -25,7 +24,6 @@ GROUPS = {
     "causilo": ("causilo_1_5",), "firepfn": ("firepfn",),
     "autogluon": ("mitra_v2", "tabpfnmix_1_0"), "tabforest": ("tabforestpfn",),
     "sap": ("sap_rpt_1_oss",),
-    "tabstar": ("tabstar_v1_1",), "ticl": ("mothernet", "tabflex"),
     "pytabkit": ("realmlp", "rtdl_resnet", "ft_transformer", "tabr"),
     "tabnet": ("tabnet",), "node": ("node",), "saint": ("saint",),
 }
@@ -36,19 +34,15 @@ PACKAGES = {
     "causilo": ["causilo==1.5.1"], "firepfn": ["firepfn==0.0.4"],
     "lightgbm": ["lightgbm==4.7.0"], "ngboost": ["ngboost==0.6.1"], "ebm": ["interpret-core==0.7.8"],
     "tabpfn": ["tabpfn==10.3.0", "scikit-learn==1.7.2"], "autogluon": ["autogluon.tabular[mitra,tabpfnmix]==1.6.3"],
-    "tabforest": ["einops"],
+    "tabforest": ["huggingface-hub>=0.25"],
     "sap": ["https://github.com/SAP-samples/sap-rpt-1-oss/archive/a0067b3c9db56bc35a6dcab09a9223a3ff0821e0.zip"],
-    "tabstar": ["tabstar==1.2.2"],
-    "ticl": ["https://github.com/microsoft/ticl/archive/4d60af2dcec2182b389d24bc889a0a32b7984e37.zip", "requests",
-             "tqdm", "einops", "wandb", "cloudpickle", "gpytorch", "scikit-learn==1.5.2",
-             "pandas<3", "mlflow-skinny>=2.8,<3", "interpret-core==0.6.9"],
     "pytabkit": ["pytabkit==1.8.0", "faiss-cpu", "skorch", "einops"],
     "tabnet": ["pytorch-tabnet==4.1.0", "pandas"], "node": ["pytorch-tabular==1.2.0", "requests"],
     "saint": ["einops>=0.8,<1"],
 }
 CPU = {"lightgbm", "ngboost", "ebm"}
 TORCH = {
-    "autogluon": "2.10.0", "ticl": "2.9.1",
+    "autogluon": "2.10.0",
     "lightpfn": "2.8.0", "kumo": "2.8.0", "tabsil": "2.11.0",
     "causilo": "2.13.0", "firepfn": "2.9.1",
 }
@@ -73,7 +67,7 @@ def _platform_requirement(model, device="cpu"):
     group = OPTIONAL[model]
     if group == "firepfn" and (sys.platform != "linux" or not (3, 12) <= sys.version_info[:2] <= (3, 13)):
         return "Linux · Python 3.12–3.13 · CUDA"
-    if model == "tabflex" or group == "firepfn":
+    if group == "firepfn":
         device = "cuda"
     return installer_requirement(model, device, torch=group not in CPU)
 
@@ -90,8 +84,6 @@ def _installed_family(model, device):
     from ._storage_home import read_roots
     from ._shared_deps import FILE, site, linked_layers
     group = OPTIONAL[model]
-    if group == "ticl":  # These adapters store assets inside their environment.
-        return None
     for base in read_roots(cache_root()):
         prefix = base / "catalog-v1/envs" / (group + "-" + device)
         exe = prefix / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
@@ -114,7 +106,7 @@ def _paths(model, task, device, *, installing=False):
     actual = "cpu" if group in CPU else selected_device(device, cache_root(), model=model)
     if device == "auto" and actual == "cuda" and not catalog_status(model, task, "cuda")["ready"]:
         if catalog_status(model, task, "cpu")["ready"] or (
-                group not in ("firepfn", "ticl") and not _installed_family(model, "cuda")
+                group != "firepfn" and not _installed_family(model, "cuda")
                 and _installed_family(model, "cpu")):
             actual = "cpu"
     from ._storage_home import read_roots
@@ -151,7 +143,7 @@ def _release_key(model, task):
     """Bind verification to a specific adapter and publisher release, not the app version."""
     group = OPTIONAL[model]
     info = dict(packages=PACKAGES[group], task=task, model=model, torch=TORCH.get(group),
-                manifest=_weights().get(model, {}).get(task), microsoft=MICROSOFT.get(model))
+                manifest=_weights().get(model, {}).get(task), microsoft=None)  # Preserve existing release fingerprints.
     return hashlib.sha256(json.dumps(info, sort_keys=True).encode()).hexdigest()
 
 
@@ -176,17 +168,16 @@ def catalog_status(model, task, device="auto"):
         item = dict(name=f["name"], size=f["size"])
         if model in OPEN:
             item["url"] = f"https://huggingface.co/{files['repo']}/resolve/{files['revision']}/{f['name']}"
-        elif model == "tabforestpfn":
+        if model == "tabforestpfn":
             item["sha256"] = f["digest"]
         out["files"].append(item)
-    if model in MICROSOFT and task == "classification":
-        out["files"] = [dict(name=name) for name in MICROSOFT[model]]
     if model in MANUAL and "repo" in files:
         # A link to the release page never grants access or starts a transfer.
         out["publisher_page"] = f"https://huggingface.co/{files['repo']}/tree/{files['revision']}"
-        if model == "tabpfn_v2":
-            out["task_terms"] = f"https://huggingface.co/{files['repo']}/blob/{files['revision']}/LICENSE.txt"
-    if model == "tabflex" or OPTIONAL[model] == "firepfn":
+    if model in {"tabpfn_v2", "mitra_v2", "tabpfnmix_1_0"} and files.get("repo"):
+        document = "LICENSE.txt" if model == "tabpfn_v2" else "README.md"
+        out["task_terms"] = f"https://huggingface.co/{files['repo']}/blob/{files['revision']}/{document}"
+    if OPTIONAL[model] == "firepfn":
         out["requires_cuda"] = True
     exe = _backend(model, actual, exe)
     out["backend_ready"] = exe.is_file() and (
@@ -205,7 +196,9 @@ def catalog_status(model, task, device="auto"):
                 # Unversioned receipts remain valid for legacy installations. Never
                 # silently label a different pinned release as already verified.
                 out["version_tracked"] = "release" in record
-                if "release" in record and record["release"] != _release_key(model, task):
+                if model == "tabforestpfn" and not out["version_tracked"]:
+                    out.update(ready=False, needs_update=True)
+                elif "release" in record and record["release"] != _release_key(model, task):
                     out.update(ready=False, needs_update=True)
                 elif not out["version_tracked"] and exe == _paths(model, task, actual)[1]:
                     marker = exe.parent.parent / ".tabbench-deps"
@@ -369,7 +362,7 @@ def prepare_catalog_model(model, task, device="auto", weights_path=None):
             dependencies = ["numpy", "scikit-learn", *PACKAGES[group]]
             if group not in CPU and group in TORCH:
                 dependencies.append(torch_spec)
-            if status["weighted"] and model not in MICROSOFT:
+            if status["weighted"] and group != "tabforest":
                 dependencies.append("huggingface-hub")
             if group == "autogluon":
                 # Resolve the combined AutoGluon extras without pip's long backtracking on Python 3.12.

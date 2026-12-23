@@ -1,7 +1,20 @@
 cff-version: 1.2.0
-message: "Internal evaluation build. Please confirm the author list with the project team before citation."
-title: "TabBench"
+message: "Please use the following information to cite this internal evaluation version of TabCompass."
+title: "TabCompass"
 type: software
 version: "1.0.0"
 authors:
-  - name: "TabBench Contributors"
+  - given-names: "Qi"
+    family-names: "Zhou"
+  - given-names: "Yunhao"
+    family-names: "Su"
+  - given-names: "Yuebei"
+    family-names: "Shi"
+  - given-names: "Zijian"
+    family-names: "Guo"
+  - given-names: "Peter"
+    family-names: "Bühlmann"
+contact:
+  - given-names: "Yuebei"
+    family-names: "Shi"
+    email: "nofish@zju.edu.cn"

@@ -37,7 +37,7 @@ MODEL_IDS = ("tabicl", "tabdpt", "custom_tabdpt", "kumo", "custom_fm", "mlp", "t
              *DIRECT, *OPTIONAL, *TUNED)
 SCORE_NAMES = ("accuracy", "balanced_accuracy", "macro_f1", "roc_auc", "log_loss", "rmse", "mae", "pearson_r2")
 RAW_MODELS = {"custom_mlp", "custom_fm"}
-SEMANTIC_MODELS = {"tabstar_v1_1", "sap_rpt_1_oss", "custom_tabstar_v1_1", "custom_sap_rpt_1_oss"}
+SEMANTIC_MODELS = {"sap_rpt_1_oss", "custom_sap_rpt_1_oss"}
 
 
 def _design(x_train, x_test, column_sources=None):

@@ -44,4 +44,4 @@ python3.12 -m venv .venv
 | 估计区间 | 关心相同条件下的平均结果时用 TabCUQ。关心单个新观测值的可能范围时用 Split Conformal。 |
 | 了解运行条件 | [模型下载与使用条款](tabbench-python/docs/RESOURCE_ACCESS.md) · [系统兼容性](tabbench-python/src/tabbench/data/PLATFORM_SUPPORT.md) |
 
-目录收录 45 个模型条目（含不同版本）、10 个内置数据集和 63 个外部数据集。可选权重和外部数据集需按各自条款另行获取。详见[第三方材料说明](THIRD_PARTY.md)、[问题反馈](SECURITY.md)和[发布前清单](docs/release-checklist.md)。
+目录收录 42 个模型条目（含 19 个基础模型版本）、10 个内置数据集和 63 个外部数据集。可选权重和外部数据集需按各自条款另行获取。详见[第三方材料说明](THIRD_PARTY.md)、[问题反馈](SECURITY.md)和[发布前清单](docs/release-checklist.md)。

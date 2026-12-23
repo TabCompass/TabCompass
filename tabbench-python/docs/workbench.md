@@ -8,14 +8,14 @@ Use **Library → Datasets** to filter the table by domain, task, size or access
 
 - 每个文件默认上限为 200 MiB，可调至 1–2048 MiB。Excel 解压后限额为该上限的五倍，最低 100 MiB，最高 2048 MiB。内存使用可能远高于文件大小。
 - The default file limit is 200 MiB. Adjust it between 1 and 2048 MiB. Unpacked Excel files are limited to five times the selected size, bounded between 100 and 2048 MiB. Leave room in memory for preprocessing and models.
-- 默认使用全部记录。大表可在选择文件前打开「随机抽样」，设置行数和随机种子后应用。评估先抽样再划分。抽样保留原顺序。导出数据行号从 1 开始。
-- Random sampling preserves source order. Evaluation samples before splitting. Repeat a sample with the same dataset, ordering, sample size and seed. Exported source row numbers start at one.
+- 默认使用全部记录。大表可在选择文件前打开「随机抽样」，设置行数和随机种子后应用。评估先抽样再划分，独立预测只抽训练集。抽样保留原顺序。导出数据行号从 1 开始。
+- Random sampling preserves source order. Evaluation samples before splitting, while prediction keeps every test row and samples the training table only. Repeat a sample with the same dataset, ordering, sample size and seed. Exported source row numbers start at one.
 
 ## 选择模型 · Choose models
 
-第一轮可直接使用默认的三种方法。需要额外模型时，从模型评估页进入模型库，在对应任务下选择安装或导入本地文件。运行环境初次准备需要联网。可在准备期间继续使用已经可用的方法。评估与区间估计共用模型清单，可分别勾选模型。
+第一轮可直接使用默认的三种方法。需要额外模型时，从评估或预测页进入模型库，在对应任务下选择安装或导入本地文件。运行环境初次准备需要联网。可在准备期间继续使用已经可用的方法。评估和预测的模型选择相互独立。
 
-Start with the three default methods. Select **Add models from the library** for additional models. Choose the task before installing a runtime or importing weights. Keep the page open during setup. You can run ready methods in the meantime. Evaluation and uncertainty quantification share a model list with separate selections.
+Start with the three default methods. Select **Add models from the library** for additional models. Choose the task before installing a runtime or importing weights. Keep the page open during setup. You can run ready methods in the meantime. Evaluation and Prediction maintain independent selections.
 
 模型库按基础模型、神经网络和传统方法分组。点击组名收起或展开，搜索会临时展开匹配的组。「检查下载连接」可先检查软件和权重的来源。首次安装前请阅读 [下载与许可](RESOURCE_ACCESS.md)。
 
@@ -46,19 +46,19 @@ Expand **Choose metrics**. Pick individual columns across both views, or choose 
 
 ## 解释模型 · Interpret a model
 
-在模型比较中选择一个模型及轮次，点击「解释模型」。系统沿用该次设置，在训练集重新拟合或加载模型，从测试集中抽样。结果会标明实际抽样数。训练存在随机性，抽样结果也可能与全部测试行的指标不同。
+点击结果区顶部的「模型解释」，选择模型和轮次。系统沿用该次设置，在训练集重新拟合或加载模型，从测试集中抽样。结果会标明实际抽样数。训练存在随机性，抽样结果也可能与全部测试行的指标不同。
 
-Choose a model and split in Model comparison and select **Interpret model**. The workbench refits or loads that configuration on the split’s training data and samples held-out rows. The result shows the actual sample size. Sampled metrics and stochastic refits can differ from the original test result.
+Select **Interpret model** above the results, then choose a model and a split. The workbench refits or loads that configuration on the split’s training data and samples held-out rows. The result shows the actual sample size. Sampled metrics and stochastic refits can differ from the original test result.
 
 - **模型依赖哪些特征？** 分别打乱每列，比较分类错误率或回归 RMSE 的平均变化。错误率从 10% 升至 16% 对应增加 6 个百分点。该方法不随排行榜指标切换。**Which features matter?** Permutation importance measures the increase in classification error (percentage points) or RMSE. It is independent of the ranking metric.
 - **改变一列时预测如何变化？** PDP 显示平均预测，ICE 显示各行预测。分类时可选择关注类别。高度相关的特征可能产生少见的取值组合。**How does changing one input affect predictions?** PDP summarizes individual ICE curves. Select a class to examine probabilities. Some combinations may be unrealistic.
 - **某条记录为何得到这个结果？** 在 XGBoost 的 Tree SHAP 结果中选择测试行。正负贡献加到基准值上得到原始输出。分类的原始分数不能直接解读为概率。**Why this row?** XGBoost Tree SHAP adds signed contributions to the base value to recover the raw prediction. Classification uses raw margins. These plots describe model behavior and cannot establish causation.
 
-## 逐行预测与复现 · Review predictions and reproduce runs
+## 预测与复现 · Predict and reproduce
 
-评估完成后，打开「逐行预测」查看最多 100 条留出样本的预测。选择「导出预测」下载全部测试行的 CSV。
+在「独立预测」上传带目标列的训练表和特征列名匹配的测试表。选择目标列、任务类型和模型后，点击「生成预测」。测试表可省略目标列。结果预览至多 100 行，下载 CSV 可保留所有测试行。大结果的临时链接仅保留最近三次，服务关闭后失效。
 
-After a comparison, open **Predictions** to preview up to 100 held-out rows. Choose **Export predictions** to download all test rows as a CSV.
+In **Prediction**, upload a labeled training file and a test file with matching features. Select a target, task and models, then click **Generate predictions**. The test file can omit the target. Prediction shows up to 100 rows. Export the CSV to keep all test rows in source order. For large predictions only the three most recent temporary downloads are kept while the server is running.
 
 历史实验可比较两次运行、恢复设置和导出 Python 或 R 脚本。历史记录含目标值、逐行预测和设置。重新关联原始表与自训权重后方可复现。置换重要性和部分依赖描述模型行为，不支持因果推断。
 

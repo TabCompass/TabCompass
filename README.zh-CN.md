@@ -40,7 +40,7 @@ python3.12 -m venv .venv
 | 目标 | 对应入口 |
 | --- | --- |
 | 比较分类或回归模型 | [Python 示例](examples/quickstart.py) · [R 示例](examples/quickstart.R) · [线性堆叠](tabbench-python/docs/stacking.md) |
-| 查看逐行预测 | [工作台使用说明](tabbench-python/docs/workbench.md) · [导入自己的模型](tabbench-python/docs/custom-models.md) |
+| 预测新样本 | [工作台使用说明](tabbench-python/docs/workbench.md) · [导入自己的模型](tabbench-python/docs/custom-models.md) |
 | 估计区间 | 关心相同条件下的平均结果时用 TabCUQ。关心单个新观测值的可能范围时用 Split Conformal。 |
 | 了解运行条件 | [模型下载与使用条款](tabbench-python/docs/RESOURCE_ACCESS.md) · [系统兼容性](tabbench-python/src/tabbench/data/PLATFORM_SUPPORT.md) |
 

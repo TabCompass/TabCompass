@@ -4,7 +4,7 @@
 // Restoring a run extends the list without rewriting the other workflows.
 function createModelList(defaults, known) {
   const key = "tabbench-model-list-v1";
-  const scopes = ["workbench", "inference"];
+  const scopes = ["workbench", "predict", "inference"];
   const members = new Set(defaults);
   const checks = Object.fromEntries(scopes.map(scope => [scope, new Set(defaults)]));
   const portable = id => known.has(id) && !id.startsWith("custom_");
@@ -55,7 +55,12 @@ let modelAccess = "all";
 function enterModelLibrary(previous) {
   const from = previous === "guide" ? guideLibrarySource : previous;
   const resume = previous === "guide" && from === libraryOrigin;
-  libraryOrigin = (from === "inference" || from === "workbench") && $("evaluation").value === "inference" ? "inference" : "workbench";
+  libraryOrigin = from === "predict" ? "predict" :
+    (from === "inference" || from === "workbench") && $("evaluation").value === "inference" ? "inference" : "workbench";
+  $("leaveLibrary").dataset.goto = forPrediction() ? "predict" : "workbench";
+  $("leaveLibrary").querySelectorAll("span").forEach((span, i) => {
+    span.hidden = i !== Number(forPrediction());
+  });
   if (!resume) {
     entryDevice = destinationDevice();
     $("libraryDevice").value = "";
@@ -86,7 +91,7 @@ function bindModelPicker() {
     $("modelSearch").focus({preventScroll: true});
   };
   $("applyModels").onclick = () => {
-    showSection("workbench");
+    showSection(forPrediction() ? "predict" : "workbench");
     if (forInference()) $("inferenceModel").querySelector("input:checked")?.focus({preventScroll:true});
   };
 }
@@ -107,14 +112,14 @@ function setModelAccess(access) {
 function updateLibraryDevice() {
   if (busy) return;
   const next = $("libraryDevice").value || entryDevice;
-  const device = $(forInference() ? "inferenceDevice" : "device");
+  const device = $(forPrediction() ? "predictDevice" : forInference() ? "inferenceDevice" : "device");
   if (device.value !== next) {
     device.value = next;
-    if (!forInference()) {
+    if (!forPrediction() && !forInference()) {
       refreshModels();
       return;
     }
-    device.dispatchEvent(new Event("change", {bubbles:true}));
+    if (forPrediction() || forInference()) device.dispatchEvent(new Event("change", {bubbles:true}));
   }
   refreshLibrary();
 }
@@ -147,7 +152,7 @@ function selectButton(id, limit) {
   }, "small-button selection-toggle");
   button.setAttribute("aria-pressed", String(selected));
   button.setAttribute("aria-label", [selected ? tr("从共享清单移除","Remove from shared list") : text, modelOptionName(id),limit.reason].filter(Boolean).join(" · "));
-  button.title = selected ? tr("从共享清单移除，保留本机文件", "Remove from shared list, keeping local files") : limit.reason || label;
+  button.title = selected ? tr("从三个页面移除，保留本机文件", "Remove from all three pages, keeping local files") : limit.reason || label;
   button.disabled = !libraryState || libraryBusy() || (!selected && !!limit.blocked);
   return whenIdle(button);
 }
@@ -161,7 +166,8 @@ function renderModelSelection() {
   const box = $("modelSelection");
   const ids = modelList.ids();
   $("selectedCount").textContent = tr("共享清单 · " + ids.length, "Shared list · " + ids.length);
-  const back = forInference() ? tr("返回统计推断", "Back to inference") : tr("返回模型评估", "Back to evaluation");
+  const back = forInference() ? tr("返回统计推断", "Back to inference") : forPrediction()
+    ? tr("返回独立预测", "Back to prediction") : tr("返回模型评估", "Back to evaluation");
   $("applyModels").textContent = back + "  →";
   box.replaceChildren(...ids.map(id => {
     const name = modelOptionName(id);
@@ -184,11 +190,16 @@ function addSetupShortcut(row, id, job) {
       (forInference() && !cuqSupports(id))) return;
   const limit = modelLimit(id, libraryState);
   if (limit.blocked) return;
-  if (selectedSection !== "models" && selectedSection !== "workbench") return;
+  const destination = forPrediction() ? "predict" : "workbench";
+  if (selectedSection !== "models" && selectedSection !== destination) return;
   if (selectedSection === "workbench" && forInference() !== ($("evaluation").value === "inference")) return;
   if (modelList.has(id)) row.append(el("strong",tr("已加入","Added")));
   else {
     const button = selectButton(id, limit);
+    button.onclick = () => {
+      toggleLibraryModel(id, true);
+      if (selectedSection === "predict") predictionPage.refreshModels(true);
+    };
     row.append(button);
   }
 }

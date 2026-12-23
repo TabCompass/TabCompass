@@ -82,6 +82,22 @@
       if (key === "custom") showModelImport(true);
       return locate($(key === "custom" ? "importArchitecture" : "modelSearch"));
     }
+    if (key === "predict") {
+      showSection("predict");
+      const train = $("predict-train").files[0];
+      const test = $("predict-test").files[0];
+      const limit = $("predictFileLimitMiB");
+      if (!limit.validity.valid || fileLimits.issue(train) || fileLimits.issue(test)) return locate(limit);
+      if (train) {
+        if (!$("predict-train-sheets").hidden && !$("predict-train-sheet").value)
+          return locate($("predict-train-sheet"));
+        const sample = sampleControl("predictSample");
+        if (sample) return locate(sample);
+      }
+      if (test && !$("predict-test-sheets").hidden && !$("predict-test-sheet").value)
+        return locate($("predict-test-sheet"));
+      return locate($(train && !test ? "predict-test" : "predict-train"));
+    }
     if (key === "history") {
       showSection("experiments");
       return locate($("experiments").querySelector("h1"));

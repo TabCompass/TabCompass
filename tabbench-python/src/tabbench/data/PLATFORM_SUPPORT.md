@@ -5,7 +5,7 @@
 R 和 Python 界面使用同一个本地 Python 引擎。推荐使用常规 64 位 CPython 3.12。基础安装支持 Python 3.10 至 3.13。可选模型还有各自的版本和平台要求。
 
 1. 打开「资源库 → 模型库」，默认显示「全部模型」。初次使用可从「本次可用」选择线性模型、决策树或 K 近邻。运行这些方法无需下载预训练权重。
-2. 在「需要准备」中查找模型。点击「安装模型」，确认需要的任务。支持自动下载时，默认选中所有可用任务，可取消其中一项。共用权重只下载一次，所需依赖另计。安装完成后可直接加入评估。选择模型名称可查看来源、使用条款和安装要求。
+2. 在「需要准备」中查找模型。点击「安装模型」，确认需要的任务。支持自动下载时，默认选中所有可用任务，可取消其中一项。共用权重只下载一次，所需依赖另计。安装完成后可直接加入评估或预测。选择模型名称可查看来源、使用条款和安装要求。
 3. 看到「本机导入」或「需授权」时，点击「安装模型」查看所需文件，从发布方获取获准文件，再选择列出的文件或整个文件夹。导入后将安装所需软件并验证预测。首次使用可能联网获取公开辅助文件。
 4. 自训模型使用「上传自己的模型」。选择 ONNX 格式后，首次使用需先安装并验证 ONNX 环境，再选择包含权重的单个文件。TabDPT 和 NPZ 有独立的导入入口。
 
@@ -14,7 +14,7 @@ R 和 Python 界面使用同一个本地 Python 引擎。推荐使用常规 64 �
 The R and Python interfaces share a local Python engine. Standard 64-bit CPython 3.12 is recommended. The core package supports Python 3.10 through 3.13. Optional models have additional requirements.
 
 1. Open **Library → Models**. Linear models, decision trees and nearest neighbors in **Ready now** work without pretrained weights.
-2. Find an optional model under **Setup needed**. Choose **Set up model** and confirm the tasks. Automatic setup selects both supported tasks by default. You can uncheck either. Shared files are fetched once and the size excludes dependencies. Once ready, add the model to evaluation. Select its name to review the source, terms and requirements.
+2. Find an optional model under **Setup needed**. Choose **Set up model** and confirm the tasks. Automatic setup selects both supported tasks by default. You can uncheck either. Shared files are fetched once and the size excludes dependencies. Once ready, add the model to evaluation or prediction. Select its name to review the source, terms and requirements.
 3. For **Local import** or **Access required**, choose **Set up model** to see the required files. Obtain the authorized files from the publisher and select the listed files or folder. TabBench installs the required dependencies and tests predictions. First use may fetch public support files.
 4. For a trained model, choose **Import your model**. Set up ONNX Runtime before selecting a single ONNX file with embedded weights. TabDPT and NPZ have separate import options.
 

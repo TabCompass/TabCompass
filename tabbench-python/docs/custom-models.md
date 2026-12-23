@@ -1,6 +1,6 @@
 # 导出自训模型 · Importing trained models
 
-R 和 Python 的操作相同。在「模型评估」选好任务后，进入「资源库 → 模型库 → 上传自己的模型」，手动选择架构、版本或导出格式。系统不会通过文件名推断训练时用的架构、预处理或依赖。
+R 和 Python 的操作相同。在「模型评估」或「独立预测」选好任务后，进入「资源库 → 模型库 → 上传自己的模型」，手动选择架构、版本或导出格式。系统不会通过文件名推断训练时用的架构、预处理或依赖。
 
 ### 微调的基础模型
 
@@ -15,7 +15,7 @@ save_file({k: v.detach().cpu().contiguous().clone() for k, v in state.items()},
           "fine-tuned.safetensors")
 ```
 
-选择文件，点击「验证并导入」，再加入评估。上限 1,536 MiB，TabDPT 1.3 要求 float32 且不超过 270 MB。每个架构保留一个当前选项，重启后需重选文件。请仅使用获准使用的权重和未参与训练的数据。若改变了模型结构、预处理或输出定义，请用 ONNX。新导入项不用于 TabCUQ。
+选择文件，点击「验证并导入」，再加入评估或独立预测。上限 1,536 MiB，TabDPT 1.3 要求 float32 且不超过 270 MB。每个架构保留一个当前选项，重启后需重选文件。请仅使用获准使用的权重和未参与训练的数据。若改变了模型结构、预处理或输出定义，请用 ONNX。新导入项不用于 TabCUQ。
 
 ### 完整推理图与数值模型
 
@@ -68,7 +68,7 @@ export_custom_mlp(fitted_pipeline, "my-network.npz")
 
 ## Using a trained model
 
-Select the task in Evaluation. In **Library → Models → Import your model**, choose the exact architecture and release or the export format. Use **Check and set up base model** for the matching runtime and configuration. Obtain restricted originals directly from their publisher. TabDPT 1.3 includes its configuration and only requires a compatible runtime.
+Select the task in Evaluation or Prediction. In **Library → Models → Import your model**, choose the exact architecture and release or the export format. Use **Check and set up base model** for the matching runtime and configuration. Obtain restricted originals directly from their publisher. TabDPT 1.3 includes its configuration and only requires a compatible runtime.
 
 For a fine-tune, merge any adapters and use the safetensors export above in your training environment. Include every tensor and buffer under its original name, shape and dtype. The limit is 1,536 MiB, or 270 MB for float32 TabDPT 1.3. Select **Validate and import**. This adds a separate entry for evaluation and prediction without overwriting the original. Each architecture has one active import. Reconnect it after restarting. Use only authorized files. Custom weights cannot be used for TabCUQ.
 

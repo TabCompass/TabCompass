@@ -15,10 +15,17 @@ async function main() {
     await host.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort());
     await host.goto(url + "?section=predict#predict");
     const p = edition === "R" ? await (await host.waitForSelector("iframe")).contentFrame() : host;
-    await p.waitForSelector("#run:enabled");
+    async function checkManualPrediction() {
+      await p.waitForSelector("#predict-train:enabled");
+      await p.waitForSelector("#predict-test:enabled");
+      assert.equal(await p.locator("#predictRun").isDisabled(), true);
+      assert.equal(await p.locator('#recipeBox,#exitRecipe,#predictRecipeHint,[data-guide="reuse"]').count(), 0);
+    }
+    await checkManualPrediction();
     assert.deepEqual(await p.locator("[data-section]").evaluateAll(items => items.map(el => el.dataset.section)),
-      ["workbench", "library", "guide"]);
-    assert.equal(await p.locator('#predict,#predictForm,[data-guide="predict"],[data-guide="reuse"]').count(), 0);
+      ["workbench", "predict", "library", "guide"]);
+    await p.click('[data-section="workbench"]');
+    await p.waitForSelector("#run:enabled");
     await p.click('[data-section="library"]');
     await p.click('[data-library="models"]');
     await p.waitForSelector("#modelSelection button");
@@ -26,7 +33,7 @@ async function main() {
     await p.waitForSelector("#run:enabled");
     await p.selectOption("#language", "zh");
     await p.click('[data-section="guide"]');
-    assert.doesNotMatch(await p.locator("#guide").textContent(), /独立预测|用此方案预测/);
+    assert.doesNotMatch(await p.locator("#guide").textContent(), /沿用评估方案|用此方案预测/);
     await p.click('[data-section="workbench"]');
     await p.selectOption("#language", "en");
     await p.waitForSelector("#run:enabled");
@@ -39,6 +46,9 @@ async function main() {
     await p.waitForSelector("#addComparisonModel:visible", {timeout: 35000});
     assert.equal(await p.locator("#resultModel,#resultFold").count(), 0);
     assert.doesNotMatch(await p.locator("#resultActions").innerText(), /Use this model for prediction/);
+    await p.click('[data-section="predict"]');
+    await checkManualPrediction();
+    await p.click('[data-section="workbench"]');
     await p.click('[data-view="pred"]');
     await p.waitForSelector("#predTable tbody tr");
     await p.click('[data-section="guide"]');

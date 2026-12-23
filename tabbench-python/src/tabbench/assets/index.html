@@ -10,14 +10,14 @@
     <input id="{{ id }}" type="number" min="1" max="2048" value="200" step="1" required> MiB
   </label>
 {%- endmacro -%}
-{%- macro sample_control() -%}
-  {%- set key = 'sample' -%}
+{%- macro sample_control(prediction=false) -%}
+  {%- set key = 'predictSample' if prediction else 'sample' -%}
   <div class="sampling" id="{{ key }}Options" hidden>
     <label class="check"><input type="checkbox" id="{{ key }}Enabled">{{t("随机抽样","Random sample")}}</label>
     <div id="{{ key }}Fields" hidden>
-      <small>{{t("先随机抽样，再划分训练集和测试集。","Take a random sample before splitting into training and test sets.")}}</small>
+      <small>{{t("仅抽取训练集，测试集保留全部行。","Only the training file is sampled. All test rows are retained.") if prediction else t("先随机抽样，再划分训练集和测试集。","Take a random sample before splitting into training and test sets.")}}</small>
       <div class="pair">
-        <div><label for="{{ key }}Rows">{{t("抽取行数","Sample rows")}}</label><input id="{{ key }}Rows" type="number" min="4" max="2147483647" value="10000" required disabled></div>
+        <div><label for="{{ key }}Rows">{{t("抽取行数","Sample rows")}}</label><input id="{{ key }}Rows" type="number" min="{{ 2 if prediction else 4 }}" max="2147483647" value="10000" required disabled></div>
         <div><label for="{{ key }}Seed">{{t("抽样种子","Sampling seed")}}</label><input id="{{ key }}Seed" type="number" min="0" max="2147483647" value="42" required disabled></div>
       </div>
       <button type="button" id="{{ key }}Apply" class="small-button">{{t("应用抽样","Apply sample")}}</button>
@@ -40,6 +40,10 @@
 <script defer src="{{ url_for('static',filename='timing.js') }}"></script>
 <script defer src="{{ url_for('static',filename='jobs.js') }}"></script>
 <script defer src="{{ url_for('static',filename='limits.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static',filename='prediction.css') }}">
+<script id="predictUqModels" type="application/json">{{ uq_models|tojson }}</script>
+<script defer src="{{ url_for('static',filename='prediction-output.js') }}"></script>
+<script defer src="{{ url_for('static',filename='predict.js') }}"></script>
 <script defer src="{{ url_for('static',filename='interpretation.js') }}"></script>
 <script defer src="{{ url_for('static',filename='studies.js') }}"></script>
 <script defer src="{{ url_for('static',filename='stacking.js') }}"></script>
@@ -48,6 +52,7 @@
   <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>TabBench <small>{{ edition }}</small></div>
   <div class="sections" role="navigation">
     <button data-section="workbench" class="selected">{{t("模型评估","Evaluation")}}</button>
+    <button data-section="predict">{{t("独立预测","Prediction")}}</button>
     <button data-section="library">{{t("资源库","Library")}}</button>
     <button data-section="guide">{{t("使用说明","Guide")}}</button>
   </div>
@@ -346,11 +351,12 @@
     </details>
   </div>
 </section></div></section>
+{% include "prediction.html" %}
 {% include "interpretation.html" %}
 {% include "studies.html" %}
 <section class="screen" id="library" hidden>
 <div class="intro heading-row"><h1>{{t("资源库","Library")}}</h1>
-  <button id="leaveLibrary" type="button" class="link" data-goto="workbench">← {{t("返回模型评估","Back to evaluation")}}</button>
+  <button id="leaveLibrary" type="button" class="link" data-goto="workbench">← {{t("返回模型评估","Back to evaluation")}}{{t("返回独立预测","Back to prediction")}}</button>
 </div>
 <nav class="library-tabs">
   <button class="tab" data-library="datasets" aria-controls="datasets">{{t("数据集","Datasets")}}</button>

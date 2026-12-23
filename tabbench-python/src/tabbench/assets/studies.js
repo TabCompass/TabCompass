@@ -80,7 +80,7 @@ const studies = (() => {
     box.append(details);
     return details;
   }
-  function health(p, y, task, box, selectedFeatures) {
+  function health(p, y, task, box, selectedFeatures, trainingOnly = false) {
     box.replaceChildren();
     if (!p?.checks) return;
     const {n, duplicates, columns} = p.checks, notes = [], warnings = [], spec = p.targets[y];
@@ -98,10 +98,10 @@ const studies = (() => {
       notes.push(tr("最大类别占 ","Most common class · ") + pct(columns.find(c=>c.name === y).largest/spec.rows) +
         tr("。可用平衡准确率比较。",". Consider balanced accuracy."));
     const flags = [
-      [c => c.same_as.includes(y), "与目标列相同，可能造成目标泄漏，建议取消勾选",
-        "Identical to target. Consider unchecking to avoid leakage", warnings],
-      [c => c.possible_id, "可能是编号，如仅用于识别记录，请取消勾选",
-        "Possible identifier. Uncheck if it only identifies a record"],
+      [c => c.same_as.includes(y), trainingOnly ? "与目标列相同，请检查是否应从输入中移除" : "与目标列相同，可能造成目标泄漏，建议取消勾选",
+        trainingOnly ? "Identical to target. Check whether to remove this input" : "Identical to target. Consider unchecking to avoid leakage", warnings],
+      [c => c.possible_id, trainingOnly ? "可能是编号，请确认是否适合用于预测" : "可能是编号，如仅用于识别记录，请取消勾选",
+        trainingOnly ? "Possible identifier. Check whether to use this input" : "Possible identifier. Uncheck if it only identifies a record"],
       [c => c.high_cardinality, "超过 100 个类别，部分模型无法使用","Over 100 categories. Some models cannot use these columns"],
       [c => c.constant, "只有一种取值或全为空","Constant or entirely missing"]
     ];
@@ -119,8 +119,12 @@ const studies = (() => {
     }
     if (!notes.length) return;
     const count = tr(notes.length + " 项提醒", notes.length + (notes.length === 1 ? " note" : " notes"));
-    $("featureNoteCount").textContent = count;
-    for (const note of notes) $("featureNotes").append(el("li", note));
+    if (trainingOnly) {
+      list(box, tr("训练文件", "Training file") + " · " + count, notes);
+    } else {
+      $("featureNoteCount").textContent = count;
+      for (const note of notes) $("featureNotes").append(el("li", note));
+    }
   }
   function renderRoles(keepInputs = false) {
     const editor = $("roleEditor");
@@ -515,5 +519,5 @@ const studies = (() => {
     $("refreshHistory").onclick=refresh;$("cutoff").oninput=split;
   }
   function exclude(columns) { for (const name of columns) excluded.add(name); }
-  return {split,reset,fill,renderRoles,features,activate,actions,sourceName,refresh,bind,exclude};
+  return {split,reset,fill,renderRoles,features,health,drift,activate,actions,sourceName,refresh,bind,exclude};
 })();

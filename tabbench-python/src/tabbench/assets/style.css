@@ -975,6 +975,14 @@ select:focus-visible {
   font: 17px/1 system-ui; min-width: 26px; height: 26px; padding: 2px 5px; cursor: pointer; }
 #globalAlert { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 #jobHistory { margin-bottom: 12px; }
+.predict-workspace { padding: 24px; }
+.predict-workspace .sub { margin-top: 0; align-items: baseline; }
+#predictSummary { color: #536a6a; line-height: 1.65; margin: 10px 0 16px; }
+#predictProgress { width: 100%; accent-color: #16735e; }
+.predict-selected { margin: 8px 0; }
+.predict-handoff { width: 100%; text-align: center; margin: 12px 0 0; }
+.predict-handoff:disabled { opacity: .55; cursor: default; }
+#predictWarning { display: block; margin-top: 8px; color: #8b4023; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #evaluationData > legend { margin-bottom: 6px; }
 .progress-panel progress { width: 100%; height: 12px; margin: 10px 0 4px; accent-color: #287965; }
@@ -1099,10 +1107,10 @@ select:focus-visible {
 }
 .source-switch button { flex: 1; border: 1px solid #b7ccc3; background: white; color: #31544a; border-radius: 6px; padding: 7px 4px; }
 .source-switch [aria-pressed="true"] { background: #e3f2e9; border-color: #5a9c86; font-weight: 600; }
-#modelChoices, #inferenceChoices {
+#modelChoices, #inferenceChoices, #predictSelected {
   display: flex; flex-wrap: wrap; gap: 5px; padding: 5px 0; max-height: 175px; overflow-y: auto;
 }
-:is(#modelChoices, #inferenceChoices) .check {
+:is(#modelChoices, #inferenceChoices, #predictSelected) .check {
   grid-template-columns: 14px minmax(0, auto); margin: 0; max-width: 100%; overflow-wrap: anywhere;
 }
 #config > .primary { margin: 10px 0; }
@@ -1122,11 +1130,35 @@ select:focus-visible {
 .selection-fold { display: block; margin: 5px 0 8px; font-size: 13px; }
 .selection-fold::before { content: "▾"; display: inline-block; width: 1.2em; color: #246754; }
 .selection-fold[aria-expanded=false]::before { content: "▸"; }
-#config { min-width: 0; }
+#predictForm, #config, .predict-workspace { min-width: 0; }
+#predictForm .predict-upload {
+  border: 1px solid #d8e2df; padding: 12px; border-radius: 9px; margin-top: 12px; background: #fafcfb;
+}
+#predictForm .predict-upload.file-ready { border-color: #a4ccba; background: #f3faf6; }
+#predictForm .predict-upload > label:first-of-type { margin-top: 0; }
+#predictForm .predict-upload > small:not(:empty) { display: block; margin-top: 7px; overflow-wrap: anywhere; }
+#predictForm .predict-upload.file-ready > small[role=status] { color: #176750; }
+#predictForm .pair { align-items: end; }
+#predictForm :is(.pair > div,fieldset) { min-width: 0; }
+#predictSelected button { max-width: 100%; overflow-wrap: anywhere; text-align: left; font-size: 13px; }
+#predictForm #predictLibrary { margin-top: 4px; font-size: 13px; }
+#predict .predict-workspace .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+#predictTable:not(:empty) { border: 1px solid #dae6df; border-radius: 9px; max-height: min(66vh, 660px); }
+#predictTable table { min-width: 100%; font-variant-numeric: tabular-nums; }
+#predictTable th { position: sticky; top: 0; background: #f4f8f6; }
+#predictTable .predicted-value { background: #f0f8f5; color: #135c4a; font-weight: 600; }
+#predictTable th.predicted-value { background: #dfefe8; }
+#predictTable tr:hover td { background: #eaf5f1; }
+#predict .predict-workspace:has(#predictTable:empty) .timed-status {
+  padding: 12px 16px; border-radius: 9px; margin: 12px 0; background: #f4f9f6;
+}
+#predict .predict-workspace .timed-status #predictSummary { margin: 6px 0 10px; overflow-wrap: anywhere; }
 @media(min-width:1050px) {
-  #interpretation > .layout { grid-template-columns: minmax(335px,28%) minmax(0,1fr); }
+  :is(#predict,#interpretation) > .layout { grid-template-columns: minmax(335px,28%) minmax(0,1fr); }
+  #predictForm { padding: 18px 20px; }
 }
 @media(max-width:560px) {
+  .predict-workspace, #predictForm { padding: 16px; }
   .ranking-heading { flex-wrap: wrap; gap: 8px; }
   #resultAnalysis { max-width: 100%; }
 }

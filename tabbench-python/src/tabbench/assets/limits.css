@@ -20,5 +20,6 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+.predict-chip.limit-reason { background-color: #f6f8f5; border-color: #dbe5df; text-align: left; }
 #models .limit-reason { display: block; margin-top: 4px; }
 #models .selection-toggle:disabled[aria-pressed=false]::before { content: ""; }

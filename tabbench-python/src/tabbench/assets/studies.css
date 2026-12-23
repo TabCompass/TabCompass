@@ -1,4 +1,4 @@
-#roleEditor,#foldResults details,.data-health details,#drift details {
+#roleEditor,#foldResults details,.data-health details,#drift details,#predictChecks details {
   border-top:1px solid #dce6e0;padding:12px 0;line-height:1.65
 }
 #roleTable{max-height:370px;margin-top:12px}
@@ -18,10 +18,10 @@
   #roleTable th{white-space:normal}
   #roleTable .column-lock{display:block;width:fit-content;margin:3px 0 0}
 }
-#roleEditor summary,#foldResults summary,.data-health summary,#drift summary summary{
+#roleEditor summary,#foldResults summary,.data-health summary,#drift summary,#predictChecks summary{
   color:#126555;font-weight:600;cursor:pointer
 }
-.data-health ul,#drift ul{margin:6px 0;padding-left:20px;overflow-wrap:anywhere;color:#5d594b}
+.data-health ul,#drift ul,#predictChecks ul{margin:6px 0;padding-left:20px;overflow-wrap:anywhere;color:#5d594b}
 .data-health li{margin:3px 0}
 .data-health .input-warnings {
   padding:7px 12px 7px 28px;
@@ -58,7 +58,9 @@
 #foldResults:not(:empty),#drift:not(:empty){margin-top:15px}
 #foldResults details .scroll{max-height:380px;margin-top:12px}
 #foldResults table{width:100%}
-.storage-note,#splitHint{display:block;margin:7px 0;color:#50675d;font-size:13px;line-height:1.5}
+.storage-note,#splitHint,#predictChecks{display:block;margin:7px 0;color:#50675d;font-size:13px;line-height:1.5}
+#predictChecks{overflow-wrap:anywhere}
+#predictChecks ul{font-size:13px}
 .study-panel{padding:22px}
 .study-panel p{line-height:1.7;color:#50675d;margin:8px 0 16px}
 .study-row{justify-content:space-between;padding:16px 0;border-top:1px solid #dbe3dd;gap:14px}
@@ -69,10 +71,9 @@
 .study-actions{gap:14px}
 .study-actions button{white-space:nowrap;font-size:13px}
 .study-actions .remove{color:#984528}
-#historyCompare:not(:empty),#reconnect,#recipeBox{background:#f1f7f3;padding:16px;margin:15px 0;border-radius:8px;overflow-wrap:anywhere}
+#historyCompare:not(:empty),#reconnect{background:#f1f7f3;padding:16px;margin:15px 0;border-radius:8px;overflow-wrap:anywhere}
 #historyCompare .scroll{max-height:420px}
-#reconnect label,#recipeBox strong{display:block;font-weight:600;margin-bottom:8px}
-#recipeBox p{margin:6px 0;line-height:1.55}
+#reconnect label{display:block;font-weight:600;margin-bottom:8px}
 #historyCompare .sub{margin:0 0 12px}
 #historyCompare small{display:block;margin:8px 0}
 #experiments .sub{margin-top:0}

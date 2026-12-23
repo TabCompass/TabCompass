@@ -4,7 +4,7 @@
 
 在本机评估表格数据、比较模型、预测新样本。与 R 版使用同一套评估引擎。建议使用常规 64 位 CPython 3.12，支持 3.10–3.13，需有 pip 和 venv。首次安装时联网获取基础依赖。已解压启动包的用户可直接使用相应平台的启动文件。
 
-Compare models on held-out rows in a local workbench. Use a virtual environment with standard 64-bit CPython 3.10–3.13 and pip. Python 3.12 is recommended. From the folder containing the wheel, run the following commands. In a source checkout, use `python -m pip install .` in this directory.
+Run local comparisons and predict new rows from tabular data. Use a virtual environment with standard 64-bit CPython 3.10–3.13 and pip. Python 3.12 is recommended. From the folder containing the wheel, run the following commands. In a source checkout, use `python -m pip install .` in this directory.
 
 ```sh
 python -m pip install --only-binary=:all: ./tabbench_local-1.0.0-py3-none-any.whl
@@ -38,9 +38,9 @@ tabbench run
 
 ## 从一次比较开始 · Your first comparison
 
-在「模型评估」选择示例或上传带表头的文件，确认分类或回归和目标列。通过「检查数据与选择特征」排除编号和预测时无法获得的字段。保留默认模型，点击「运行评估」。结果中可以查看推荐依据、每条预测、误差分布和堆叠权重。
+在「模型评估」选择示例或上传带表头的文件，确认分类或回归和目标列。通过「检查数据与选择特征」排除编号和预测时无法获得的字段。保留默认模型，点击「运行评估」。结果中可以查看推荐依据、每条预测、误差分布和堆叠权重。在「独立预测」中上传训练集和测试集，自行选择目标列和模型。
 
-In **Evaluation**, select an example or upload a table with column names. Check the task and target. Exclude IDs and information unavailable at prediction time. Run the default comparison. Inspect performance and row-level predictions. Export all held-out predictions as a CSV.
+In **Evaluation**, select an example or upload a table with column names. Check the task and target. Exclude IDs and information unavailable at prediction time. Run the default comparison. Inspect performance and row-level predictions. In **Prediction**, upload training and test files and choose the target and models.
 
 - 首次使用可直接运行线性模型、决策树和 K 近邻。数据集库提供 73 条记录，其中 10 份 CSV 随包提供，63 份 UCI 数据支持「下载并使用」。R 和 Python 共用本机副本，可在资源库删除。模型库按任务检查本机依赖。安装包不含预训练权重。仅 11 个开放版本支持直接获取权重。其余预训练模型（包括 TabPFN）须自行获取有权使用的文件，在模型库点击「安装模型」后按提示导入。
 - Linear models, a decision tree and nearest neighbors work with the core installation. The dataset table lists 10 included CSVs and 63 verified UCI datasets with **Download & use**. R and Python share these downloads. Choose **Delete** in Library to remove a local copy. In **Library → Models**, review access terms and install optional runtimes or select official files. No pretrained weights ship in this release. Only 11 approved releases support direct acquisition. For the others, including TabPFN, select **Set up model** and supply authorized local files.
@@ -87,17 +87,17 @@ For a fixed model, sort the m absolute calibration errors and take the error at 
 
 Choose **Diagnostic plots** above the results to compare per-row losses on a shared box plot scale. Hover or focus a row with Tab for quartiles, or expand the table for the values and calculation details.
 
-在结果区选择「模型解释」可查看单个模型的特征影响。逐行评估只使用该轮留出的测试行。用排名选模后，请用独立数据确认最终效果。导入权重时，还需要核对原模型的训练数据。
+在结果区选择「模型解释」可查看单个模型的特征影响。逐行评估只使用该轮留出的测试行。用排名选模后，请用独立数据确认最终效果。独立预测使用上传的训练集，请确保待预测记录没有参与训练。导入权重时，还需要核对原模型的训练数据。
 
-Choose **Interpret model** above the results to inspect feature effects. Evaluation predictions use each split’s held-out rows. After model selection, confirm performance on fresh data. Check that test records were not used to train imported weights.
+Choose **Interpret model** above the results to inspect feature effects. Evaluation predictions use each split’s held-out rows. After model selection, confirm performance on fresh data. Prediction uses the uploaded training file. Check that new records are independent of the training data, including any data used to train imported weights.
 
 ## 运行与资源管理 · Sessions and resources
 
-使用期间请保留终端窗口。再次启动会重启空闲的工作台。训练、下载或写入文件时请等待任务完成。若无法检查旧版状态，请先保存临时预测并在旧版中选择「退出」。升级保留已下载的模型和历史实验。命令行直接启动时仍可复用同一版本的工作台。关闭所有页面后，独立工作台会等待后台任务结束，连续 5 分钟没有请求便自动退出。已保存的实验和模型文件会保留在本机。 如需持续运行，使用 `python -m tabbench --idle-timeout 0`。
+使用期间请保留终端窗口。再次启动会重启空闲的工作台。训练、下载或写入文件时请等待任务完成。若无法检查旧版状态，请先保存临时预测并在旧版中选择「退出」。升级保留已下载的模型和历史实验。命令行直接启动时仍可复用同一版本的工作台。关闭所有页面后，独立工作台会等待后台任务结束，连续 5 分钟没有请求便自动退出。需要保留的新数据预测结果请及时下载，临时 CSV 最多保留最近 3 份，15 分钟后会清理。已保存的实验和模型文件会保留在本机。 如需持续运行，使用 `python -m tabbench --idle-timeout 0`。
 
 TabCUQ 与预测评估共用资源库。可用于区间估计的回归模型标有 UQ。设备选「自动」时，如出现显存不足等 GPU 错误，程序会先释放该任务的资源，再在剩余时限内用 CPU 重试一次。部分模型失败时，仍可查看成功的结果。
 
-Keep the terminal open. Starting again restarts an idle workbench. Wait for training, downloads and file writes to finish. If an older version cannot report its status, export temporary predictions and select Exit before updating. Saved experiments and downloaded models are kept. Direct CLI sessions can still reuse an open instance of the same version. After you close all tabs, the standalone workbench waits for background jobs and exits after five minutes without requests. Saved experiments and model files stay on your computer. To disable idle shutdown, use `python -m tabbench --idle-timeout 0`.
+Keep the terminal open. Starting again restarts an idle workbench. Wait for training, downloads and file writes to finish. If an older version cannot report its status, export temporary predictions and select Exit before updating. Saved experiments and downloaded models are kept. Direct CLI sessions can still reuse an open instance of the same version. After you close all tabs, the standalone workbench waits for background jobs and exits after five minutes without requests. Download new predictions promptly. Only the three most recent temporary CSV files are kept and they expire after 15 minutes. Saved experiments and model files stay on your computer. To disable idle shutdown, use `python -m tabbench --idle-timeout 0`.
 
 TabCUQ shares the library with prediction evaluation. Look for the UQ label on compatible regression models. With Auto selected, a GPU memory or device error releases the worker and triggers one CPU retry within the remaining time. If some models fail, you can still open the successful results.
 

@@ -7,6 +7,74 @@
   const stay = $("stayInWorkspace"), confirm = $("confirmExit");
   const title = $("exitTitle"), description = $("exitDescription"), progress = $("exitProgress");
   let ended = false, stopping = false, askedToStop = false, desktopPrompt = false;
+  let session, timer, probe, failures = 0, suspended = false, restoring = false;
+
+  function stopChecking() {
+    clearTimeout(timer);
+    probe?.abort();
+    probe = null;
+  }
+
+  function finish(heading, detail) {
+    ended = true;
+    stopChecking();
+    ++pollVersion;
+    clearTimeout(pollTimer);
+    title.textContent = heading;
+    description.textContent = detail;
+    progress.textContent = "";
+    stay.hidden = confirm.hidden = true;
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function disconnected(restarted) {
+    // A normal Safari tab may reject close(). Leave the old workspace inert
+    // and never send a stop or leave request to a replacement server.
+    for (const job of modelSetups.values()) {
+      if (job.phase === "queued") job.cancelled = true;
+    }
+    finish(restarted ? tr("TabBench 已重启", "TabBench restarted") :
+      tr("已与 TabBench 断开连接", "Disconnected from TabBench"),
+      tr("此页面已退出。请关闭此标签页，需要时重新打开 TabBench。",
+         "This session has ended. Close this tab and reopen TabBench to continue."));
+    document.querySelector("main").hidden = true;
+    document.querySelector("header").hidden = true;
+    if (window === window.top) window.close();
+  }
+
+  // Only the local session endpoint decides liveness. A failed model download
+  // or job request does not mean that the workbench has stopped.
+  async function checkSession() {
+    if (ended || suspended || probe) return;
+    clearTimeout(timer);
+    const controller = new AbortController();
+    probe = controller;
+    const timeout = setTimeout(() => controller.abort(), 5000);
+    try {
+      const response = await fetch("/_session", {
+        cache: "no-store", redirect: "error", signal: controller.signal,
+      });
+      const current = response.ok && await response.text();
+      if (probe !== controller) return;
+      if (!/^[0-9a-f]{32}$/.test(current)) throw Error("Session unavailable");
+      if (session && current !== session) return disconnected(true);
+      session = current;
+      failures = 0;
+      if (restoring) {
+        restoring = false;
+        register();
+      }
+    } catch {
+      if (probe !== controller) return;
+      if (++failures >= 3) return disconnected(false);
+    } finally {
+      clearTimeout(timeout);
+      if (probe === controller) {
+        probe = null;
+        timer = setTimeout(checkSession, failures ? 2000 : 5000);
+      }
+    }
+  }
 
   function foreground() {
     return busy || pendingSubmission || $("interpretForm").inert ||
@@ -14,6 +82,7 @@
   }
 
   function request(action) {
+    if (ended) return Promise.reject(Error("Session ended"));
     return fetch("/_workspace?action=" + action, {
       method: "POST", keepalive: action === "leave",
       headers: {"X-TabBench": "1", "X-TabBench-Page": window.workbenchPage.id, "X-TabBench-Language": lang},
@@ -37,6 +106,7 @@
   }
 
   function promptFor(state) {
+    if (ended) return;
     askedToStop = Boolean(foreground() || state.jobs);
     const otherTabs = state.others > 0;
     title.textContent = askedToStop ? tr("还有任务正在运行", "Tasks are still running") :
@@ -65,6 +135,7 @@
     confirm.disabled = stay.disabled = true;
     try {
       let state = await request("status");
+      if (ended) return;
       if (!askedToStop && (state.jobs || foreground())) return promptFor(state);
       if (askedToStop) {
         stopping = true;
@@ -72,7 +143,7 @@
         for (const job of modelSetups.values()) {
           if (job.phase === "queued") { job.cancelled = true; job.phase = "cancelled"; }
         }
-        while (pendingSubmission) await wait();
+        while (pendingSubmission && !ended) await wait();
         state = await request("stop");
         while (foreground() || state.jobs) {
           await wait();
@@ -80,15 +151,10 @@
         }
       }
       const {others} = await request("exit");
-      ended = true;
-      ++pollVersion;
-      clearTimeout(pollTimer);
-      title.textContent = others ? tr("已退出此页面", "You left this page") : tr("已退出 TabBench", "TabBench closed");
-      description.textContent = tr("现在可以关闭此标签页。", "You can close this tab now.");
-      progress.textContent = "";
-      stay.hidden = confirm.hidden = true;
+      if (!ended) finish(others ? tr("已退出此页面", "You left this page") : tr("已退出 TabBench", "TabBench closed"),
+        tr("现在可以关闭此标签页。", "You can close this tab now."));
     } catch {
-      progress.textContent = tr("无法确认退出状态，请检查启动窗口。", "Could not confirm exit. Check the launcher window.");
+      if (!ended) progress.textContent = tr("无法确认退出状态，请检查启动窗口。", "Could not confirm exit. Check the launcher window.");
     } finally {
       stopping = false;
       confirm.disabled = stay.disabled = false;
@@ -103,10 +169,20 @@
     event.returnValue = true;
   });
   window.addEventListener("pagehide", () => {
+    suspended = true;
+    stopChecking();
     if (!ended) request("leave").catch(() => {});
   });
   window.addEventListener("pageshow", event => {
-    if (event.persisted && !ended) register();
+    if (!event.persisted || ended) return;
+    suspended = false;
+    failures = 0;
+    restoring = true;
+    checkSession();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) checkSession();
   });
   register();
+  checkSession();
 })();

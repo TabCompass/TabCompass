@@ -55,7 +55,7 @@ workbench_ui <- function(engine = NULL) {
                    paste0("lang=", params$lang))
     if (length(options)) url <- paste0(url, "?", paste(options, collapse = "&"))
     if (is.character(params$section) && length(params$section) == 1L &&
-        params$section %in% c("predict", "interpretation", "experiments", "library", "datasets", "models", "guide"))
+        params$section %in% c("interpretation", "experiments", "library", "datasets", "models", "guide"))
       url <- paste0(url, "#", params$section)
     shiny::tags$html(shiny::tags$head(shiny::tags$title("TabBench R"),
       shiny::tags$meta(name = "viewport", content = "width=device-width, initial-scale=1"),

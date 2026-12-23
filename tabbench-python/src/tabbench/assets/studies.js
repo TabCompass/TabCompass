@@ -80,7 +80,7 @@ const studies = (() => {
     box.append(details);
     return details;
   }
-  function health(p, y, task, box, selectedFeatures, trainingOnly = false) {
+  function health(p, y, task, box, selectedFeatures) {
     box.replaceChildren();
     if (!p?.checks) return;
     const {n, duplicates, columns} = p.checks, notes = [], warnings = [], spec = p.targets[y];
@@ -98,10 +98,10 @@ const studies = (() => {
       notes.push(tr("最大类别占 ","Most common class · ") + pct(columns.find(c=>c.name === y).largest/spec.rows) +
         tr("。可用平衡准确率比较。",". Consider balanced accuracy."));
     const flags = [
-      [c => c.same_as.includes(y), trainingOnly ? "与目标列相同，请检查是否应从输入中移除" : "与目标列相同，可能造成目标泄漏，建议取消勾选",
-        trainingOnly ? "Identical to target. Check whether to remove this input" : "Identical to target. Consider unchecking to avoid leakage", warnings],
-      [c => c.possible_id, trainingOnly ? "可能是编号，请确认是否适合用于预测" : "可能是编号，如仅用于识别记录，请取消勾选",
-        trainingOnly ? "Possible identifier. Check whether to use this input" : "Possible identifier. Uncheck if it only identifies a record"],
+      [c => c.same_as.includes(y), "与目标列相同，可能造成目标泄漏，建议取消勾选",
+        "Identical to target. Consider unchecking to avoid leakage", warnings],
+      [c => c.possible_id, "可能是编号，如仅用于识别记录，请取消勾选",
+        "Possible identifier. Uncheck if it only identifies a record"],
       [c => c.high_cardinality, "超过 100 个类别，部分模型无法使用","Over 100 categories. Some models cannot use these columns"],
       [c => c.constant, "只有一种取值或全为空","Constant or entirely missing"]
     ];
@@ -119,12 +119,8 @@ const studies = (() => {
     }
     if (!notes.length) return;
     const count = tr(notes.length + " 项提醒", notes.length + (notes.length === 1 ? " note" : " notes"));
-    if (trainingOnly) {
-      list(box, tr("训练文件", "Training file") + " · " + count, notes);
-    } else {
-      $("featureNoteCount").textContent = count;
-      for (const note of notes) $("featureNotes").append(el("li", note));
-    }
+    $("featureNoteCount").textContent = count;
+    for (const note of notes) $("featureNotes").append(el("li", note));
   }
   function renderRoles(keepInputs = false) {
     const editor = $("roleEditor");
@@ -211,9 +207,6 @@ const studies = (() => {
   }
   function actions(p) {
     const box = $("resultActions");
-    const sameResult = p && p === scorePayload;
-    const chosenModel = sameResult && $("resultModel")?.dataset.picked && $("resultModel").value;
-    const chosenFold = sameResult && $("resultFold")?.value;
     box.replaceChildren(); $("foldResults").replaceChildren(); $("drift").replaceChildren();
     if(!p) return;
     const multiple=p.n_splits>1;
@@ -236,38 +229,17 @@ const studies = (() => {
       return;
     }
     if(!p.scores.some(r=>r.status==="ok"))return;
-    const model = el("select"), fold = el("select");
-    model.id = "resultModel"; fold.id = "resultFold";
-    model.setAttribute("aria-label",tr("选择要复用的模型","Model to use"));
-    fold.setAttribute("aria-label",tr("选择要复用的轮次","Split to reuse"));
-    for(const s of p.scores.filter(r=>r.status==="ok")) model.add(new Option(modelName(s.model,p.task),s.model));
-    if(chosenModel || p.recommendation) model.value=chosenModel || p.recommendation.model;
-    if(chosenModel) model.dataset.picked="true";
-    model.onchange = () => { model.dataset.picked="true"; };
-    for(const f of p.folds)fold.add(new Option(tr("第 "+f.fold+" 轮","Split "+f.fold),f.fold));
-    if (chosenFold) fold.value = chosenFold;
-    const predict = action(tr("用此方案预测","Use this model for prediction"),()=>{
-      try{
-        if(!busy) predictionPage.useExperiment(p,model.value,Number(fold.value),()=>inputs(p));
-      }catch(e){message("无法关联原数据。","Could not reconnect data.",e.message);}
-    },"small-button");
-    box.append(model);
-    if(multiple) box.append(fold);
-    box.append(whenIdle(predict));
-    if (p.experiment_id) {
-      const ready = () => !p._viewOnly && profile?.fingerprint === p.source?.fingerprint &&
-        tasks() === p.task && $("target").value === p.target;
-      const more = action(ready() ? tr("＋ 添加模型","＋ Add models") :
-        tr("恢复设置并添加模型", "Restore and add models"), async () => {
-        if (busy) return;
-        if (ready()) return showSection("models");
-        try { await restore(await read(p.experiment_id), null, true); }
-        catch(e) { error(e); }
-      });
-      more.id = "addComparisonModel";
-      box.append(whenIdle(more));
-    }
-    if(multiple)box.append(el("small",tr("保留所选轮次的模型参数、集成成员和堆叠权重，使用所有目标值已知的记录重新拟合。","Refit on all labeled rows while retaining the selected split’s settings, ensemble members and any stacking weights.")));
+    const ready = () => !p._viewOnly && profile?.fingerprint === p.source?.fingerprint &&
+      tasks() === p.task && $("target").value === p.target;
+    const more = action(ready() ? tr("＋ 添加模型","＋ Add models") :
+      tr("恢复设置并添加模型", "Restore and add models"), async () => {
+      if (busy) return;
+      if (ready()) return showSection("models");
+      try { await restore(await read(p.experiment_id), null, true); }
+      catch(e) { error(e); }
+    });
+    more.id = "addComparisonModel";
+    box.append(whenIdle(more));
   }
 
   function error(e) {message("无法完成实验操作。","Could not complete the experiment action.",e.message);}
@@ -292,8 +264,8 @@ const studies = (() => {
     result={...rec.result,source:rec.source,experiment_id:rec.id,_settings:rec.settings,_savedVersion:rec.version,_viewOnly:!restored};
     activate(result);renderResult();showSection("workbench");showView("scores");runEnabled();
     if(rec.source.dataset==="upload" && !fileCache.has(rec.source.fingerprint))
-      message("当前可查看结果。要预测或解释，请在历史实验中恢复设置并重新选择原文件。",
-        "Viewing saved results. Restore settings in Experiment history to reconnect the original file for prediction or interpretation.");
+      message("当前可查看结果。要解释模型，请在历史实验中恢复设置并重新选择原文件。",
+        "Viewing saved results. Restore settings in Experiment history to reconnect the original file for model interpretation.");
   }
   async function restore(rec,file,addModels=false) {
     if(busy)return;
@@ -468,7 +440,6 @@ const studies = (() => {
         picked.delete(item.id);
         if (item.source.dataset === "upload" && !retained.has(item.source.fingerprint))
           fileCache.delete(item.source.fingerprint);
-        predictionPage.forgetExperiment(item.id);
       }
       if (removed.has(inferenceResult?.experiment_id)) {inferenceResult=null;renderCuq(null);}
       if (removed.has(active?.experiment_id)) {result=null;active=null;renderResult();interpretationPage.setExperiment(null,null);}
@@ -544,5 +515,5 @@ const studies = (() => {
     $("refreshHistory").onclick=refresh;$("cutoff").oninput=split;
   }
   function exclude(columns) { for (const name of columns) excluded.add(name); }
-  return {split,reset,fill,renderRoles,features,health,drift,activate,actions,sourceName,refresh,bind,exclude};
+  return {split,reset,fill,renderRoles,features,activate,actions,sourceName,refresh,bind,exclude};
 })();

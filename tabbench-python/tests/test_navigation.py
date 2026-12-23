@@ -95,8 +95,8 @@ class NavigationTest(unittest.TestCase):
                     questions = sum("guide-answer" in a.get("class", "").split() for _, a in guide.controls)
                     self.assertEqual(len(actions), 4 + questions)
                     self.assertTrue(all(tag == "button" and a.get("type") == "button" for tag, a in actions))
-                    self.assertTrue({"features", "split", "comparison", "reuse", "distribution", "inference",
-                                     "history", "predict", "custom"} <= set(guide.values("data-guide")))
+                    self.assertTrue({"features", "split", "comparison", "predictions", "distribution", "inference",
+                                     "history", "custom"} <= set(guide.values("data-guide")))
                     with client.get("/assets/guide.js") as script:
                         self.assertEqual(script.status_code, 200)
 
@@ -109,7 +109,10 @@ class NavigationTest(unittest.TestCase):
                     self.assertEqual(page.status_code, 200)
                     ui = Workspace()
                     ui.feed(page.get_data(as_text=True))
-                    self.assertEqual(ui.values("data-section"), ["workbench", "predict", "library", "guide"])
+                    self.assertEqual(ui.values("data-section"), ["workbench", "library", "guide"])
+                    self.assertFalse({"predict", "predictForm", "predictRun"}.intersection(ui.values("id")))
+                    self.assertFalse({"predict", "reuse"}.intersection(ui.values("data-guide")))
+                    self.assertNotIn("predict.js", page.get_data(as_text=True))
                     self.assertEqual(ui.values("data-library"), ["datasets", "models"])
                     self.assertEqual(ui.values("data-view"), ["data", "scores", "pred", "plots"])
                     ids = ui.values("id")

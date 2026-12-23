@@ -62,7 +62,7 @@
       return locate($("pred").querySelector("h2"));
     }
     showView("scores");
-    if (key === "interpret" && $("resultModel")) {
+    if (key === "interpret") {
       $("openInterpretation").click();
       return locate($("interpretContent").hidden ? $("interpretStart") : $("interpretMethod"));
     }
@@ -72,7 +72,6 @@
       return locate($("distributionView").closest("label"));
     }
     if (key === "metric" || key === "distribution") return locate($("rankMetric"));
-    if (key === "reuse" && $("resultModel")) return locate($("resultModel"));
     locate($("scores").querySelector("h2"));
   }
 
@@ -82,23 +81,6 @@
       if (key === "custom" && !$("importArchitecture")) return locate($("openModelImport"));
       if (key === "custom") showModelImport(true);
       return locate($(key === "custom" ? "importArchitecture" : "modelSearch"));
-    }
-    if (key === "predict") {
-      showSection("predict");
-      const recipe = predictionPage.usingRecipe();
-      const train = recipe ? null : $("predict-train").files[0];
-      const test = $("predict-test").files[0];
-      const limit = $("predictFileLimitMiB");
-      if (!limit.validity.valid || fileLimits.issue(train) || fileLimits.issue(test)) return locate(limit);
-      if (train) {
-        if (!$("predict-train-sheets").hidden && !$("predict-train-sheet").value)
-          return locate($("predict-train-sheet"));
-        const sample = sampleControl("predictSample");
-        if (sample) return locate(sample);
-      }
-      if (test && !$("predict-test-sheets").hidden && !$("predict-test-sheet").value)
-        return locate($("predict-test-sheet"));
-      return locate($(recipe || (train && !test) ? "predict-test" : "predict-train"));
     }
     if (key === "history") {
       showSection("experiments");
@@ -119,7 +101,7 @@
     }
 
     usePredictionSettings();
-    if (["comparison", "predictions", "reuse", "distribution", "interpret"].includes(key))
+    if (["comparison", "predictions", "distribution", "interpret"].includes(key))
       return visitResults(key);
     if (key === "tuning") {
       const controls = $("tuningSettings");

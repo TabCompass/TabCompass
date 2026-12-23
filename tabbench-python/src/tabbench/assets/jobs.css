@@ -16,14 +16,13 @@
 .progress-panel > div { align-items: center; flex-wrap: wrap; }
 .progress-panel #progressLabel { overflow-wrap: anywhere; }
 .progress-panel:not(.finished) #progressLabel { flex: 1 1 180px; }
-#interpretProgress, #predictProgress, #progressBar, .job-track progress {
+#interpretProgress, #progressBar, .job-track progress {
   display: block; height: 7px; border: 0; border-radius: 10px;
   background: #e1ebe7; color: #108066; accent-color: #108066; overflow: hidden; appearance: none;
 }
-#predictProgress { margin: 0 0 14px; }
-:is(#predictProgress,#progressBar,.job-track progress)::-webkit-progress-bar { background: #e1ebe7; }
-:is(#predictProgress,#progressBar,.job-track progress)::-webkit-progress-value { background: #108066; border-radius: 10px; }
-:is(#predictProgress,#progressBar,.job-track progress)::-moz-progress-bar { background: #108066; border-radius: 10px; }
+:is(#progressBar,.job-track progress)::-webkit-progress-bar { background: #e1ebe7; }
+:is(#progressBar,.job-track progress)::-webkit-progress-value { background: #108066; border-radius: 10px; }
+:is(#progressBar,.job-track progress)::-moz-progress-bar { background: #108066; border-radius: 10px; }
 
 /* The collapsed row shows the active job. Its list stays in the normal page flow. */
 #inferenceJobs {
@@ -145,10 +144,10 @@
 .progress-panel.has-issues { color: #824317; background: #fffaf0; border-color: #eddab0; }
 .progress-panel.finished #progressBar { display: none; }
 #interpretProgress { width: 100%; }
-:is(#predictProgress,#progressBar,.job-track progress)::-webkit-progress-value {
+:is(#progressBar,.job-track progress)::-webkit-progress-value {
   background: linear-gradient(95deg,#0b6b55,#169a7e); transition: width .11s linear;
 }
-#predictPercent, .job-percent, #progressPercent { color: #12644f; font-size: 13px; font-variant-numeric: tabular-nums; min-width: 4.6em; }
+.job-percent, #progressPercent { color: #12644f; font-size: 13px; font-variant-numeric: tabular-nums; min-width: 4.6em; }
 #interpretProgress {
   background: repeating-linear-gradient(110deg,#d1e7de 0 9px,#e8f2ef 9px 18px);
   background-size: 38.31px 100%;
@@ -157,7 +156,7 @@
 #interpretProgress::-webkit-progress-bar { background: transparent; }
 @keyframes progress-start { to { background-position: 38.31px 0; } }
 @media(prefers-reduced-motion:reduce) {
-  :is(#predictProgress,#progressBar,.job-track progress)::-webkit-progress-value { transition: none; }
+  :is(#progressBar,.job-track progress)::-webkit-progress-value { transition: none; }
   #interpretProgress { animation: none; }
 }
 .finished #viewEvaluation { order: 3; }

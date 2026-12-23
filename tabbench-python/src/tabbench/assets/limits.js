@@ -1,12 +1,11 @@
 "use strict";
 
-// A single per-file limit covers uploads on both pages. Do not apply it to
-// model weights, which have their own separate validation.
+// Model weights have their own upload limits.
 const fileLimits = (() => {
   let mib = 200;
   function sync(value) {
     mib = value;
-    for (const id of ["fileLimitMiB", "predictFileLimitMiB"]) $(id).value = mib;
+    $("fileLimitMiB").value = mib;
   }
   function issue(file) {
     return file?.size > mib * 1024 * 1024 ? tr(
@@ -14,26 +13,21 @@ const fileLimits = (() => {
       file.name + " exceeds " + mib + " MiB. Raise the limit per file or reduce the file size locally.") : "";
   }
   function bind() {
-    for (const id of ["fileLimitMiB", "predictFileLimitMiB"]) {
-      $(id).onchange = event => {
-        event.stopPropagation();
-        const control = event.target;
-        if (!control.checkValidity()) { control.reportValidity(); return; }
-        const old = mib;
-        sync(control.valueAsNumber);
-        const becameValid = file => file?.size > old * 1024 * 1024 && !issue(file);
-        if ($("dataset").value === "upload" && !profile && becameValid($("file").files[0])) {
-          preview({retry: true});
-        } else runEnabled();
-        predictionPage.updateLimits(becameValid);
-      };
-    }
+    $("fileLimitMiB").onchange = event => {
+      event.stopPropagation();
+      const control = event.target;
+      if (!control.checkValidity()) { control.reportValidity(); return; }
+      const file = $("file").files[0];
+      const tooLarge = issue(file);
+      sync(control.valueAsNumber);
+      if ($("dataset").value === "upload" && !profile && tooLarge && !issue(file)) {
+        preview({retry: true});
+      } else runEnabled();
+    };
   }
   function headers(body) {
-    for (const key of ["file", "train_file", "test_file"]) {
-      const error = issue(body?.get?.(key));
-      if (error) throw Error(error);
-    }
+    const error = issue(body?.get?.("file"));
+    if (error) throw Error(error);
     return {"X-TabBench-File-MiB": String(mib)};
   }
   function restore(source) {

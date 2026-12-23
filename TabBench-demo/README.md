@@ -2,9 +2,9 @@
 
 **内部试用 · Internal evaluation only**  仅限已获授权的试用人员。No public distribution licence has been granted.
 
-**用自己的表格比较预测方法。** 在本机运行 R 或 Python 界面，从同一组训练和测试样本比较传统方法、神经网络、表格基础模型以及线性堆叠。可导出逐行预测、复现实验或在新数据上复用方案。界面支持中文和英文。
+**用自己的表格比较预测方法。** 在本机运行 R 或 Python 界面，从同一组训练和测试样本比较传统方法、神经网络、表格基础模型以及线性堆叠。可导出逐行预测和复现实验。界面支持中文和英文。
 
-**Compare models on your own table.** The local Python workbench and R Shiny entry point share an evaluation engine. Compare methods on the same splits, inspect individual predictions and reuse a fitted plan on new data. Both interfaces support English and Chinese.
+**Compare models on your own table.** The local Python workbench and R Shiny entry point share an evaluation engine. Compare methods on the same splits, inspect individual predictions and reproduce experiments. Both interfaces support English and Chinese.
 
 ## 直接使用 · Getting started
 
@@ -20,7 +20,6 @@ Extract `TabBench 1.0.zip`. Standard 64-bit Python 3.12 with pip and venv is rec
 | R / RStudio | `R/` 中对应的启动文件，或在 `packages/` 运行 `source("Start R.R")` |
 
 - **模型评估 / Evaluation** 选择示例或上传训练表，确认目标和输入列。在「调参与堆叠」中调整组合方式，运行后在「模型排名」中选择排序指标。高级设置提供设备、时限和划分选项。Choose a target and compare models on held-out rows. Change the ranking metric in the results.
-- **独立预测 / Prediction** 上传训练和测试文件或复用某一轮评估的方案。Refit a selected plan on labeled rows and export predictions for new observations.
 - **资源库 / Library** 数据集采用按领域筛选的表格。模型库提供本机诊断、下载或文件导入。原始权重不随安装包分发。Filter datasets by domain, check model requirements and choose how to set up each runtime.
 - **使用说明 / Guide** 按操作流程查看中英文说明，可直接前往相关设置。Follow each question to the relevant controls.
 

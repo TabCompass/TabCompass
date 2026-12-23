@@ -99,9 +99,8 @@ For a separate R project with jsonlite, processx and shiny (at least 1.8), insta
 ## 4. 试用 / First checks
 
 - 分类在同一张表比较六项指标。回归选择「点预测」或「分布预测」，各自按对应指标排序。可使用混凝土数据和 K 近邻查看分位数与 CRPS。
-- 用「独立预测」上传训练表和待预测表，保持特征列名一致。选择模型后下载结果。
 - 在「不确定性量化」中选择回归数据集或上传表格，指定数值目标和模型。TabCUQ 估计条件均值的置信区间，可从 20 次 wild bootstrap 开始。Split Conformal 用独立校准集为单个新观测计算预测区间，每个组合只需拟合一次。
-- For classification, compare six metrics in one table. For regression, switch between Point prediction and Distribution prediction. Try KNN on Concrete for quantiles and CRPS. In Prediction, supply a training table and new rows with matching feature names. For uncertainty quantification, choose a regression dataset or upload a file. TabCUQ gives confidence intervals for the conditional mean. Split Conformal uses a separate calibration set for prediction intervals for individual outcomes.
+- For classification, compare six metrics in one table. For regression, switch between Point prediction and Distribution prediction. Try KNN on Concrete for quantiles and CRPS. For uncertainty quantification, choose a regression dataset or upload a file. TabCUQ gives confidence intervals for the conditional mean. Split Conformal uses a separate calibration set for prediction intervals for individual outcomes.
 
 分类 Brier 分数对所有类别的平方误差求和后取样本平均，二分类时是只计算正类误差的两倍。回归 CRPS 用 199 个分位点（0.005 至 0.995）近似积分。点预测模型没有分位数时，对应的分布指标留空。TabPFN 回归模型直接提供预测分位数。请区分单个新观测的预测区间和 TabCUQ 对条件均值的置信区间。
 

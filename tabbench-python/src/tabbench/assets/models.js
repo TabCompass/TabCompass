@@ -271,7 +271,6 @@ async function syncPreparedModels() {
     renderDevices();
     renderChoices();
     renderModelCards();
-    if (selectedSection === "predict") predictionPage.refreshModels(true);
     renderSetupStatus();
   } catch (e) {
     // Retain usable models when a status request fails. A normal refresh retries.
@@ -506,17 +505,13 @@ function libraryStatus(id, state) {
   return ["install", tr("需安装", "Install needed")];
 }
 
-function destinationLocked() {
-  return forPrediction() && predictionPage.usingRecipe();
-}
-
 function libraryBusy() {
   return checkingModels || $("models").getAttribute("aria-busy") === "true";
 }
 
 function libraryShape() {
-  if (destinationLocked() || forInference()) return null;
-  return forPrediction() ? predictionPage.shape(browseTask()) : evaluationShape(browseTask());
+  if (forInference()) return null;
+  return evaluationShape(browseTask());
 }
 function appendFoundationInfo(box, card, status) {
   box.append(el("p", card.description));
@@ -580,8 +575,8 @@ function renderUploads(state) {
     "Choose a .npz file exported with export_custom_mlp, up to 32 MiB. Uses the built-in numerical runtime.") :
     onnx ? tr("单个 .onnx 文件，最大 512 MiB。需包含推理图、权重、预处理及任务标记。请按下方示例设置输入输出名称。",
       "One .onnx file up to 512 MiB with the graph, weights, preprocessing and task metadata. Follow the input and output names in the example.") :
-    arch ? tr("请选择与此版本及当前任务匹配的完整 .safetensors 权重，最大 1,536 MiB。沿用已验证的原版配置。切换任务请返回评估或预测页。",
-      "Choose full .safetensors weights for this version and task, up to 1,536 MiB. The verified base configuration is reused. Change tasks in Evaluation or Prediction.") :
+    arch ? tr("请选择与此版本及当前任务匹配的完整 .safetensors 权重，最大 1,536 MiB。沿用已验证的原版配置。切换任务请返回模型评估页。",
+      "Choose full .safetensors weights for this version and task, up to 1,536 MiB. The verified base configuration is reused. Change tasks in Evaluation.") :
     tr("请选择完整的 float32 .safetensors 权重，最大 270 MB。此版本的网络配置已内置。",
        "Choose full float32 .safetensors weights, up to 270 MB. This version’s architecture is built in.");
   const box = el("div", undefined, "import-pane");
@@ -600,7 +595,7 @@ function renderUploads(state) {
     return;
   }
   if (!supported) {
-    runtime.append(el("strong", tr("此模型仅支持分类。请在评估或预测页选择分类任务。", "Classification only. Select classification in Evaluation or Prediction.")));
+    runtime.append(el("strong", tr("此模型仅支持分类。请在模型评估页选择分类任务。", "Classification only. Select classification in Evaluation.")));
     return;
   }
   if (status.requires_cuda && status.device !== "cuda") {
@@ -936,13 +931,13 @@ function filterModels() {
   $("emptyModelText").textContent = counts.all > 0
     ? tr("当前状态没有匹配项。选择「全部状态」查看其他模型。","No matches in this view. Select All statuses to see other models.")
     : tr("没有匹配的模型，请检查搜索词和筛选条件。","No matches. Check your search and filters.");
-  const destination = forPrediction() ? tr("独立预测","Prediction") : forInference() ? tr("不确定性量化","Uncertainty quantification") : tr("模型评估","Evaluation");
+  const destination = forInference() ? tr("不确定性量化","Uncertainty quantification") : tr("模型评估","Evaluation");
   const device = browseDevice() === "auto" ? tr("自动检测设备","Auto-detect device") : browseDevice().toUpperCase();
   $("modelContext").replaceChildren(el("strong", destination), "  ·  " +
     [forInference() ? tr("统计推断", "Inference") : taskName(browseTask()), device].filter(Boolean).join("  ·  "));
   $("modelContext").append(el("small", tr(
-    "模型评估、独立预测和区间估计共用清单，各页分别勾选。移除模型会同步更新清单，保留本机文件。",
-    "Evaluation, Prediction and uncertainty quantification share one list. Each page has its own checkboxes. Removing a model from the list keeps its files.")));
+    "模型评估与区间估计共用清单，可分别勾选模型。移除模型会同步更新清单，保留本机文件。",
+    "Evaluation and uncertainty quantification share one list with separate model selections. Removing a model from the list keeps its files.")));
   if (forInference()) $("modelContext").append(el("small",
     tr("可选择带 UQ 标记的回归模型。选择「全部状态」查看其他模型的适用范围。",
        "Choose regressors marked UQ. Select All statuses to see compatibility for other models.")));

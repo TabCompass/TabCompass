@@ -2,7 +2,7 @@
 
 **内部试用版 · Internal evaluation only**  尚未授予公开分发许可。No public distribution licence has been granted.
 
-在本机用 Shiny 运行评估、独立预测和统计推断。需要 R 4.1 或更高版本，以及带 pip 和 venv 的常规 64 位 CPython 3.10–3.13。建议使用 Python 3.12。R 源码包包含相同版本的轻量 Python 引擎文件。首次安装需要联网获取依赖。
+在本机用 Shiny 运行模型评估和统计推断。需要 R 4.1 或更高版本，以及带 pip 和 venv 的常规 64 位 CPython 3.10–3.13。建议使用 Python 3.12。R 源码包包含相同版本的轻量 Python 引擎文件。首次安装需要联网获取依赖。
 
 This Shiny application uses the same local engine as the Python edition. Install R 4.1 or later and standard 64-bit CPython 3.10–3.13 with pip and venv. Python 3.12 is recommended. In the directory containing the downloaded R archive, run these commands in a clean R session.
 
@@ -21,9 +21,9 @@ Use the corresponding launcher in `R/` or, from `packages/`, run `source("Start 
 
 ## 自训模型 / Import your model
 
-在模型评估或独立预测中选择任务，再打开「资源库 → 模型库 → 上传自己的模型」。手动选择架构和版本，按提示准备原版环境，导入完整的 `.safetensors` 微调权重。自研架构请导出含推理图、预处理、权重和任务标记的单个 `.onnx` 文件。部分 scikit-learn 模型可使用 TabBench 导出的 `.npz` 文件。文件要求与示例见使用说明。
+在模型评估中选择任务，再打开「资源库 → 模型库 → 上传自己的模型」。手动选择架构和版本，按提示准备原版环境，导入完整的 `.safetensors` 微调权重。自研架构请导出含推理图、预处理、权重和任务标记的单个 `.onnx` 文件。部分 scikit-learn 模型可使用 TabBench 导出的 `.npz` 文件。文件要求与示例见使用说明。
 
-Choose the task in Evaluation or Prediction, then open Library → Models → Import your model. Select the exact architecture and version, prepare the matching runtime and import the full fine-tuned `.safetensors` file. For a new architecture, provide one `.onnx` file with the graph, preprocessing, weights and task metadata. Supported scikit-learn models may also use TabBench NPZ. See Guide for export examples.
+Choose the task in Evaluation, then open Library → Models → Import your model. Select the exact architecture and version, prepare the matching runtime and import the full fine-tuned `.safetensors` file. For a new architecture, provide one `.onnx` file with the graph, preprocessing, weights and task metadata. Supported scikit-learn models may also use TabBench NPZ. See Guide for export examples.
 
 ## 模型与磁盘空间 / Models and disk usage
 
@@ -59,9 +59,9 @@ model_storage()
 
 ## 从一次比较开始 · Your first comparison
 
-在「模型评估」选择示例或上传带表头的文件，确认分类或回归和目标列。通过「检查数据与选择特征」排除编号和预测时无法获得的字段。保留默认模型，点击「运行评估」。结果中可以查看推荐依据、每条预测、误差分布和堆叠权重。选择某一轮的方案后，可用它预测另一张表。
+在「模型评估」选择示例或上传带表头的文件，确认分类或回归和目标列。通过「检查数据与选择特征」排除编号和预测时无法获得的字段。保留默认模型，点击「运行评估」。结果中可以查看推荐依据、每条预测、误差分布和堆叠权重。
 
-In **Evaluation**, select an example or upload a table with column names. Check the task and target. Exclude IDs and information unavailable at prediction time. Run the default comparison. Inspect performance and row-level predictions, then reuse a fitted plan in **Prediction**.
+In **Evaluation**, select an example or upload a table with column names. Check the task and target. Exclude IDs and information unavailable at prediction time. Run the default comparison. Inspect performance and row-level predictions. Export all held-out predictions as a CSV.
 
 - 首次使用可直接运行线性模型、决策树和 K 近邻。数据集库提供 73 条记录，其中 10 份 CSV 随包提供，63 份 UCI 数据支持「下载并使用」。R 和 Python 共用本机副本，可在资源库删除。模型库按任务检查本机依赖。安装包不含预训练权重。仅 10 个开放版本支持直接获取权重。其余预训练模型（包括 TabPFN）须自行获取有权使用的文件，在模型库点击「安装模型」后按提示导入。
 - Linear models, a decision tree and nearest neighbors work with the core installation. The dataset table lists 10 included CSVs and 63 verified UCI datasets with **Download & use**. R and Python share these downloads. Choose **Delete** in Library to remove a local copy. In **Library → Models**, review access terms and install optional runtimes or select official files. No pretrained weights ship in this release. Only 10 approved releases support direct acquisition. For the others, including TabPFN, select **Set up model** and supply authorized local files.
@@ -105,17 +105,17 @@ For a fixed model, sort the m absolute calibration errors and take the error at 
 
 Choose **Diagnostic plots** above the results to compare per-row losses on a shared box plot scale. Hover or focus a row with Tab for quartiles, or expand the table for the values and calculation details.
 
-在结果区选择「模型解释」可查看单个模型的特征影响。逐行评估只使用该轮留出的测试行。用排名选模后，请用独立数据确认最终效果。独立预测会使用全部带标签的训练行，请确保待预测记录没有参与训练。导入权重时，还需要核对原模型的训练数据。
+在结果区选择「模型解释」可查看单个模型的特征影响。逐行评估只使用该轮留出的测试行。用排名选模后，请用独立数据确认最终效果。导入权重时，还需要核对原模型的训练数据。
 
-Choose **Interpret model** above the results to inspect feature effects. Evaluation predictions use each split’s held-out rows. After model selection, confirm performance on fresh data. Prediction refits on all labelled training rows. Check that new records are independent of the training data, including any data used to train imported weights.
+Choose **Interpret model** above the results to inspect feature effects. Evaluation predictions use each split’s held-out rows. After model selection, confirm performance on fresh data. Check that test records were not used to train imported weights.
 
 ## 运行与资源管理 · Sessions and resources
 
-使用期间请保留终端窗口。再次启动会重启空闲的工作台。训练、下载或写入文件时请等待任务完成。若无法检查旧版状态，请先保存临时预测并在旧版中选择「退出」。升级保留已下载的模型和历史实验。命令行直接启动时仍可复用同一版本的工作台。关闭所有页面后，独立工作台会等待后台任务结束，连续 5 分钟没有请求便自动退出。需要保留的新数据预测结果请及时下载，临时 CSV 最多保留最近 3 份，15 分钟后会清理。已保存的实验和模型文件会保留在本机。 如需持续运行，使用 `tabbenchR::run_app(idle_timeout = 0)`。
+使用期间请保留终端窗口。再次启动会重启空闲的工作台。训练、下载或写入文件时请等待任务完成。若无法检查旧版状态，请先保存临时预测并在旧版中选择「退出」。升级保留已下载的模型和历史实验。命令行直接启动时仍可复用同一版本的工作台。关闭所有页面后，独立工作台会等待后台任务结束，连续 5 分钟没有请求便自动退出。已保存的实验和模型文件会保留在本机。 如需持续运行，使用 `tabbenchR::run_app(idle_timeout = 0)`。
 
 TabCUQ 与预测评估共用资源库。可用于区间估计的回归模型标有 UQ。设备选「自动」时，如出现显存不足等 GPU 错误，程序会先释放该任务的资源，再在剩余时限内用 CPU 重试一次。部分模型失败时，仍可查看成功的结果。
 
-Keep the terminal open. Starting again restarts an idle workbench. Wait for training, downloads and file writes to finish. If an older version cannot report its status, export temporary predictions and select Exit before updating. Saved experiments and downloaded models are kept. Direct CLI sessions can still reuse an open instance of the same version. After you close all tabs, the standalone workbench waits for background jobs and exits after five minutes without requests. Download new predictions promptly. Only the three most recent temporary CSV files are kept and they expire after 15 minutes. Saved experiments and model files stay on your computer. To disable idle shutdown, use `tabbenchR::run_app(idle_timeout = 0)`.
+Keep the terminal open. Starting again restarts an idle workbench. Wait for training, downloads and file writes to finish. If an older version cannot report its status, export temporary predictions and select Exit before updating. Saved experiments and downloaded models are kept. Direct CLI sessions can still reuse an open instance of the same version. After you close all tabs, the standalone workbench waits for background jobs and exits after five minutes without requests. Saved experiments and model files stay on your computer. To disable idle shutdown, use `tabbenchR::run_app(idle_timeout = 0)`.
 
 TabCUQ shares the library with prediction evaluation. Look for the UQ label on compatible regression models. With Auto selected, a GPU memory or device error releases the worker and triggers one CPU retry within the remaining time. If some models fail, you can still open the successful results.
 

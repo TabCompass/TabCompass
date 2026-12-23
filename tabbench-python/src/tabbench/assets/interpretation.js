@@ -22,13 +22,7 @@ const interpretationPage = (() => {
       setOptions("interpretFold", source.folds.filter(item => successful(item).length).map(item => [item.fold, item.fold]));
       setOptions("interpretFeature", source.feature_columns.map(c => [c, c]));
     }
-    render();
-  }
-  function select(model, foldId = 1) {
-    if (!source) return;
-    if (Number($("interpretFold").value) !== Number(foldId)) $("interpretClass").replaceChildren();
-    $("interpretFold").value = foldId;
-    render(model);
+    render(source?.recommendation?.model);
   }
   function render(preferred) {
     const current = fold();
@@ -312,5 +306,5 @@ const interpretationPage = (() => {
     }).observe($("interpretPlot"));
     render();
   }
-  return {bind, render, setExperiment, select};
+  return {bind, render, setExperiment};
 })();

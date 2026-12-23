@@ -309,9 +309,6 @@ function renderScoreRanking(payload, fields, primary) {
     const multi=payload.n_splits>1;
     const format=(key,n)=>n!=null && ["accuracy","balanced_accuracy"].includes(key)?val(100*n)+"%":val(n);
     const caution = rankingSummary(payload,rankMetric,rows.filter((_,i) => ranks[i] === 1),format);
-    // A user's explicit selection wins over a subsequent sort.
-    const reuse = $("resultModel");
-    if (reuse && !reuse.dataset.picked && ranks[0] === 1) reuse.value = rows[0].model;
     const positions = ranks.map(rank => rank === null ? "—" : String(rank));
     // Both layouts use the same measured values, tie rule and sort order.
     const compact = $("compactRanks");

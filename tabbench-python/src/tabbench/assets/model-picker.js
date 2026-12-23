@@ -4,7 +4,7 @@
 // Restoring a run extends the list without rewriting the other workflows.
 function createModelList(defaults, known) {
   const key = "tabbench-model-list-v1";
-  const scopes = ["workbench", "predict", "inference"];
+  const scopes = ["workbench", "inference"];
   const members = new Set(defaults);
   const checks = Object.fromEntries(scopes.map(scope => [scope, new Set(defaults)]));
   const portable = id => known.has(id) && !id.startsWith("custom_");
@@ -55,12 +55,7 @@ let modelAccess = "all";
 function enterModelLibrary(previous) {
   const from = previous === "guide" ? guideLibrarySource : previous;
   const resume = previous === "guide" && from === libraryOrigin;
-  libraryOrigin = from === "predict" ? "predict" :
-    (from === "inference" || from === "workbench") && $("evaluation").value === "inference" ? "inference" : "workbench";
-  $("leaveLibrary").dataset.goto = forPrediction() ? "predict" : "workbench";
-  $("leaveLibrary").querySelectorAll("span").forEach((span, i) => {
-    span.hidden = i !== Number(forPrediction());
-  });
+  libraryOrigin = (from === "inference" || from === "workbench") && $("evaluation").value === "inference" ? "inference" : "workbench";
   if (!resume) {
     entryDevice = destinationDevice();
     $("libraryDevice").value = "";
@@ -72,7 +67,7 @@ function enterModelLibrary(previous) {
   $("openModelImport").hidden = forInference();
   if (forInference()) showModelImport(false);
   $("libraryTask").disabled = forInference();
-  $("libraryDevice").disabled = busy || destinationLocked();
+  $("libraryDevice").disabled = busy;
 }
 
 function bindModelPicker() {
@@ -91,7 +86,7 @@ function bindModelPicker() {
     $("modelSearch").focus({preventScroll: true});
   };
   $("applyModels").onclick = () => {
-    showSection(forPrediction() ? "predict" : "workbench");
+    showSection("workbench");
     if (forInference()) $("inferenceModel").querySelector("input:checked")?.focus({preventScroll:true});
   };
 }
@@ -110,16 +105,16 @@ function setModelAccess(access) {
   filterModels();
 }
 function updateLibraryDevice() {
-  if (destinationLocked() || busy) return;
+  if (busy) return;
   const next = $("libraryDevice").value || entryDevice;
-  const device = $(forPrediction() ? "predictDevice" : forInference() ? "inferenceDevice" : "device");
+  const device = $(forInference() ? "inferenceDevice" : "device");
   if (device.value !== next) {
     device.value = next;
-    if (!forPrediction() && !forInference()) {
+    if (!forInference()) {
       refreshModels();
       return;
     }
-    if (forPrediction() || forInference()) device.dispatchEvent(new Event("change", {bubbles:true}));
+    device.dispatchEvent(new Event("change", {bubbles:true}));
   }
   refreshLibrary();
 }
@@ -130,7 +125,7 @@ function modelLimit(id, state, shape = libraryShape()) {
 }
 
 function toggleLibraryModel(id, add) {
-  if (busy || libraryBusy() || destinationLocked() || !libraryState) return;
+  if (busy || libraryBusy() || !libraryState) return;
   if (add && (libraryStatus(id, libraryState)[0] !== "ready" || modelLimit(id, libraryState).blocked)) return;
   if (add) modelList.setChecked(libraryOrigin, id, true);
   else modelList.remove(id);
@@ -152,8 +147,8 @@ function selectButton(id, limit) {
   }, "small-button selection-toggle");
   button.setAttribute("aria-pressed", String(selected));
   button.setAttribute("aria-label", [selected ? tr("从共享清单移除","Remove from shared list") : text, modelOptionName(id),limit.reason].filter(Boolean).join(" · "));
-  button.title = selected ? tr("从三个页面移除，保留本机文件", "Remove from all three pages, keeping local files") : limit.reason || label;
-  button.disabled = !libraryState || libraryBusy() || destinationLocked() || (!selected && !!limit.blocked);
+  button.title = selected ? tr("从共享清单移除，保留本机文件", "Remove from shared list, keeping local files") : limit.reason || label;
+  button.disabled = !libraryState || libraryBusy() || (!selected && !!limit.blocked);
   return whenIdle(button);
 }
 
@@ -166,14 +161,8 @@ function renderModelSelection() {
   const box = $("modelSelection");
   const ids = modelList.ids();
   $("selectedCount").textContent = tr("共享清单 · " + ids.length, "Shared list · " + ids.length);
-  const back = forInference() ? tr("返回统计推断", "Back to inference") : forPrediction()
-    ? tr("返回独立预测", "Back to prediction") : tr("返回模型评估", "Back to evaluation");
+  const back = forInference() ? tr("返回统计推断", "Back to inference") : tr("返回模型评估", "Back to evaluation");
   $("applyModels").textContent = back + "  →";
-  if (destinationLocked()) {
-    box.textContent = tr("正在复用评估方案，请先在独立预测切换为手动选择。",
-      "Switch to manual selection in Prediction to edit a saved plan.");
-    return;
-  }
   box.replaceChildren(...ids.map(id => {
     const name = modelOptionName(id);
     const button = action("", () => {
@@ -191,20 +180,15 @@ function renderModelSelection() {
 
 function addSetupShortcut(row, id, job) {
   if (job.origin !== libraryOrigin || !(job.tasks || [job.task]).includes(browseTask()) || busy || libraryBusy() ||
-      destinationLocked() || !libraryState || setupReason(id, browseTask(), libraryState) ||
+      !libraryState || setupReason(id, browseTask(), libraryState) ||
       (forInference() && !cuqSupports(id))) return;
   const limit = modelLimit(id, libraryState);
   if (limit.blocked) return;
-  const destination = forPrediction() ? "predict" : "workbench";
-  if (selectedSection !== "models" && selectedSection !== destination) return;
+  if (selectedSection !== "models" && selectedSection !== "workbench") return;
   if (selectedSection === "workbench" && forInference() !== ($("evaluation").value === "inference")) return;
   if (modelList.has(id)) row.append(el("strong",tr("已加入","Added")));
   else {
     const button = selectButton(id, limit);
-    button.onclick = () => {
-      toggleLibraryModel(id, true);
-      if (selectedSection === "predict") predictionPage.refreshModels(true);
-    };
     row.append(button);
   }
 }

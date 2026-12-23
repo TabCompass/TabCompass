@@ -105,10 +105,9 @@ let progressState = null;
 const defaultModels = ["linear", "tree", "knn"];
 const modelList = createModelList(defaultModels, new Set([...knownFM, ...baselines.map(b => b.id), "kernel"]));
 const tasks = () => $("task").value;
-const forPrediction = () => libraryOrigin === "predict";
 const forInference = () => libraryOrigin === "inference";
-const destinationTask = () => forPrediction() ? predictionPage.task() : forInference() ? "regression" : tasks();
-const destinationDevice = () => $(forPrediction() ? "predictDevice" : forInference() ? "inferenceDevice" : "device").value || "auto";
+const destinationTask = () => forInference() ? "regression" : tasks();
+const destinationDevice = () => $(forInference() ? "inferenceDevice" : "device").value || "auto";
 // Supported-task filtering never changes the experiment's target or task.
 const browseTask = destinationTask;
 const browseDevice = () => $("libraryDevice").value || destinationDevice();
@@ -372,7 +371,6 @@ function showSection(name) {
     e.classList.toggle("selected", e.dataset.section === top);
     e.setAttribute("aria-current", e.dataset.section === top ? "page" : "false");
   });
-  if (changed && name === "predict") predictionPage.refreshModels();
   if (changed && name === "models") {
     refreshRemovalActions();
     refreshLibrary();
@@ -402,7 +400,6 @@ function showView(name) {
   if (name === "plots") showDiagnostics();
 }
 $("openInterpretation").onclick = () => {
-  if ($("resultModel")) interpretationPage.select($("resultModel").value, Number($("resultFold")?.value || 1));
   showSection("interpretation");
 };
 function defaultRegressionDataset() {
@@ -531,7 +528,7 @@ function renderDevices() {
         { id: "cpu", available: true },
         { id: "cuda", available: false },
       ];
-  for (const id of ["device", "libraryDevice", "inferenceDevice", "predictDevice"]) {
+  for (const id of ["device", "libraryDevice", "inferenceDevice"]) {
     const current = $(id).value;
     $(id).replaceChildren(
       ...devices.map((d) => {
@@ -607,7 +604,7 @@ function renderModelOptions(scope, container, fold, task, limit) {
     const input = el("input");
     const {blocked, reason} = limit(id);
     input.type = "checkbox";
-    if (scope !== "predict") input.name = scope === "inference" ? "inference_model" : "model";
+    input.name = scope === "inference" ? "inference_model" : "model";
     input.value = id;
     input.disabled = !!blocked;
     input.checked = !blocked && modelList.checked(scope, id);
@@ -625,7 +622,6 @@ function renderModelOptions(scope, container, fold, task, limit) {
 function refreshModelChoices() {
   updateCuqChoices();
   renderChoices();
-  predictionPage.render();
 }
 // Only long lists need disclosure. Visibility never changes selected models.
 function compactSelection(buttonId, size, selected) {
@@ -810,13 +806,11 @@ function lock(value, owner = "comparison") {
   form.inert = value && owner === "comparison";
   $("objectiveSwitch").inert = value;
   $("roleEditor").inert = form.inert;
-  $("predictForm").inert = value && owner === "prediction";
   document.querySelectorAll("[data-idle-only]").forEach(whenIdle);
-  $("libraryDevice").disabled = value || destinationLocked();
+  $("libraryDevice").disabled = value;
   $("cudaSetup").disabled = value || pendingSetup("mlp");
   $("clearHistory").disabled = value || !$("historyRows").querySelector(".study-row");
   if (selectedSection === "experiments" && !value) studies.refresh();
-  predictionPage.renderControls();
   interpretationPage.render();
   renderJobs();
   if (modelSetups.size) renderSetupStatus();
@@ -1236,7 +1230,6 @@ function refreshLanguage() {
     $(id).title = label;
     $(id).setAttribute("aria-label", label);
   }
-  predictionPage.render();
   interpretationPage.render();
   if (selectedSection === "experiments") studies.refresh();
   if (progressState) renderProgress();
@@ -1292,7 +1285,6 @@ const evaluationSample = samplingControls("sample", "file", () =>
   preview({target: $("target").value, task: profile ? $("task").value : undefined, retry: true}), runEnabled,
   () => $("dataset").value !== "upload" || !!$("file").files.length);
 fileLimits.bind();
-predictionPage.bind();
 interpretationPage.bind();
 studies.bind();
 $("useFile").onclick = () => {
@@ -1314,7 +1306,7 @@ $("useExampleData").onclick = () => {
 };
 function sectionFromUrl() {
   const name = location.hash.slice(1);
-  return ["library", "datasets", "models", "guide", "predict","interpretation","experiments"].includes(name) ? name : "workbench";
+  return ["library", "datasets", "models", "guide", "interpretation", "experiments"].includes(name) ? name : "workbench";
 }
 window.addEventListener("hashchange", () => showSection(sectionFromUrl()));
 document
@@ -1554,7 +1546,7 @@ form.onsubmit = async (event) => {
     progressState.phase = next.scores.some(s => s.status === "ok") ? "result" : "error";
     renderResult();
     // Update the hidden result pane without navigating away from a
-    // catalogue, prediction form, guide or history the user is reading.
+    // catalogue, guide or history the user is reading.
     showView("scores");
     if (selectedSection === "workbench") message();
   } catch (e) {

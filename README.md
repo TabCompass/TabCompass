@@ -40,7 +40,7 @@ Choose **Iris species**, keep `Species` as the target and click **Run comparison
 | Goal | Where to start |
 | --- | --- |
 | Compare classification or regression models | [Python example](examples/quickstart.py) · [R example](examples/quickstart.R) · [Stacking](tabbench-python/docs/stacking.md) |
-| Predict new rows | [Workbench guide](tabbench-python/docs/workbench.md) · [Import a model](tabbench-python/docs/custom-models.md) |
+| Inspect predictions by row | [Workbench guide](tabbench-python/docs/workbench.md) · [Import a model](tabbench-python/docs/custom-models.md) |
 | Quantify uncertainty | TabCUQ estimates a confidence interval for the conditional mean. Split conformal gives a prediction interval for a new outcome. |
 | Check availability | [Model access and downloads](tabbench-python/docs/RESOURCE_ACCESS.md) · [Supported platforms](tabbench-python/src/tabbench/data/PLATFORM_SUPPORT.md) |
 

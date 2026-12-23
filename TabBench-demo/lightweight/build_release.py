@@ -22,7 +22,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-from check_release import check, version
+from check_release import PROFILE, check, github_profile, version
 VERSION = version(ROOT)
 # published.json is the original TabBench archive. Never reuse its version space.
 LEDGER = HERE / "tabcompass-releases.json"
@@ -75,8 +75,18 @@ def source_tree(stage):
     include(Path("TabBench-demo/lightweight"), LAUNCH + (
         "build_release.py", "check_release.py", "INSTALL-CLI.md", "published.json", LEDGER.name))
     include(Path("TabBench-demo"), ["README.md"])
-    copy_checked(ROOT / "TabBench-demo/README.md", stage / "README.md")
-    copy_checked(ROOT / R_ROOT / "LICENSE", stage / "LICENSE")
+    copy_checked(ROOT / "LICENSE", stage / "LICENSE")
+    if github_profile(ROOT):
+        copy_checked(ROOT / PROFILE, stage / PROFILE)
+        copy_checked(ROOT / R_ROOT / "inst/MIT-LICENSE.txt", stage / R_ROOT / "inst/MIT-LICENSE.txt")
+        include(Path("."), ["README.md", "README.zh-CN.md", "CITATION.cff", "THIRD_PARTY.md",
+                            "CONTRIBUTING.md", "SECURITY.md", "RELEASE.md"])
+        include(Path("examples"), ["quickstart.py", "quickstart.R"])
+        include(Path("tools"), ["check_starter.py"])
+        include(Path(".github/workflows"), ["checks.yml"])
+        include(Path(".github"), ["ISSUE_TEMPLATE/bug_report.md", "pull_request_template.md"])
+    else:
+        copy_checked(ROOT / "TabBench-demo/README.md", stage / "README.md")
     (stage / ".gitignore").write_text(
         "dist/\nbuild/\n*.egg-info/\n__pycache__/\n.venv/\n*.pyc\n.DS_Store\n*.Rcheck/\n"
         "*.whl\n!tabbenchR/inst/python/tabcompass-*-py3-none-any.whl\ntree_cover.csv\n"
@@ -88,6 +98,8 @@ def source_tree(stage):
 
 
 def verify(stage, dist):
+    github = github_profile(stage)
+    license_id = "MIT" if github else "LicenseRef-TabCompass-Internal"
     wheel = (dist / WHEEL).read_bytes()
     if len(wheel) > 3_000_000 or (dist / R_PACKAGE).stat().st_size > 5_000_000:
         raise ValueError("Unexpectedly large release. Check package contents.")
@@ -104,10 +116,10 @@ def verify(stage, dist):
         dist_info = f"tabcompass-{VERSION}.dist-info/"
         meta = z.read(dist_info + "METADATA").decode("utf-8")
         if (f"Version: {VERSION}" not in meta.splitlines() or
-                "License-Expression: LicenseRef-TabCompass-Internal" not in meta.splitlines() or
-                "Classifier: Private :: Do Not Upload" not in meta.splitlines() or
+                f"License-Expression: {license_id}" not in meta.splitlines() or
+                ("Classifier: Private :: Do Not Upload" in meta.splitlines()) != (github is None) or
                 z.read(dist_info + "licenses/LICENSE") != (stage / "LICENSE").read_bytes()):
-            raise ValueError("Incorrect or missing private release metadata")
+            raise ValueError("Incorrect or missing wheel release metadata")
         models = json.loads(z.read("tabcompass/data/model_library.json"))
         records = list(DictReader(StringIO(z.read("tabcompass/data/catalog.csv").decode("utf-8"))))
         bundled = {r["id"] + ".csv" for r in records if r["access"] == "bundled"}
@@ -122,6 +134,21 @@ def verify(stage, dist):
                         or (name.endswith(".csv") and Path(name).name not in DATA_FILES)):
                     raise ValueError(f"Review {name} before distribution")
             wheels = [p for p in items if p.name.endswith(".whl")]
+            if github:
+                base = "tabcompass/" if archive == R_PACKAGE else f"tabcompass-{VERSION}/"
+                pairs = (("DESCRIPTION", "LICENSE", "inst/MIT-LICENSE.txt") if archive == R_PACKAGE
+                         else ("LICENSE", "pyproject.toml"))
+                folder = R_ROOT if archive == R_PACKAGE else PY_ROOT
+                for filename in pairs:
+                    actual = t.extractfile(base + filename).read().replace(b"\r\n", b"\n")
+                    expected_file = (stage / folder / filename).read_bytes().replace(b"\r\n", b"\n")
+                    # R CMD build adds build fields to DESCRIPTION and may reflow it.
+                    if filename == "DESCRIPTION":
+                        if not all(line in actual.splitlines() for line in expected_file.splitlines()
+                                   if line.startswith((b"License:", b"BugReports:", b"Version:"))):
+                            raise ValueError("R archive release metadata mismatch")
+                    elif actual != expected_file:
+                        raise ValueError(f"Archive metadata mismatch: {filename}")
             if archive == R_PACKAGE:
                 if len(wheels) != 1 or t.extractfile(wheels[0]).read() != wheel:
                     raise ValueError("R and Python engine versions do not match")
@@ -135,6 +162,22 @@ def verify(stage, dist):
 def sums(directory, names):
     lines = [f"{sha256((directory / n).read_bytes()).hexdigest()}  {n}\n" for n in sorted(names)]
     (directory / "SHA256.txt").write_bytes("".join(lines).encode("utf-8"))
+
+
+def local_guide_links(folder):
+    """Make source-tree references work offline in the flat installation kits."""
+    for file in folder.glob("*.md"):
+        source = file.read_text("utf-8")
+        def local(match):
+            name = Path(match.group(1)).name
+            if name == "RELEASE.md":
+                name = "SHA256.txt"
+            elif not (folder / name).is_file():
+                raise ValueError(f"Missing guide target: {name}")
+            return f"]({name})"
+        text = re.sub(r"\]\((\.\./[^)]+)\)", local, source)
+        if text != source:
+            file.write_bytes(text.encode("utf-8"))
 
 
 def zipped(folder, target):
@@ -185,6 +228,9 @@ def build(stage, dist, starter, prebuilt, cli_only=False, starter_only=False):
         copy_checked(stage / PKG / "data" / "TFM-Workbench-LICENSE.txt", cli / "TFM-Workbench-LICENSE.txt")
         for name in ("model-updates.md", "authorizations.md", "CHANGELOG.md"):
             copy_checked(stage / PY_ROOT / "docs" / name, cli / name)
+        copy_checked(stage / PY_ROOT / "docs/RESOURCE_ACCESS.md", cli / "RESOURCE_ACCESS.md")
+        copy_checked(stage / PKG / "data/PLATFORM_SUPPORT.md", cli / "PLATFORM_SUPPORT.md")
+        local_guide_links(cli)
         sums(cli, [p.name for p in cli.iterdir()])
         target = dist / (cli.name + ".zip")
         zipped(cli, target)
@@ -203,6 +249,7 @@ def build(stage, dist, starter, prebuilt, cli_only=False, starter_only=False):
         copy_checked(stage / PKG / "data" / name, package / name)
     for f in (stage / PY_ROOT / "docs").glob("*.md"):
         copy_checked(f, package / f.name)
+    local_guide_links(package)
     copy_checked(stage / "LICENSE", package / "LICENSE")
     (starter / "R").mkdir()
     for name in ("Start Windows.cmd", "Start macOS.command", "Start Linux.sh"):
@@ -289,20 +336,31 @@ def main():
                         help="Record one final local starter SHA-256 and reserve its version. No uploads.")
     parser.add_argument("--draft", action="store_true", help="Local verification only, even for a reserved version")
     args = parser.parse_args()
-    if args.record_release and (args.draft or not args.starter_only or args.from_built):
-        parser.error("--record-release requires --starter-only and a new build from source")
+    github = github_profile(ROOT)
+    if args.record_release and (args.draft or args.cli_only or args.from_built):
+        parser.error("--record-release requires a new build from source, without --draft or --cli-only")
+    if args.record_release and not github and not args.starter_only:
+        parser.error("--record-release requires --starter-only for an internal kit")
+    if args.record_release and github and args.out.exists():
+        parser.error("Use a new directory for the final GitHub assets")
     if not args.draft:
+        if github:
+            check(ROOT, public=True)
         check_next(LEDGER, VERSION)
     with TemporaryDirectory(prefix="tabcompass-build-") as folder:
         temp = Path(folder)
         (temp / "out").mkdir()
         build(temp / "staging", temp / "out", temp / NAME, args.from_built, args.cli_only, args.starter_only)
         args.out.mkdir(parents=True, exist_ok=True)
-        for artifact in sorted((temp / "out").iterdir()):
+        # Record the exact starter from this build after its other assets have been written.
+        starter = NAME + "-Start.zip"
+        for artifact in sorted((temp / "out").iterdir(), key=lambda f: (f.name == starter, f.name)):
             if (artifact.is_file() and (not args.cli_only or artifact.name == NAME + "-CLI.zip")
                     and (not args.starter_only or artifact.name == NAME + "-Start.zip")):
-                destination = args.out / ("TabCompass " + VERSION.removesuffix(".0") + ".zip" if args.record_release else artifact.name)
-                if args.record_release:
+                destination = args.out / artifact.name
+                if args.record_release and artifact.name == starter:
+                    if not github:
+                        destination = args.out / ("TabCompass " + VERSION.removesuffix(".0") + ".zip")
                     record(LEDGER, VERSION, artifact, destination)
                 else:
                     with destination.open("xb") as output:

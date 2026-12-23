@@ -98,7 +98,8 @@ class UpgradeTests(unittest.TestCase):
             with patch.object(sys, "argv", args):
                 builder.main()
 
-        with patch.object(builder, "HERE", self.root), patch.object(builder, "LEDGER", ledger), \
+        with patch.object(builder, "ROOT", self.root), patch.object(builder, "HERE", self.root), \
+                patch.object(builder, "LEDGER", ledger), \
                 patch.object(builder, "VERSION", "1.0.0"), patch.object(builder, "build", fake_build):
             with self.assertRaisesRegex(ValueError, "read-only"):
                 builder.check_next(legacy, "1.0.1")

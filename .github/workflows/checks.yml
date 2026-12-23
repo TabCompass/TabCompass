@@ -51,3 +51,10 @@ jobs:
         run: python TabBench-demo/lightweight/build_release.py --starter-only --draft --out dist
       - name: Check all six launchers and run both packaged examples
         run: python tools/check_starter.py dist --fresh
+      - name: Test the private release preview and approval guard
+        if: hashFiles('tools/prepare_github.py') != ''
+        shell: bash
+        run: |
+          python -m unittest discover -s tools -p test_prepare_github.py -v
+          python tools/prepare_github.py --out dist/github-preview
+          python tools/check_starter.py dist/github-preview/assets --fresh

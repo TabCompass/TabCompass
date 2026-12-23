@@ -2,7 +2,7 @@
 
 **内部试用版 · Internal evaluation only**  尚未授予公开分发许可。No public distribution licence has been granted.
 
-[中文图文教程](https://tabcompass.github.io/zh/workbench.html) · [Illustrated guide](https://tabcompass.github.io/workbench.html) · [GitHub Issues](https://github.com/N0-F1sh/TabBench/issues) · [联系维护者 / Email the maintainer](mailto:nofish@zju.edu.cn)
+[中文图文教程](https://tabcompass.github.io/zh/workbench.html) · [Illustrated guide](https://tabcompass.github.io/workbench.html) · [GitHub Issues](https://github.com/TabCompass/TabCompass/issues) · [联系维护者 / Email the maintainer](mailto:nofish@zju.edu.cn)
 
 在本机评估表格数据、比较模型、预测新样本。与 R 版使用同一套评估引擎。建议使用常规 64 位 CPython 3.12，支持 3.10–3.13，需有 pip 和 venv。首次安装时联网获取基础依赖。已解压启动包的用户可直接使用相应平台的启动文件。
 

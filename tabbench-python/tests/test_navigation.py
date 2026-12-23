@@ -88,7 +88,7 @@ class NavigationTest(unittest.TestCase):
                     guide = Workspace()
                     guide.feed(page.split('id="guide" hidden>', 1)[1].split("</main>", 1)[0])
                     self.assertIn("mailto:nofish@zju.edu.cn", guide.values("href"))
-                    self.assertIn("https://github.com/N0-F1sh/TabBench/issues", guide.values("href"))
+                    self.assertIn("https://github.com/TabCompass/TabCompass/issues", guide.values("href"))
                     for section in ("quickStart", "guideBasics", "guideAdvanced", "guideFaq"):
                         self.assertIn(section, guide.values("id"))
                     pairs = [(attrs["data-zh"], attrs["data-en"]) for _, attrs in guide.controls

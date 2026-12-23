@@ -26,7 +26,7 @@ dependencies = [
 
 [project.urls]
 Documentation = "https://tabcompass.github.io/workbench.html"
-"Issue tracker" = "https://github.com/N0-F1sh/TabBench/issues"
+"Issue tracker" = "https://github.com/TabCompass/TabCompass/issues"
 
 [project.scripts]
 tabcompass = "tabcompass.__main__:main"

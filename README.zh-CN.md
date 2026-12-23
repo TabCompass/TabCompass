@@ -63,7 +63,7 @@ Python 导入、R 包名和命令均为 `tabcompass`。本版沿用已有模型�
 
 [中文图文教程](https://tabcompass.github.io/zh/workbench.html) · [English guide](https://tabcompass.github.io/workbench.html)
 
-在线教程可能与当前版本存在差异，操作步骤以应用内的「使用说明」为准。有仓库访问权限的用户可在 [GitHub Issues](https://github.com/N0-F1sh/TabBench/issues) 报告问题或建议新功能。学术合作、安全或隐私问题，以及无法访问仓库时的反馈，请联系 [nofish@zju.edu.cn](mailto:nofish@zju.edu.cn)。请勿附上原始数据、密钥或模型权重。
+在线教程可能与当前版本存在差异，操作步骤以应用内的「使用说明」为准。有仓库访问权限的用户可在 [GitHub Issues](https://github.com/TabCompass/TabCompass/issues) 报告问题或建议新功能。学术合作、安全或隐私问题，以及无法访问仓库时的反馈，请联系 [nofish@zju.edu.cn](mailto:nofish@zju.edu.cn)。请勿附上原始数据、密钥或模型权重。
 
 ## 接下来可以做什么
 

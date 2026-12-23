@@ -1,4 +1,4 @@
-"""Offline checks for the internal R and Python distributions. No installation or upload."""
+"""Offline checks for the R and Python distributions. No installation or upload."""
 from argparse import ArgumentParser
 import csv
 import json
@@ -10,6 +10,22 @@ ROOT = Path(__file__).resolve().parents[2]
 PY = Path("tabbench-python")
 R = Path("tabbenchR")
 LIGHT = Path("TabBench-demo/lightweight")
+PROFILE = LIGHT / "github-release.json"
+
+
+def github_profile(root):
+    """Only the separate GitHub checkout contains this file. Fail closed on malformed settings."""
+    path = root / PROFILE
+    if not path.exists():
+        return None
+    info = json.loads(path.read_text("utf-8"))
+    repo = info.get("repository") if isinstance(info, dict) else None
+    if (not isinstance(repo, str) or not re.fullmatch(
+            r"[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_][A-Za-z0-9_.-]*", repo)
+            or repo.endswith(".git") or type(info.get("approved")) is not bool
+            or info.get("version") != version(root)):
+        raise ValueError("Check the GitHub repository, exact version and approval flag")
+    return info
 
 
 def version(root=ROOT):
@@ -22,6 +38,7 @@ def version(root=ROOT):
 
 def check(root=ROOT, public=False):
     v = version(root)
+    profile = github_profile(root)
     def read(name):
         return (root / name).read_text("utf-8-sig")
     issues = []
@@ -33,14 +50,37 @@ def check(root=ROOT, public=False):
     # The checkout includes citation metadata. Standalone starter sources may omit it.
     if (root / "CITATION.cff").is_file():
         require(f'version: "{v}"' in read("CITATION.cff").splitlines(), "CITATION.cff version mismatch")
-    for file in (R / "R/engine.R", R / "README.md", R / "LICENSE", PY / "README.md",
+    for file in (R / "R/engine.R", R / "README.md", PY / "README.md",
                  LIGHT / "start_tabcompass.py", LIGHT / "Start R.R", LIGHT / "INSTALL-CLI.md",
                  LIGHT / "START-HERE.md", LIGHT / "START-HERE.html", Path("TabBench-demo/README.md")):
         source = read(file)
         require(v in source, f"Package version missing from {file}")
         for pinned in re.findall(r'(?:workbench-|tabcompass-|tabcompass_|TabCompass-|TabCompass (?:Python |R )?|^VERSION = "|getNamespaceVersion\("tabcompass"\)\) != ")(\d+\.\d+\.\d+)',source,re.M):
             require(pinned==v, f"Stale version {pinned} in {file}")
-    require(read(R / "LICENSE")==read(PY / "LICENSE"), "R and Python notices differ")
+    require(read("LICENSE")==read(PY / "LICENSE"), "Root and Python notices differ")
+    if profile:
+        repo = "https://github.com/" + profile["repository"]
+        runtime = read(PY / "src/tabcompass/_release.py").splitlines()
+        require('license = "MIT"' in project.splitlines() and "Private ::" not in project
+                and 'CHANNEL = "stable"' in runtime and 'LICENSE = "MIT"' in runtime,
+                "Check GitHub licence, CLI channel and classifier")
+        require("License: MIT + file LICENSE" in desc.splitlines()
+                and read(R / "LICENSE").splitlines() == ["YEAR: 2026", "COPYRIGHT HOLDER: TabCompass Contributors"]
+                and read(R / "inst/MIT-LICENSE.txt") == read("LICENSE")
+                and read("LICENSE").startswith("MIT License\n\nCopyright (c) 2026 TabCompass Contributors\n")
+                and 'THE SOFTWARE IS PROVIDED "AS IS"' in read("LICENSE"), "Check the MIT notices")
+        citation = read("CITATION.cff").splitlines()
+        require(f'repository-code: "{repo}"' in citation and 'license: MIT' in citation
+                and f'Repository = "{repo}"' in project.splitlines()
+                and f'"Issue tracker" = "{repo}/issues"' in project.splitlines()
+                and f'BugReports: {repo}/issues' in desc.splitlines()
+                and repo + "/issues" in read(PY / "src/tabcompass/assets/guide.html"),
+                "Project links differ across GitHub, citation, Python, R or the guide")
+        require("nofish@zju.edu.cn" in desc and "nofish@zju.edu.cn" in project
+                and any("nofish@zju.edu.cn" in s for s in citation), "Missing maintainer contact")
+    else:
+        require(read(R / "LICENSE")==read(PY / "LICENSE") and v in read(R / "LICENSE"),
+                "R and Python internal notices differ or have the wrong version")
     data = PY / "src/tabcompass/data"
     other = R / "inst/extdata"
     require(v in read(data / "PLATFORM_SUPPORT.md"), "Platform guide has a stale version")
@@ -85,16 +125,13 @@ def check(root=ROOT, public=False):
                     and spec.get("repo"),
                     f"Check pinned file for {k} {task}")
     if public:
-        require("example.invalid" not in desc, "Provide confirmed public R maintainer and email")
-        require("LicenseRef-TabCompass-Internal" not in project and "Private ::" not in project,
-                "Authorised public code licence and packaging metadata still pending")
-        require("Internal evaluation" not in read(PY/"LICENSE"),"Internal use notice is active")
-        require("URL:" in desc and "[project.urls]" in project, "Confirm project and support URLs")
-        require('CHANNEL = "internal"' not in read(PY / "src/tabcompass/_release.py"),
-                "Obtain written release approval, audit third-party material and change channel")
-    else:
+        require(profile is not None, "Internal checkout. Prepare a separate GitHub release tree first.")
+        require(profile and profile["approved"], "Public release has not been approved.")
+    if not profile:
         require('license = "LicenseRef-TabCompass-Internal"' in project and "Private :: Do Not Upload" in project
-                and "Internal evaluation" in read(PY/"LICENSE"),"Missing internal release protection")
+                and "Internal evaluation" in read(PY/"LICENSE")
+                and 'CHANNEL = "internal"' in read(PY / "src/tabcompass/_release.py"),
+                "Missing internal release protection")
     if issues:
         raise ValueError("\n".join(issues))
     return v

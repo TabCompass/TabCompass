@@ -59,6 +59,12 @@ tabcompass predict --train train.csv --test test.csv --target price --task regre
 
 Python 导入、R 包名和命令均为 `tabcompass`。本版沿用已有模型路径和历史记录，无需手动搬迁。保留原来的存储环境变量。安装新版不会卸载其他环境中的旧程序。内部试用请按本地路径安装。
 
+## 教程与反馈
+
+[中文图文教程](https://tabcompass.github.io/zh/workbench.html) · [English guide](https://tabcompass.github.io/workbench.html)
+
+在线教程可能与当前版本存在差异，操作步骤以应用内的「使用说明」为准。有仓库访问权限的用户可在 [GitHub Issues](https://github.com/N0-F1sh/TabBench/issues) 报告问题或建议新功能。学术合作、安全或隐私问题，以及无法访问仓库时的反馈，请联系 [nofish@zju.edu.cn](mailto:nofish@zju.edu.cn)。请勿附上原始数据、密钥或模型权重。
+
 ## 接下来可以做什么
 
 | 目标 | 对应入口 |

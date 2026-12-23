@@ -807,6 +807,10 @@ select:focus-visible {
   font-size: 13px;
 }
 #guide h2 { font-size: 19px; margin: 26px 0 12px; }
+#guide .guide-online { display: grid; gap: 5px; max-width: min(100%, 26rem); }
+#guide .guide-online a { justify-self: start; font-weight: 650; }
+#guide .guide-online small { line-height: 1.45; }
+#guide .guide-online a, #guide [aria-labelledby="guideContact"] a { color: #0c6754; text-underline-offset: 3px; }
 #guide .guide-start { padding: 22px 24px; border-color: #c7ded3; background: #f9fdfa; }
 #guide .guide-start h2 { margin: 0 0 5px; color: #155f4d; }
 #guide p, .guide-answer li { color: #465e54; line-height: 1.7; overflow-wrap: anywhere; }

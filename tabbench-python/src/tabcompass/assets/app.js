@@ -1215,6 +1215,7 @@ function refreshLanguage() {
   document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
   document.title = tr("TabCompass · 表格模型评估", "TabCompass · Tabular model evaluation");
   $("language").value = lang;
+  $("onlineGuide").pathname = lang === "zh" ? "/zh/workbench.html" : "/workbench.html";
   document.querySelectorAll("[data-zh][data-en]").forEach((n) => (n.textContent = n.dataset[lang]));
   document.querySelectorAll('input[type="file"]:not(.weight-input)').forEach(localizeFilePicker);
   renderDatasetSelector();

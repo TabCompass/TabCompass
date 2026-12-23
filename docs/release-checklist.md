@@ -24,7 +24,9 @@
 - [ ] 按项目协议核实实际权利人、集体署名与 MIT 公开授权范围，保留书面记录。
 - [ ] 确认示例、截图、评估结果和下载入口的公开范围。
 - [ ] 逐项核对[第三方材料](../THIRD_PARTY.md)。分别检查代码、数据、模型权重、依赖、标识与引用。没有再分发授权的材料留在上游，确认下载流程遵守相应条款。
-- [ ] 确定项目地址和反馈渠道。获授权后更新三个 LICENSE、R 和 Python 的许可字段及内部版本标记。不要提前移除发布保护。
+- [x] 使用 [GitHub Issues](https://github.com/N0-F1sh/TabBench/issues) 收集普通问题与功能建议。学术合作、敏感问题及无仓库访问权限用户的反馈由 [nofish@zju.edu.cn](mailto:nofish@zju.edu.cn) 接收。
+- [ ] 确定最终项目地址。迁移时同步更新使用说明、README、发布清单、Python 和 R 元数据中的 Issues 链接，并核对中英文教程及下载入口。
+- [ ] 获授权后更新三个 LICENSE、R 和 Python 的许可字段及内部版本标记。不要提前移除发布保护。
 - [ ] 运行 `python TabBench-demo/lightweight/check_release.py --public` 查看待办。通过此检查仍需权利人批准。当前构建器仅接受内部标记，获批后再增加正式构建流程。
 - [ ] 审核 Git 历史、附件和日志，必要时从审查过的源码另建公开仓库。确认版本号与既有登记不冲突，再制作校验值、标签及 [GitHub Release](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)。同时提供含 R、Python 及三系统启动器的压缩包。
 

@@ -33,9 +33,14 @@ async function main() {
     await p.waitForSelector("#run:enabled");
     await p.selectOption("#language", "zh");
     await p.click('[data-section="guide"]');
+    await p.waitForSelector("#onlineGuide:visible");
+    assert.equal(await p.getAttribute("#onlineGuide", "href"), "https://tabcompass.github.io/zh/workbench.html");
+    assert.equal(await p.getAttribute("#onlineGuide", "target"), "_blank");
+    assert.equal(await p.locator('#guide a[href="mailto:nofish@zju.edu.cn"]').count(), 1);
     assert.doesNotMatch(await p.locator("#guide").textContent(), /沿用评估方案|用此方案预测/);
     await p.click('[data-section="workbench"]');
     await p.selectOption("#language", "en");
+    assert.equal(await p.getAttribute("#onlineGuide", "href"), "https://tabcompass.github.io/workbench.html");
     await p.waitForSelector("#run:enabled");
     const ids = await p.locator('input[name="model"]:checked').evaluateAll(items => items.map(el => el.value));
     for (const id of ids) {

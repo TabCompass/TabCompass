@@ -26,6 +26,14 @@ class NavigationTest(unittest.TestCase):
                 for query in ("", "?lang=en", "?lang=unknown", "?lang=zh"):
                     with self.subTest(edition=edition, query=query):
                         page = client.get("/" + query, headers={"Accept-Language":"zh-CN"}).get_data(as_text=True)
+                        ui = Workspace()
+                        ui.feed(page)
+                        link, = [attrs for tag, attrs in ui.controls
+                                 if tag == "a" and attrs.get("id") == "onlineGuide"]
+                        prefix = "zh/" if query == "?lang=zh" else ""
+                        self.assertEqual(link["href"], f"https://tabcompass.github.io/{prefix}workbench.html")
+                        self.assertEqual(link["target"], "_blank")
+                        self.assertIn("noreferrer", link["rel"].split())
                         if query == "?lang=zh":
                             self.assertIn('<html lang="zh-CN">', page)
                             self.assertIn('<option value="zh" selected>中文</option>', page)
@@ -79,6 +87,8 @@ class NavigationTest(unittest.TestCase):
                     page = client.get("/").get_data(as_text=True)
                     guide = Workspace()
                     guide.feed(page.split('id="guide" hidden>', 1)[1].split("</main>", 1)[0])
+                    self.assertIn("mailto:nofish@zju.edu.cn", guide.values("href"))
+                    self.assertIn("https://github.com/N0-F1sh/TabBench/issues", guide.values("href"))
                     for section in ("quickStart", "guideBasics", "guideAdvanced", "guideFaq"):
                         self.assertIn(section, guide.values("id"))
                     pairs = [(attrs["data-zh"], attrs["data-en"]) for _, attrs in guide.controls

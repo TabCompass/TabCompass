@@ -59,6 +59,12 @@ Use `--json` for machine-readable stdout or `--output` for a new file. Adding `-
 
 The Python import, R package and command are all named `tabcompass`. Existing storage settings, model paths and history remain in use. Keep any previously configured storage environment variables. Installing this package leaves other installations intact. Use local installation paths for this internal trial.
 
+## Guides and feedback
+
+[Illustrated guide](https://tabcompass.github.io/workbench.html) · [中文图文教程](https://tabcompass.github.io/zh/workbench.html)
+
+The website may describe a different build. Use the in-app **Guide** for this installation. Members with repository access can [report bugs and suggest features](https://github.com/N0-F1sh/TabBench/issues). For research enquiries, private reports or feedback without repository access, email [Yuebei Shi](mailto:nofish@zju.edu.cn). Please leave out private data, credentials and weights.
+
 ## Explore further
 
 | Goal | Where to start |

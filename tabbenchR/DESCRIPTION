@@ -16,6 +16,8 @@ Description: Evaluate tabular models with reproducible data splits, nested
     prediction intervals. Optional
     model dependencies and weights are installed separately.
 License: file LICENSE
+URL: https://tabcompass.github.io/workbench.html
+BugReports: https://github.com/N0-F1sh/TabBench/issues
 Encoding: UTF-8
 Depends: R (>= 4.1)
 Imports: datasets, jsonlite, processx, shiny (>= 1.8), tools, utils

@@ -2,6 +2,8 @@
 
 **内部试用版 · Internal evaluation only**  尚未授予公开分发许可。No public distribution licence has been granted.
 
+[中文图文教程](https://tabcompass.github.io/zh/workbench.html) · [Illustrated guide](https://tabcompass.github.io/workbench.html) · [GitHub Issues](https://github.com/N0-F1sh/TabBench/issues) · [联系维护者 / Email the maintainer](mailto:nofish@zju.edu.cn)
+
 在本机用 Shiny 运行评估、独立预测和统计推断。需要 R 4.1 或更高版本，以及带 pip 和 venv 的常规 64 位 CPython 3.10–3.13。建议使用 Python 3.12。R 源码包包含相同版本的轻量 Python 引擎文件。首次安装需要联网获取依赖。
 
 This Shiny application uses the same local engine as the Python edition. Install R 4.1 or later and standard 64-bit CPython 3.10–3.13 with pip and venv. Python 3.12 is recommended. In the directory containing the downloaded R archive, run these commands in a clean R session.

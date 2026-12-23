@@ -24,6 +24,10 @@ dependencies = [
     "scipy>=1.10,<2",
 ]
 
+[project.urls]
+Documentation = "https://tabcompass.github.io/workbench.html"
+"Issue tracker" = "https://github.com/N0-F1sh/TabBench/issues"
+
 [project.scripts]
 tabcompass = "tabcompass.__main__:main"
 

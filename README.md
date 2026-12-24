@@ -1,16 +1,36 @@
 # TabCompass 1.0
 
-[简体中文](README.zh-CN.md) · [Python](tabbench-python/README.md) · [R](tabbenchR/README.md) · [Changes](tabbench-python/docs/CHANGELOG.md)
+[简体中文](README.zh-CN.md) · [Python](tabbench-python/README.md) · [R](tabbenchR/README.md) · [Changes](tabbench-python/docs/CHANGELOG.md) · [MIT](LICENSE)
 
 **Compare models on your own table.** Select a target column, compare predictions on held-out rows and inspect where the models disagree. The Python interface and R Shiny app share a local engine. Both support English and Chinese.
 
-**Download for Windows, macOS and Linux** · [TabCompass-1.0.0-Start.zip](https://github.com/TabCompass/TabCompass/releases/download/v1.0.0/TabCompass-1.0.0-Start.zip) · [MIT](LICENSE)
+## 🚀 Quick Start
 
-## Run a first comparison
+### 1. [Download TabCompass 1.0](https://github.com/TabCompass/TabCompass/releases/download/v1.0.0/TabCompass-1.0.0-Start.zip)
 
-Download the starter ZIP above, extract the entire folder and open `Start Windows.cmd`, `Start macOS.command` or `Start Linux.sh`. For Shiny, use the matching launcher inside `R/`. The first launch needs internet access to install dependencies.
+The same `TabCompass-1.0.0-Start.zip` works on Windows, macOS and Linux. Stay online the first time you launch it so TabCompass can install its dependencies.
 
-**From this repository** use standard 64-bit CPython 3.10–3.13 with pip and venv. Python 3.12 is recommended. Run the commands from the root of the checkout. Install this repository by path in a dedicated environment.
+### 2. Extract the ZIP and launch
+
+Extract the entire ZIP. Open the `TabCompass-1.0.0` folder and double-click the file for your system.
+
+| System | Double-click |
+| --- | --- |
+| Windows | `Start Windows.cmd` |
+| macOS | `Start macOS.command` |
+| Linux | `Start Linux.sh` |
+
+For **R Shiny**, open the file with the same name inside `R/`. If Linux opens the script as text, open a terminal in the folder containing the script and run `sh "Start Linux.sh"`.
+
+### 3. Run your first comparison
+
+In **Evaluation**, choose **Iris species**, keep `Species` as the target and click **Run comparison**. The default models run on CPU without any model downloads. Open **Predictions** to see which flowers each model misclassified.
+
+When comparing models on your own data, keep a separate test set for a final check after selecting a model.
+
+## Install from source
+
+For a manual installation, use 64-bit CPython 3.10–3.13 with pip and venv. Python 3.12 is recommended. Run the commands below from the repository root to create a dedicated environment.
 
 **Windows PowerShell**
 
@@ -29,8 +49,6 @@ python3.12 -m venv .venv
 ```
 
 **R 4.1 or later** also requires Python. The [build instructions](CONTRIBUTING.md#build-and-test-both-packages) generate the R archive with its matching engine. Follow the [R installation guide](tabbenchR/README.md) once you have the archive.
-
-Choose **Iris species**, keep `Species` as the target and click **Run comparison**. The default methods work on CPU with no model download. Inspect a test row and compare the predicted species with the observed one. A single split illustrates the workflow. Reserve separate data for a final estimate after model selection.
 
 ## Command-line analysis
 

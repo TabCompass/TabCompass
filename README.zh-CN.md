@@ -1,16 +1,36 @@
 # TabCompass 1.0
 
-[English](README.md) · [Python](tabbench-python/README.md) · [R](tabbenchR/README.md) · [版本记录](tabbench-python/docs/CHANGELOG.md)
+[English](README.md) · [Python](tabbench-python/README.md) · [R](tabbenchR/README.md) · [版本记录](tabbench-python/docs/CHANGELOG.md) · [MIT](LICENSE)
 
 **用自己的表格比较模型。** 选定要预测的列，比较各模型在留出样本上的表现，再逐行查看哪些记录预测有误。Python 界面和 R Shiny 界面共用本地计算引擎，都支持中文和英文。
 
-**下载 Windows、macOS 和 Linux 通用包** · [TabCompass-1.0.0-Start.zip](https://github.com/TabCompass/TabCompass/releases/download/v1.0.0/TabCompass-1.0.0-Start.zip) · [MIT](LICENSE)
+## 🚀 快速启动
 
-## 第一次运行
+### 1. [下载 TabCompass 1.0](https://github.com/TabCompass/TabCompass/releases/download/v1.0.0/TabCompass-1.0.0-Start.zip)
 
-下载上方启动包并完整解压。Windows、macOS 和 Linux 分别打开 `Start Windows.cmd`、`Start macOS.command` 和 `Start Linux.sh`。要打开 R 界面，请使用 `R/` 目录下对应的启动文件。首次安装依赖需要联网。
+`TabCompass-1.0.0-Start.zip` 适用于 Windows、macOS 和 Linux。首次启动时请保持联网，TabCompass 会安装所需依赖。
 
-**从仓库安装**时，建议用带 pip 和 venv 的 64 位 CPython 3.12，支持 3.10–3.13。打开仓库根目录，在终端运行下方命令。请按本地路径安装到独立环境。
+### 2. 解压并启动
+
+完整解压 ZIP，打开 `TabCompass-1.0.0` 文件夹，双击对应系统的启动文件。
+
+| 操作系统 | 双击此文件 |
+| --- | --- |
+| Windows | `Start Windows.cmd` |
+| macOS | `Start macOS.command` |
+| Linux | `Start Linux.sh` |
+
+如需使用 **R Shiny**，请打开 `R/` 文件夹中的同名启动文件。如果 Linux 双击后显示脚本内容，请在脚本所在目录打开终端，运行 `sh "Start Linux.sh"`。
+
+### 3. 首次评估模型
+
+将界面语言切换为中文。在「模型评估」中选择 **鸢尾花品种**，保留目标列 `Species`，点击 **运行评估**。默认模型使用 CPU，无需额外下载模型。打开「逐行预测」，对照真实品种查看各模型的分类错误。
+
+使用自己的数据比较模型时，建议预留一份独立的测试集，在选定模型后检验最终效果。
+
+## 从源码安装
+
+如需手动安装，请使用带 pip 和 venv 的 64 位 CPython 3.10–3.13，推荐 3.12。在仓库根目录打开终端，运行下方命令创建独立环境。
 
 **Windows PowerShell**
 
@@ -29,8 +49,6 @@ python3.12 -m venv .venv
 ```
 
 **R 入口**需要 R 4.1 或更高版本及 Python。请先按[构建说明](CONTRIBUTING.md#build-and-test-both-packages)生成含配套引擎的 R 源码包，再按 [R 安装说明](tabbenchR/README.md)操作。
-
-打开工作台，切换到中文。选择 **鸢尾花品种**，保留目标列 `Species`，点击 **运行评估**。默认方法使用 CPU，无需下载模型。选一条测试记录，核对各模型预测的品种和实际品种。比较多个模型后，如需对外报告泛化性能，请另留一份独立数据做最终验证。
 
 ## 命令行分析
 

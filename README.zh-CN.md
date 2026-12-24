@@ -1,6 +1,8 @@
 # TabCompass 1.0
 
-[English](README.md) · [Python](tabbench-python/README.md) · [R](tabbenchR/README.md) · [版本记录](tabbench-python/docs/CHANGELOG.md) · [MIT](LICENSE)
+🌐 [**← Switch to English**](README.md) &nbsp; | &nbsp; **简体中文**
+
+[Python](tabbench-python/README.md) · [R](tabbenchR/README.md) · [版本记录](tabbench-python/docs/CHANGELOG.md) · [MIT](LICENSE)
 
 **用自己的表格比较模型。** 选定要预测的列，比较各模型在留出样本上的表现，再逐行查看哪些记录预测有误。Python 界面和 R Shiny 界面共用本地计算引擎，都支持中文和英文。
 
@@ -89,4 +91,4 @@ Python 导入、R 包名和命令均为 `tabcompass`。本版沿用已有模型�
 | 估计区间 | 关心相同条件下的平均结果时用 TabCUQ。关心单个新观测值的可能范围时用 Split Conformal。 |
 | 了解运行条件 | [模型下载与使用条款](tabbench-python/docs/RESOURCE_ACCESS.md) · [系统兼容性](tabbench-python/src/tabcompass/data/PLATFORM_SUPPORT.md) |
 
-目录收录 42 个模型条目（含 19 个基础模型版本）、10 个内置数据集和 63 个外部数据集。可选权重和外部数据集需按各自条款另行获取。详见[第三方材料说明](THIRD_PARTY.md)、[问题反馈](SECURITY.md)和[版本说明](RELEASE.md)。
+目录收录 42 个模型条目（含 19 个基础模型版本）、10 个内置数据集和 63 个外部数据集。可选权重和外部数据集需按各自条款另行获取。详见[第三方材料说明](THIRD_PARTY.md)、[问题反馈](SECURITY.md)和[版本说明](https://github.com/TabCompass/TabCompass/blob/main/releases/v1.0.0.zh-CN.md)。

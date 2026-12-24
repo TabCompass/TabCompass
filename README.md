@@ -1,6 +1,8 @@
 # TabCompass 1.0
 
-[简体中文](README.zh-CN.md) · [Python](tabbench-python/README.md) · [R](tabbenchR/README.md) · [Changes](tabbench-python/docs/CHANGELOG.md) · [MIT](LICENSE)
+🌐 **English** &nbsp; | &nbsp; [**切换到简体中文 →**](README.zh-CN.md)
+
+[Python](tabbench-python/README.md) · [R](tabbenchR/README.md) · [Changes](tabbench-python/docs/CHANGELOG.md) · [MIT](LICENSE)
 
 **Compare models on your own table.** Select a target column, compare predictions on held-out rows and inspect where the models disagree. The Python interface and R Shiny app share a local engine. Both support English and Chinese.
 
@@ -89,4 +91,4 @@ The website may describe a different build. Use the in-app **Guide** for this in
 | Quantify uncertainty | TabCUQ estimates a confidence interval for the conditional mean. Split conformal gives a prediction interval for a new outcome. |
 | Check availability | [Model access and downloads](tabbench-python/docs/RESOURCE_ACCESS.md) · [Supported platforms](tabbench-python/src/tabcompass/data/PLATFORM_SUPPORT.md) |
 
-The catalog lists 42 model entries including 19 foundation model versions, 10 bundled datasets and 63 external datasets. Optional model weights and external datasets are acquired separately under their own terms. See [third-party materials](THIRD_PARTY.md), [reporting guidance](SECURITY.md) and the [release notes](RELEASE.md).
+The catalog lists 42 model entries including 19 foundation model versions, 10 bundled datasets and 63 external datasets. Optional model weights and external datasets are acquired separately under their own terms. See [third-party materials](THIRD_PARTY.md), [reporting guidance](SECURITY.md) and the [release notes](https://github.com/TabCompass/TabCompass/releases/tag/v1.0.0).

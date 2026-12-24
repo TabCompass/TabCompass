@@ -164,7 +164,7 @@ predictions = predict_new_data(train, new, target, "regression", recipe=plan)
 python -m unittest discover -s tests -v
 ```
 
-Use a fresh core environment to check the lightweight path. Tests that require optional runtimes may be skipped. Review each upstream license before sharing any data, models or dependencies. The project owner has not selected a public license for this development snapshot.
+Use a fresh core environment to check the lightweight path. Tests that require optional runtimes may be skipped. Review each upstream license before sharing any data, models or dependencies. TabCompass’s original code is released under the MIT License. Third-party datasets, model weights, and dependencies retain their own terms.
 
 ## Extend a comparison · 追加模型
 

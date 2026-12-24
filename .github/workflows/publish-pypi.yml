@@ -1,0 +1,129 @@
+name: Publish Python to TestPyPI
+
+"on":
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Upload to TestPyPI after validation (leave unchecked for a dry run)"
+        required: true
+        type: boolean
+        default: false
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build and validate Python distributions
+    if: >-
+      github.repository == 'TabCompass/TabCompass' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'release' && startsWith(github.ref, 'refs/tags/v')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      artifact: ${{ steps.bundle.outputs.artifact-id }}
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Verify release approval, package name and tag
+        id: package
+        run: |
+          python TabBench-demo/lightweight/check_release.py --public
+          python - <<'PY'
+          import os, re, tomllib
+          from pathlib import Path
+
+          project = tomllib.loads(Path("tabbench-python/pyproject.toml").read_text("utf-8"))["project"]
+          version = project["version"]
+          if project["name"] != "tabcompass" or not re.fullmatch(r"\d+\.\d+\.\d+", version):
+              raise SystemExit("Expected the tabcompass package with a three-part version.")
+          if os.environ["GITHUB_EVENT_NAME"] == "release" and os.environ["GITHUB_REF"] != f"refs/tags/v{version}":
+              raise SystemExit(f"The release tag must be v{version}.")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print(f"version={version}", file=out)
+          PY
+      - name: Build the sdist and its wheel
+        run: |
+          python -m pip install build twine
+          python -m build --outdir "$GITHUB_WORKSPACE/dist" tabbench-python
+          python -m twine check --strict dist/*
+      - name: Allow only the expected Python files
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
+        run: |
+          cd dist
+          test -f "tabcompass-${VERSION}-py3-none-any.whl"
+          test -f "tabcompass-${VERSION}.tar.gz"
+          test "$(find . -mindepth 1 | wc -l)" -eq 2
+          sha256sum * >> "$GITHUB_STEP_SUMMARY"
+      - name: Save distributions for this run
+        id: bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tabcompass-python-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  verify:
+    name: Install the wheel and check the CLI
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+          path: dist
+          digest-mismatch: error
+      - name: Check a clean install without downloading models
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          python -m pip install dist/*.whl
+          python -m pip check
+          test "$(tabcompass --version)" = "TabCompass $VERSION"
+          python -m tabcompass help evaluate
+          tabcompass evaluate iris --models linear tree knn
+
+  publish:
+    name: Upload to TestPyPI
+    needs: [build, verify]
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: testpypi-${{ needs.build.outputs.version }}
+      cancel-in-progress: false
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/tabcompass/${{ needs.build.outputs.version }}/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+          path: dist
+          digest-mismatch: error
+      - name: Publish with the TestPyPI trusted publisher
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/
+          repository-url: https://test.pypi.org/legacy/

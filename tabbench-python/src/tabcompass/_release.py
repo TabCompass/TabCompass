@@ -24,8 +24,8 @@ def _version():
 
 
 VERSION = _version()
-CHANNEL = "internal"
-LICENSE = "LicenseRef-TabCompass-Internal"
+CHANNEL = "stable"
+LICENSE = "MIT"
 
 
 @lru_cache(maxsize=1)

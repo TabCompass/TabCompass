@@ -1,8 +1,8 @@
 # TabCompass 1.0.0 · 命令行安装 / Command-line installation
 
-**仅供已获授权的内部试用人员使用，请勿公开上传。** 请先阅读本目录的 LICENSE 和 authorizations.md。
+**TabCompass 原创代码采用 MIT 许可。** 请先阅读本目录的 LICENSE 和 authorizations.md。
 
-**For authorised internal evaluation only.** Read LICENSE and authorizations.md before use. Do not upload or redistribute this build.
+**TabCompass code is available under MIT.** Read LICENSE and authorizations.md before use.
 
 **双击启动**　启动器优先使用已有的兼容解释器。可在当前终端设置 `TABBENCH_PYTHON` 和 `TABBENCH_RSCRIPT`（均为可执行文件绝对路径）。缺少解释器时，按提示选择下载专用版本。已安装的系统解释器及个人库保持原样。两个入口共用 TabCompass 管理的虚拟环境，R 启动器另设按平台与 R 版本区分的包库。Linux 系统 R 可能需要编译工具和开发库。
 
@@ -159,9 +159,9 @@ tabcompass install lightgbm --task regression --device cpu
 tabcompass install xgboost catboost
 ```
 
-可先执行 `tabcompass network tabicl` 或 `tabcompass network xgboost`。此命令会联网检查官方来源的响应头，不下载模型。网络受限、账号授权和缺少系统依赖需要分别排查。详情见 [下载与许可](RESOURCE_ACCESS.md) 与 [设备要求](PLATFORM_SUPPORT.md)。
+可先执行 `tabcompass network tabicl` 或 `tabcompass network xgboost`。此命令会联网检查官方来源的响应头，不下载模型。网络受限、账号授权和缺少系统依赖需要分别排查。详情见 [下载与许可](../../tabbench-python/docs/RESOURCE_ACCESS.md) 与 [设备要求](../../tabbench-python/src/tabcompass/data/PLATFORM_SUPPORT.md)。
 
-Use `tabcompass network tabicl` or `tabcompass network xgboost` to check publisher response headers without downloading a checkpoint. Check access rights and system requirements separately. See [access and licences](RESOURCE_ACCESS.md) and [device requirements](PLATFORM_SUPPORT.md).
+Use `tabcompass network tabicl` or `tabcompass network xgboost` to check publisher response headers without downloading a checkpoint. Check access rights and system requirements separately. See [access and licences](../../tabbench-python/docs/RESOURCE_ACCESS.md) and [device requirements](../../tabbench-python/src/tabcompass/data/PLATFORM_SUPPORT.md).
 
 TabPFN 默认使用 3.5 标准版。可选 2、2.5、2.6、3、3.5、3.5-fast。所有版本均须自行取得授权文件。使用 --dry-run 查看所需文件名、发布页和预计大小，再通过 --weights 导入。TabCompass 将准备依赖并验证预测，首次安装需要联网。
 

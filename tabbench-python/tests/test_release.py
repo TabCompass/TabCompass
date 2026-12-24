@@ -30,7 +30,7 @@ class ReleaseTest(unittest.TestCase):
                 data=json.loads(buf.getvalue())
                 if cmd in ("doctor","version"):
                     self.assertEqual(data["version"],tabcompass.__version__)
-                    self.assertEqual(data["channel"],"internal")
+                    self.assertEqual(data["channel"],"stable")
                     self.assertRegex(data["catalog_sha256"],r"^[0-9a-f]{64}$")
                     if cmd=="doctor":
                         self.assertFalse(data["cache_exists"])

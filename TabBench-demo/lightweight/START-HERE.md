@@ -1,6 +1,6 @@
 # TabCompass 1.0.0 · 快速开始 / Quick start
 
-**内部试用 · Internal evaluation only**  请先阅读 LICENSE 和 authorizations.md。Review LICENSE and authorizations.md before use.
+**MIT**  请先阅读 LICENSE 和 authorizations.md。Review LICENSE and authorizations.md before use.
 
 ## 中文
 
@@ -31,7 +31,7 @@ TabCUQ 与预测评估共用资源库。可用于区间估计的回归模型标�
 6. 训练时可浏览资源库和使用说明。完成后点击「查看评估结果」。所有指标默认勾选，可在排名菜单切换指标，无需重新训练。
 6. 真实结果与预测值会保存在本机历史实验中。含敏感信息的实验可自行删除。模型拟合限时按轮及每个任务分别计算。
 
-若 Mac 上的 XGBoost 报错，请先展开模型库中的「本机环境」。Apple Silicon 应优先选原生 arm64 Python。仅当错误提示缺少 `libomp.dylib` 时，在匹配的 Homebrew 环境执行 `brew install libomp` 并重试。其他原因请根据显示的诊断处理。参阅 [平台说明](PLATFORM_SUPPORT.md)。
+若 Mac 上的 XGBoost 报错，请先展开模型库中的「本机环境」。Apple Silicon 应优先选原生 arm64 Python。仅当错误提示缺少 `libomp.dylib` 时，在匹配的 Homebrew 环境执行 `brew install libomp` 并重试。其他原因请根据显示的诊断处理。参阅 [平台说明](../../tabbench-python/src/tabcompass/data/PLATFORM_SUPPORT.md)。
 
 ## English
 
@@ -52,10 +52,10 @@ TabCUQ shares the library with prediction evaluation. Look for the UQ label on c
 
 1. The workbench opens in English. Choose **Run comparison**, then select a metric under **Model ranking**. Linear models, a decision tree, nearest neighbors and an automatic stack run without optional downloads.
 2. For your own data, check the task, target and features. Exclude identifiers and information unavailable when predicting. Use time-based splitting for future data.
-3. Use **Library → Models** to set up optional models or import local files. Check requirements and access terms. If XGBoost reports a missing `libomp.dylib` on Mac, check your Python architecture and see [platform support](PLATFORM_SUPPORT.md).
+3. Use **Library → Models** to set up optional models or import local files. Check requirements and access terms. If XGBoost reports a missing `libomp.dylib` on Mac, check your Python architecture and see [platform support](../../tabbench-python/src/tabcompass/data/PLATFORM_SUPPORT.md).
 4. Select two eligible classical methods and two eligible foundation models to compare three stacks. Open **Stacking weights and tuning results** to inspect how they were fitted. A model time limit covers each fit and its out-of-fold batch separately for each split.
 5. For the conditional mean, choose TabCUQ. For a new observation, choose Split Conformal, which sets the interval width from separate calibration rows. With real regression data, choose **Rows for intervals → Choose row numbers**. Select records or enter `2, 5, 8-10`. The first record after the header is row 1. Selected rows are excluded from fitting and calibration.
 6. Browse the library or guide during training. Select **View results** when the run finishes. All metrics are selected by default. Change **Rank by** to compare them without refitting.
 6. Observed targets and results are saved locally. Delete sensitive entries from experiment history.
 
-[完整说明 · Guide](workbench.md) · [方法 · Methods](stacking.md) · [自训模型 · Custom models](custom-models.md) · [下载与许可 · Access and licences](RESOURCE_ACCESS.md) · [数据来源 · Data sources](ATTRIBUTION.md) · [校验值 · Checksums](SHA256.txt)
+[完整说明 · Guide](../../tabbench-python/docs/workbench.md) · [方法 · Methods](../../tabbench-python/docs/stacking.md) · [自训模型 · Custom models](../../tabbench-python/docs/custom-models.md) · [下载与许可 · Access and licences](../../tabbench-python/docs/RESOURCE_ACCESS.md) · [数据来源 · Data sources](../../tabbench-python/src/tabcompass/data/ATTRIBUTION.md) · [校验值 · Checksums](../../RELEASE.md)

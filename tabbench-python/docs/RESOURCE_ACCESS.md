@@ -1,6 +1,6 @@
 # 下载与许可 · Access and licences
 
-TabCompass 1.0.0 · 2026-12-19 · 供已获授权的内部试用人员参考。本页记录当前目录及安装器的处理方式。实际授权以适用的法律、发布方协议及所选版本为准。
+TabCompass 1.0.0 · 2026-12-19 · 本页记录当前目录及安装器的处理方式。实际授权以适用的法律、发布方协议及所选版本为准。
 
 ## 样本与评估 · Sample handling
 
@@ -130,9 +130,9 @@ Use the ID with `tabcompass info MODEL`. The file count includes configuration f
 
 ## 数据目录 · Dataset directory
 
-**随包提供 / Included**　十份 CSV 的作者、版本变更和许可见 [署名清单](ATTRIBUTION.md)。九份采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，保留作者、来源、许可、修改说明及适用声明。企鹅示例标为 [CC0](https://creativecommons.org/publicdomain/zero/1.0/)，仍保留学术出处。See the file-level notices for all ten snapshots. Retain applicable attribution and mark changes.
+**随包提供 / Included**　十份 CSV 的作者、版本变更和许可见 [署名清单](../src/tabcompass/data/ATTRIBUTION.md)。九份采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，保留作者、来源、许可、修改说明及适用声明。企鹅示例标为 [CC0](https://creativecommons.org/publicdomain/zero/1.0/)，仍保留学术出处。See the file-level notices for all ten snapshots. Retain applicable attribution and mark changes.
 
-**科研引用 / Citations**　UCI 15、174、189、560、697 及 Palmer Penguins 的引用或致谢指引见数据详情和 [署名清单](ATTRIBUTION.md)。See dataset details and the linked notes for the publication requests.
+**科研引用 / Citations**　UCI 15、174、189、560、697 及 Palmer Penguins 的引用或致谢指引见数据详情和 [署名清单](../src/tabcompass/data/ATTRIBUTION.md)。See dataset details and the linked notes for the publication requests.
 
 **按需下载 / On demand**　另外 63 份 UCI 数据均为 CC BY 4.0。点击「下载并使用」后从官方来源下载，并对照已核验文件检查 SHA-256。R 与 Python 使用同一存储位置时共用副本。「删除」仅移除该副本。超过 10 万行时，网页默认随机抽取 10,000 行，种子为 42，可调整或取消。
 
@@ -220,4 +220,4 @@ The cached file is unchanged. When reading archives, the program labels the colu
 | `uci_90` | [Soybean (Large)](https://archive.ics.uci.edu/dataset/90/soybean+large) | 外部 / External | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `uci_94` | [Spambase](https://archive.ics.uci.edu/dataset/94/spambase) | 外部 / External | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) |
 
-原始 TabCompass 代码仅限已获授权的内部试用。第三方材料保留各自的权利。This internal evaluation build is not licensed for public distribution. Third-party materials retain their own terms. See [authorizations](authorizations.md).
+TabCompass 原创代码采用 MIT 许可。第三方材料保留各自的权利。TabCompass code is licensed under MIT. Third-party materials retain their own terms. See [authorizations](authorizations.md).

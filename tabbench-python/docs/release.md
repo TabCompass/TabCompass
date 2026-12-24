@@ -1,16 +1,15 @@
-# TabCompass release procedure
+# Building TabCompass locally
 
-The current channel is internal. Do not publish the private checkout, old archives, research data, model caches or build directories. The release script stages a short allowlist. The package license and third-party notices have separate scopes.
+Run the following commands from a source checkout with R and Python build tools available. Use a new output directory. These commands create local archives only.
 
-## Starter kit
-
-For internal verification, run `python TabBench-demo/lightweight/build_release.py --starter-only --draft --out <new-directory>` from a clean, matching checkout. This produces one ZIP with Windows, macOS and Linux launchers, R shortcuts, an offline quick-start page and both packages. The manual installation commands run from `packages/`. Use `--cli-only` for a kit without shortcuts.
-
-Before delivery, extract to a path with spaces, verify checksums, test a blank launch home, reopen while running, and confirm the service exits after inactivity. Test both entries on the target operating systems. Compare adding a model against a full run using identical data and settings. Check for unexpected downloads or surviving workers.
+~~~sh
+python TabBench-demo/lightweight/check_release.py
+python TabBench-demo/lightweight/build_release.py --draft --out dist
+~~~
 
 ## Versions and evidence
 
-- TabCompass 1.0 is the display name for the planned first release, `1.0.0`. Use `1.0.1` for a compatible fix and `1.1.0` for new compatible features. Document breaking changes and increase the major version for them.
+- TabCompass 1.0 is the display name for the first release, `1.0.0`. Use `1.0.1` for a compatible fix and `1.1.0` for new compatible features. Document breaking changes and increase the major version for them.
 - Use the version from `tabbench-python/pyproject.toml`. Update the matching R DESCRIPTION, CITATION.cff, wheel lookup in `R/engine.R`, starter scripts, notices and user guides. Check the packaged versions with `tabcompass version` and `tabcompass::tabcompass_version()`.
 - Record the package version, exact model ID, adapter pins, task, device, checkpoint revision and hashes in a study record. Save `tabcompass version --json`, `tabcompass info MODEL --json`, the experiment settings and the relevant dependency lock for the machine.
 - The catalog digest identifies the local definitions used by this build. It is not a signature or proof that a GPL, MIT, bespoke or gated model may be redistributed. An older receipt with no release ID is explicitly marked in CLI inspection. Do not infer the exact old model solely from the app version.
@@ -23,23 +22,3 @@ Before delivery, extract to a path with spaces, verify checksums, test a blank l
 4. Mark regression inference or quantile support only when tested. Check the class order, probability sums, continuous target units, interval and quantile ordering, CPU/GPU fallbacks, offline execution and reuse. Verify a cold start, both tasks, cancellation while queued, partial failure and a warm restart. Run the existing benchmarks and R smoke tests. Use a disposable model cache for integration testing.
 5. Update the bilingual help, platform guide and change log. Publish no external results or trained ensembles until permitted. Release a new package after testing. The end-user `update` command only applies registrations in the installed package.
 
-## Local checks
-
-Run from the project root. Use isolated temporary model, history and startup directories. No command below publishes to a registry.
-
-```sh
-python TabBench-demo/lightweight/check_release.py
-python -m unittest discover -s tabbench-python/tests -v
-python TabBench-demo/lightweight/build_release.py --cli-only --out <internal-directory>
-python TabBench-demo/lightweight/check_release.py --public
-```
-
-The first check validates internal metadata. The last must fail on an internal build. Use a matching installed Python wheel for the tests, or point PYTHONPATH at the current source tree. The builder needs setuptools 77.0.3 or later and local R. For the R source package, install and run `R CMD check --no-manual` and `Rscript --vanilla tabbenchR/tests/smoke.R`. An optional `TABBENCH_TEST_CATALOG_UQ=lightgbm` exercises a previously installed adapter. Verify the ZIP checksums, absence of pretrained files and equality of the embedded R wheel and the CLI wheel. Verify both launch commands and idle shutdown.
-
-## Public release is pending
-
-MIT is planned for the original TabCompass code. Keep the current internal notices in place. The private development checkout includes `tools/prepare_github.py` and `docs/release-checklist.md` for local review. Use a separate directory for every preview. A preview has the proposed package metadata and is for local review only. The first distribution channel is GitHub Releases. Registry submissions need separate review.
-
-Keep both files under version control in `TabBench-demo/lightweight/`. The old TabBench ledger `published.json` is read-only. Only `tabcompass-releases.json` determines whether a TabCompass version has already been recorded. Leave it empty until the first approved release. Drafts do not reserve versions.
-
-Run final checks from the approved GitHub source tree. Build all assets together with `python TabBench-demo/lightweight/build_release.py --record-release --out dist/final`. Verify the five files against SHA256.txt and retain the updated ledger. This command creates files locally. It does not upload files, create tags or change repository visibility.

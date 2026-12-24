@@ -1,4 +1,4 @@
-# TabCompass · 内部试用 · Internal evaluation
+# TabCompass
 
 ## 1.0.0
 
@@ -7,8 +7,8 @@
 - Validate local updates before switching. Refuse busy restarts and retain the previous application for recovery. No online updater.
 - Protect published version numbers and refuse overwrites.
 
-- 同一份内部试用包含 Python 和 R。双击启动器会重启同一存储目录中的工作台。进度条平滑显示预计进度，另列实际完成步骤。
-- The internal kit contains Python and R. Double-clicking a launcher restarts workbenches sharing its storage. Estimated progress moves smoothly alongside confirmed step counts.
+- 通用启动包包含 Python 和 R。双击启动器会重启同一存储目录中的工作台。进度条平滑显示预计进度，另列实际完成步骤。
+- The starter contains Python and R. Double-clicking a launcher restarts workbenches sharing its storage. Estimated progress moves smoothly alongside confirmed step counts.
 - 独立的诊断图和模型解释入口、单文件模型导入及按模型汇总的实测覆盖率。默认调参仅使用当前折的训练标签。
 - Separate diagnostic and interpretation controls, one file picker for imports and observed coverage by model. Automatic tuning uses only the current split's training labels.
 
@@ -45,5 +45,5 @@
   Regression ranking and tuning now use `pearson_r2` for squared correlation (0–1). Update scripts that used the retired `r_squared` metric. The ranking summary and CSV follow the selected metric. Saved predictions are rescored in memory.
 - 默认包保留 10 份随包数据、6 份本机 R 示例和 72 条外部记录。Tree Cover 改为外部导入。  
   Tree Cover is now external. No pretrained weights or model environments are included.
-- 项目仅供内部试用。R 与 Python 版本及数据一致性在构建时检查。  
-  Internal use only. The build checks matched versions, data and notices across both packages.
+- 该历史版本仅供内部试用。R 与 Python 版本及数据一致性在构建时检查。  
+  That earlier version was for internal use only. The build checks matched versions, data and notices across both packages.

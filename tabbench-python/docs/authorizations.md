@@ -1,7 +1,8 @@
-# 试用范围与第三方材料 · Evaluation scope and third-party materials
+# 许可与第三方材料 · Licensing and third-party materials
 
-本包仅限权利人已同意的内部试用。请勿公开上传或转发。MIT 方案尚未生效。第三方材料按各自的许可使用。  
-Use this build only within the authorised evaluation group. No public licence has been granted for original TabCompass code. The proposed MIT licence is not in effect. Each external resource retains its own terms.
+MIT 许可适用于 TabCompass 原创代码。第三方数据、模型、权重和依赖保留各自的条款。
+
+The MIT licence covers original TabCompass code. Check each dataset, model, checkpoint and dependency under its own terms.
 
 - 数据来源、作者、许可及变更列于 `ATTRIBUTION.md`。不随包提供的表格请自行获得使用许可。用户应确保有权处理、导出及分享上传的材料。  
   See `ATTRIBUTION.md` for creators, sources, licences and modifications. Obtain any required permissions for your own tables, weights and exported results.

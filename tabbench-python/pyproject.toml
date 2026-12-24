@@ -15,9 +15,8 @@ authors = [
 ]
 maintainers = [{ name = "Yuebei Shi", email = "nofish@zju.edu.cn" }]
 readme = "README.md"
-license = "LicenseRef-TabCompass-Internal"
+license = "MIT"
 license-files = ["LICENSE"]
-classifiers = ["Private :: Do Not Upload"]
 requires-python = ">=3.10,<3.14"
 dependencies = [
     "flask>=3.1,<4", "numpy>=1.24", "pandas>=2,<4", "scikit-learn>=1.4,<2", "openpyxl>=3.1", "psutil>=5.9",
@@ -25,6 +24,8 @@ dependencies = [
 ]
 
 [project.urls]
+Repository = "https://github.com/TabCompass/TabCompass"
+Changelog = "https://github.com/TabCompass/TabCompass/releases"
 Documentation = "https://tabcompass.github.io/workbench.html"
 "Issue tracker" = "https://github.com/TabCompass/TabCompass/issues"
 

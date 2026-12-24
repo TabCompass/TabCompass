@@ -1,6 +1,6 @@
 # Working on TabCompass
 
-Contributions are limited to the authorized evaluation group. Use an individual account and a topic branch. Describe the issue, tests and any differences across platforms. Keep rights confirmations and contact details outside the repository. Do not submit other people's code, data or weights without permission.
+Use an individual account and a topic branch. Describe the issue, tests and any differences across platforms. Keep rights confirmations and contact details outside the repository. Do not submit other people's code, data or weights without permission.
 
 ## Build and test both packages
 
@@ -24,4 +24,4 @@ The R archive in the extracted starter's `packages/` directory contains the matc
 python -m unittest discover -s tabbench-python/tests -v
 ```
 
-The [GitHub workflow](.github/workflows/checks.yml) runs a smaller set on Windows, macOS and Linux when triggered manually or by a pull request to main. It never publishes packages. For new models, follow the [model update notes](tabbench-python/docs/model-updates.md). For release review, use the [checklist](docs/release-checklist.md).
+The [GitHub workflow](.github/workflows/checks.yml) runs a smaller set on Windows, macOS and Linux when triggered manually or by a pull request to main. It never publishes packages. For new models, follow the [model update notes](tabbench-python/docs/model-updates.md). For release review, use the [release guide](tabbench-python/docs/release.md).

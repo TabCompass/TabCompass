@@ -15,8 +15,8 @@ Description: Evaluate tabular models with reproducible data splits, nested
     prediction, interpretation, conditional mean inference and split conformal
     prediction intervals. Optional
     model dependencies and weights are installed separately.
-License: file LICENSE
-URL: https://tabcompass.github.io/workbench.html
+License: MIT + file LICENSE
+URL: https://tabcompass.github.io/workbench.html, https://github.com/TabCompass/TabCompass
 BugReports: https://github.com/TabCompass/TabCompass/issues
 Encoding: UTF-8
 Depends: R (>= 4.1)

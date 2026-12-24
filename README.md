@@ -4,14 +4,11 @@
 
 **Compare models on your own table.** Select a target column, compare predictions on held-out rows and inspect where the models disagree. The Python interface and R Shiny app share a local engine. Both support English and Chinese.
 
-> **Private evaluation · 1.0.0**  
-> Access is limited to authorized testers. The [internal notice](LICENSE) applies. Please keep the source, screenshots of private data and builds within the approved group.
-
-![A local comparison of models predicting iris species](docs/images/overview-en.png)
+**Download for Windows, macOS and Linux** · [TabCompass-1.0.0-Start.zip](https://github.com/TabCompass/TabCompass/releases/download/v1.0.0/TabCompass-1.0.0-Start.zip) · [MIT](LICENSE)
 
 ## Run a first comparison
 
-With an internal starter ZIP, extract the entire folder and open `Start Windows.cmd`, `Start macOS.command` or `Start Linux.sh`. For Shiny, use the matching launcher inside `R/`. The first launch needs internet access to install dependencies.
+Download the starter ZIP above, extract the entire folder and open `Start Windows.cmd`, `Start macOS.command` or `Start Linux.sh`. For Shiny, use the matching launcher inside `R/`. The first launch needs internet access to install dependencies.
 
 **From this repository** use standard 64-bit CPython 3.10–3.13 with pip and venv. Python 3.12 is recommended. Run the commands from the root of the checkout. Install this repository by path in a dedicated environment.
 
@@ -57,13 +54,13 @@ tabcompass predict --train train.csv --test test.csv --target price --task regre
 
 Use `--json` for machine-readable stdout or `--output` for a new file. Adding `--predictions` includes individual test results in the JSON. CLI runs do not automatically enter workbench history. The `history` command is read-only.
 
-The Python import, R package and command are all named `tabcompass`. Existing storage settings, model paths and history remain in use. Keep any previously configured storage environment variables. Installing this package leaves other installations intact. Use local installation paths for this internal trial.
+The Python import, R package and command are all named `tabcompass`. Existing storage settings, model paths and history remain in use. Keep any previously configured storage environment variables. Installing this package leaves other installations intact.
 
 ## Guides and feedback
 
 [Illustrated guide](https://tabcompass.github.io/workbench.html) · [中文图文教程](https://tabcompass.github.io/zh/workbench.html)
 
-The website may describe a different build. Use the in-app **Guide** for this installation. Members with repository access can [report bugs and suggest features](https://github.com/TabCompass/TabCompass/issues). For research enquiries, private reports or feedback without repository access, email [Yuebei Shi](mailto:nofish@zju.edu.cn). Please leave out private data, credentials and weights.
+The website may describe a different build. Use the in-app **Guide** for this installation. You can [report bugs and suggest features](https://github.com/TabCompass/TabCompass/issues). For research enquiries, private reports or feedback without repository access, email [Yuebei Shi](mailto:nofish@zju.edu.cn). Please leave out private data, credentials and weights.
 
 ## Explore further
 
@@ -74,4 +71,4 @@ The website may describe a different build. Use the in-app **Guide** for this in
 | Quantify uncertainty | TabCUQ estimates a confidence interval for the conditional mean. Split conformal gives a prediction interval for a new outcome. |
 | Check availability | [Model access and downloads](tabbench-python/docs/RESOURCE_ACCESS.md) · [Supported platforms](tabbench-python/src/tabcompass/data/PLATFORM_SUPPORT.md) |
 
-The catalog lists 42 model entries including 19 foundation model versions, 10 bundled datasets and 63 external datasets. Optional model weights and external datasets are acquired separately under their own terms. See [third-party materials](THIRD_PARTY.md), [reporting guidance](SECURITY.md) and the [release checklist](docs/release-checklist.md).
+The catalog lists 42 model entries including 19 foundation model versions, 10 bundled datasets and 63 external datasets. Optional model weights and external datasets are acquired separately under their own terms. See [third-party materials](THIRD_PARTY.md), [reporting guidance](SECURITY.md) and the [release notes](RELEASE.md).

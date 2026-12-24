@@ -1,6 +1,6 @@
 # Third-party materials · 第三方材料
 
-The [internal project notice](LICENSE) covers original project work. Upstream terms continue to apply to each third-party component. Review the exact release and intended use before downloading, sharing or publishing results.
+The [MIT licence](LICENSE) covers original project work. Upstream terms continue to apply to each third-party component. Review the exact release and intended use before downloading, sharing or publishing results.
 
 | Material | Record |
 | --- | --- |

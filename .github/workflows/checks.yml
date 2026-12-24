@@ -33,7 +33,7 @@ jobs:
         with:
           r-version: release
           use-public-rspm: true
-      - name: Verify internal notices and resource manifests
+      - name: Verify package notices and resource manifests
         run: python TabBench-demo/lightweight/check_release.py
       - name: Install Python dependencies
         run: python -m pip install "setuptools>=77.0.3" wheel ./tabbench-python

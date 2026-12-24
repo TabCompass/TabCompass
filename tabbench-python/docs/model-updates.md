@@ -1,6 +1,6 @@
 # 模型安装与更新 · Model setup and updates
 
-**内部试用 · Internal evaluation only**
+**TabCompass · MIT**
 
 先确认使用条款和本机条件。以下命令只读取配置，均不会安装模型。
 

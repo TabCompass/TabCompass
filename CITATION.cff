@@ -1,7 +1,10 @@
 cff-version: 1.2.0
-message: "Please use the following information to cite this internal evaluation version of TabCompass."
+message: "Please use the following information to cite TabCompass."
 title: "TabCompass"
 type: software
+license: MIT
+repository-code: "https://github.com/TabCompass/TabCompass"
+url: "https://tabcompass.github.io/"
 version: "1.0.0"
 authors:
   - given-names: "Qi"

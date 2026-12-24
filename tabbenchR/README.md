@@ -1,6 +1,6 @@
 # TabCompass R 1.0.0
 
-**内部试用版 · Internal evaluation only**  尚未授予公开分发许可。No public distribution licence has been granted.
+[下载 / Downloads](https://github.com/TabCompass/TabCompass/releases/tag/v1.0.0) · MIT
 
 [中文图文教程](https://tabcompass.github.io/zh/workbench.html) · [Illustrated guide](https://tabcompass.github.io/workbench.html) · [GitHub Issues](https://github.com/TabCompass/TabCompass/issues) · [联系维护者 / Email the maintainer](mailto:nofish@zju.edu.cn)
 

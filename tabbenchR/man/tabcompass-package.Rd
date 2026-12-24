@@ -25,7 +25,7 @@ then \code{\link{run_app}} to open the local interface.
 Use \code{\link{model_plan}} before \code{\link{prepare_model}} to review
 required files and terms. For scripted analyses see
 \code{\link{run_benchmark}}, \code{\link{predict_new_data}} and
-\code{\link{run_tabcuq}}. This build is for internal evaluation.
+\code{\link{run_tabcuq}}.
 }
 \value{A help object, a list of version identifiers, or a list describing the local installation.}
 \examples{

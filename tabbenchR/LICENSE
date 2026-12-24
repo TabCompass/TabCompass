@@ -1,13 +1,2 @@
-TabCompass 1.0.0 | Internal evaluation only
-Copyright (c) 2026 TabCompass Contributors
-
-No public licence has been granted for the original TabCompass code. Use this
-build only within the evaluation authorised by the rights holders. Do not
-redistribute it, publish it, or use it commercially without prior permission.
-The planned MIT licence does not apply to this internal build.
-
-Third-party code, notices, datasets and model materials retain their own
-terms. This notice does not limit rights separately granted by their owners.
-See ATTRIBUTION.md and TFM-Workbench-LICENSE.txt in the data directory.
-Optional runtimes and checkpoints are obtained separately. This notice
-does not grant any right to access, use or redistribute those materials.
+YEAR: 2026
+COPYRIGHT HOLDER: TabCompass Contributors
